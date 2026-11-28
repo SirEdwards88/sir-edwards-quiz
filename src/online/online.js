@@ -204,6 +204,32 @@
   function seenFrom(p) { return { xp: n(p.xp), games: n(p.games), correct: n(p.correct), wrong: n(p.wrong), best: n(p.best_streak), medals: (Array.isArray(p.medals) ? p.medals : []).filter(function (id) { return typeof id === 'string'; }) }; }
   function baseFromLocal() { var t = localTotals(); return { xp: t.xp, games: t.games, correct: t.correct, wrong: t.wrong }; }
 
+  // ---- Cuenta eliminada ------------------------------------------------------
+  // Aquí o en otro dispositivo: se borran los datos locales de ESA cuenta (src/online/account-cleanup.js), se anula su aviso
+  // push y se recarga. Si lo guardado en este navegador es de otra cuenta, no se toca nada.
+  var goneJob = null; // si dos respuestas lo notan a la vez, ambas esperan a la misma limpieza
+  function accountGone(playerId) {
+    if (goneJob) return goneJob;
+    if (!window.SEQAccountCleanup) return Promise.resolve(false);
+    var scope = '';
+    try { scope = new URL('./', location.href).href; } catch (e) {}
+    // Se vacía la partida en memoria para que nada la vuelva a guardar antes de recargar.
+    if (window.SEQAccountCleanup.ownership(playerId) === 'own') {
+      try {
+        if (typeof currentGame !== 'undefined') currentGame = { mode: 'play', queue: [], currentIdx: 0, score: 0, answered: false, totalQuestionsToPlay: 30, lives: 3 };
+        if (typeof store !== 'undefined' && store) store.savedGame = null;
+      } catch (e) {}
+    }
+    var done = window.SEQAccountCleanup.forget(playerId, scope); // el borrado local es inmediato; lo asíncrono es el push
+    goneJob = done.then(function (result) {
+      if (result !== 'wiped') { goneJob = null; return false; }
+      account = null; sync = null; clearTimeout(timer); clearTimeout(retryTimer);
+      location.reload();
+      return true;
+    });
+    return goneJob;
+  }
+
   // ---- HTTP ------------------------------------------------------------------
   function api(method, path, body, opts) {
     opts = opts || {};
@@ -212,6 +238,7 @@
     var headers = {};
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (opts.auth !== false && account) headers.Authorization = 'Bearer ' + account.token;
+    var asPlayer = headers.Authorization ? account.player.id : null; // de quién es la sesión que viaja en ESTA petición
     return fetch(API + path, { method: method, headers: headers, body: body !== undefined ? JSON.stringify(body) : undefined, signal: ctrl ? ctrl.signal : undefined, cache: 'no-store' })
       .catch(function () { if (t) clearTimeout(t); var e = new Error('network'); e.network = true; throw e; })
       .then(function (res) {
@@ -222,6 +249,7 @@
             err.status = res.status;
             err.code = data && data.error && data.error.code;
             err.retryAfter = Number(res.headers.get('Retry-After')) || n(data && data.error && data.error.retry_after) || 0; // CORS oculta la cabecera: el cuerpo también lo trae
+            if (err.code === 'account_deleted' && asPlayer) accountGone(asPlayer); // antes de que nadie toque la sesión
             throw err;
           }
           return data;
@@ -653,25 +681,14 @@
     var id = account.player.id;
     showAppConfirm({
       title: 'Eliminar cuenta online',
-      message: 'Se borrarán tu cuenta, tu perfil y tu progreso, en el servidor y en este dispositivo. No se puede deshacer.',
+      message: 'Se borrarán tu cuenta, tu perfil y tu progreso, en el servidor y en este dispositivo. En otros, lo guardado solo se borra si abres allí el juego con conexión antes de que caduque su sesión (30 días desde que entraste); si no, se queda en ellos. Las partidas compartidas se conservan sin tu nombre. No se puede deshacer.',
       confirmLabel: 'Eliminar cuenta',
       onConfirm: function () {
+        // Repetirlo es seguro: si la respuesta se perdió, el servidor contesta «hecho» a la misma sesión.
         api('DELETE', '/me', { confirm: id }).then(function () {
-          account = null; saveAccount(); sync = null; lsDel(SYNC_KEY); try { if (window.SEQDataSync) window.SEQDataSync.reset(); } catch (e) {}
-          clearTimeout(timer); clearTimeout(retryTimer);
           ui.editing = false; ui.expired = false; ui.error = '';
-          // También se borra el progreso local: si no, el dispositivo conservaba logros y nivel de una cuenta que ya no existe.
-          try {
-            // Se vacía la partida en memoria para que 'pagehide' no vuelva a guardar el progreso al recargar.
-            if (typeof currentGame !== 'undefined') currentGame = { mode: 'play', queue: [], currentIdx: 0, score: 0, answered: false, totalQuestionsToPlay: 30, lives: 3 };
-            if (typeof store !== 'undefined' && store) store.savedGame = null;
-            localStorage.removeItem('siredwards_quiz_v1_0_data');
-            localStorage.removeItem('siredwards_quiz_v1_1_welcome_seen');
-            localStorage.removeItem('siredwards_quiz_v2_0_datasync');
-            localStorage.removeItem('siredwards_quiz_encargos_intro_seen');
-            localStorage.removeItem('siredwards_quiz_encargos_monday_week');
-          } catch (e) {}
-          location.reload();
+          // Sin nada local que limpiar (almacenamiento bloqueado, u otra cuenta en otra pestaña): se recarga y se lee de nuevo.
+          return accountGone(id).then(function (wiped) { if (!wiped) location.reload(); });
         }).catch(function (err) {
           if (authFailure(err)) { render(); return; }
           toast(err && err.network ? 'Necesitas conexión para eliminar la cuenta.' : 'No se ha podido eliminar la cuenta. Inténtalo de nuevo en un momento.', 'atencion');

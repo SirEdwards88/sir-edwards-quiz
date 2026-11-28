@@ -109,12 +109,20 @@
           var sg = server.g && server.g.settings;
           if (sg && sg.v && (store.theme === 'light' || store.theme === 'dark')) sg.v.theme = store.theme;
         } catch (e) {}
+        // Rivales cuya cuenta ya no existe: se quitan de la respuesta y también de este dispositivo.
+        var pruned = false;
+        (Array.isArray(res.removed_rivals) ? res.removed_rivals : []).forEach(function (id) {
+          if (typeof id !== 'string') return;
+          if (server.f['duelStats.rivals']) delete server.f['duelStats.rivals'][id];
+          var mine = store.duelStats && store.duelStats.rivals;
+          if (mine && Object.prototype.hasOwnProperty.call(mine, id)) { delete mine[id]; pruned = true; }
+        });
         // Se combina con el store ACTUAL (puede haber cambiado mientras volaba la petición) y se aplica.
         refreshMeta(state);
         var finalDoc = M().mergeDocs(M().extractDoc(store, state), server);
         var changed = false;
         env.withApplying(function () {
-          changed = M().applyDoc(store, finalDoc);
+          changed = M().applyDoc(store, finalDoc) || pruned;
           if (changed) {
             try { if (typeof sanitizeStore === 'function') sanitizeStore(store); } catch (e) {}
             if (typeof env.afterApply === 'function') env.afterApply();

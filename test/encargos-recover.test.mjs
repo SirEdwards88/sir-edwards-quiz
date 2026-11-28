@@ -35,5 +35,8 @@ test('combinar el progreso de una cuenta con partidas marca la presentación com
 
 test('empezar de cero sigue olvidando la marca (reinicio, cuenta eliminada y «Empezar de cero»)', () => {
   const online = read('src/online/online.js');
-  assert.equal((online.match(/removeItem\('siredwards_quiz_encargos_intro_seen'\)/g) || []).length, 3);
+  assert.equal((online.match(/removeItem\('siredwards_quiz_encargos_intro_seen'\)/g) || []).length, 2); // reinicio y «Empezar de cero»
+  // Cuenta eliminada (A3.2b): la limpieza borra TODAS las claves de Quiz, incluida esta (ver account-cleanup.test.mjs).
+  assert.match(online, /return accountGone\(id\)/);
+  assert.match(read('src/online/account-cleanup.js'), /var PREFIX = 'siredwards_quiz_'/);
 });
