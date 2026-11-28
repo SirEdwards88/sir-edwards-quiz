@@ -7,27 +7,75 @@
 // Todo se pinta con textContent. Script clásico (scope global).
 var SEQTerms = (function () {
   'use strict';
-  var VERSION = '2026-11-borrador-1';
+  var VERSION = '2026-11-borrador-2';
   var CONTACT = 'siredwardsquiz@gmail.com';
 
   var SECTIONS = [
-    { h: 'El servicio', b: ['Sir Edwards Quiz es un juego de preguntas con funciones sociales, ofrecido por **Sir Edwards**. Puede cambiar o sufrir interrupciones.'] },
-    { h: 'Edad y aceptación', b: ['Para las funciones sociales y para aparecer en los rankings debes tener **16 años o más** y aceptar estos términos. Sin aceptarlos puedes jugar en solitario, guardar tu progreso, consultar los rankings y terminar las partidas ya empezadas; no apareces en rankings ni en búsquedas y no recibes invitaciones nuevas.'] },
-    { h: 'Tu cuenta', b: ['Cuida el acceso a tu cuenta de Google y avísanos si detectas un uso no autorizado.'] },
-    { h: 'Normas de conducta', b: ['No está permitido:', [
-      'usar nombres ofensivos, de odio, sexuales, violentos o ilegales;',
-      'acosar o amenazar, incluidas las solicitudes o invitaciones insistentes;',
-      'suplantar a otras personas o al equipo del juego;',
-      'publicar datos personales propios o ajenos en el nombre;',
-      'hacer trampas, falsear resultados, automatizar el uso o explotar fallos;',
-      'atacar o intentar acceder sin permiso al servicio o a otras cuentas.'
-    ]] },
-    { h: 'Bloquear y denunciar', b: ['Desde la ficha de un jugador puedes bloquearlo o denunciarlo. La otra persona no sabrá quién la ha denunciado.'] },
-    { h: 'Moderación', b: ['Ante un incumplimiento, según su gravedad, podemos cambiar tu nombre de jugador, limitar tus funciones sociales o suspender tu cuenta, de forma temporal o indefinida. Las denuncias las revisa una persona: no hay sanciones automáticas.'] },
-    { h: 'Reclamaciones', b: ['Puedes pedir la revisión de una medida en **' + CONTACT + '**.'] },
-    { h: 'Baja', b: ['Puedes eliminar tu cuenta en cualquier momento. Si tiene una sanción en vigor, conservamos como máximo 12 meses una huella cifrada de tu acceso para que registrarte de nuevo no la anule.'] },
-    { h: 'Cambios', b: ['Si estos términos cambian de forma relevante, te pediremos que los aceptes de nuevo.'] },
-    { h: 'Ley aplicable y responsabilidad', b: ['Pendiente de revisión legal.'] }
+    { h: '1. Quién ofrece el juego', b: [
+      'Sir Edwards Quiz lo ofrece Eduard Martínez Uribe, desarrollador particular que publica con la marca Sir Edwards. Contacto: siredwardsquiz@gmail.com.'
+    ] },
+    { h: '2. El servicio', b: [
+      'Sir Edwards Quiz es un juego de preguntas, disponible en la web y en Android, con modos de un jugador y funciones sociales: amigos, duelos, retos, fichas de jugador y rankings. La versión 1.0 es gratuita, sin publicidad ni compras dentro de la aplicación. Tu operador puede cobrarte por el uso de datos.'
+    ] },
+    { h: '3. Edad y aceptación', b: [
+      'La edad mínima es de 16 años: para usar el juego debes tener **16 años o más**. Para usar las funciones sociales y aparecer en los rankings debes además aceptar estos términos.',
+      'Sin aceptarlos puedes jugar en solitario, guardar tu progreso, consultar los rankings, terminar las partidas ya empezadas, gestionar tu privacidad, cerrar sesión y eliminar tu cuenta. No apareces en rankings ni en búsquedas y no recibes invitaciones nuevas.'
+    ] },
+    { h: '4. Tu cuenta', b: [
+      'Entras con tu cuenta de Google. Cuida su acceso y avísanos si detectas un uso no autorizado. La cuenta es personal.'
+    ] },
+    { h: '5. Tu nombre de jugador', b: [
+      'Debes elegir un nombre válido. Sin él no puedes iniciar interacciones sociales ni aparecer en los rankings. El nombre es visible para otras personas, no tiene por qué ser el tuyo real y no es exclusivo.'
+    ] },
+    { h: '6. Normas de conducta', b: [
+      'No está permitido:',
+      [
+        'usar nombres ofensivos, de odio, sexuales, violentos o ilegales;',
+        'acosar o amenazar, incluidas las solicitudes o invitaciones insistentes;',
+        'suplantar a otras personas o al equipo del juego;',
+        'publicar datos personales propios o ajenos en el nombre;',
+        'hacer trampas, falsear resultados, automatizar el uso o explotar fallos;',
+        'atacar el servicio o intentar acceder sin permiso a él o a otras cuentas.'
+      ]
+    ] },
+    { h: '7. Duelos, retos y rankings', b: [
+      'Los duelos y retos siguen las reglas que muestra el juego. Las partidas compartidas forman parte del historial de todos sus participantes. Parte de las cifras de los rankings y las fichas las declara cada dispositivo y no están verificadas. La experiencia, las apuestas, los logros y las posiciones son elementos del juego: no tienen valor económico ni pueden canjearse o venderse.'
+    ] },
+    { h: '8. Bloquear y denunciar', b: [
+      'Desde la ficha de un jugador puedes bloquearlo o denunciarlo. Con un bloqueo no podéis retaros, invitaros ni enviaros solicitudes; las partidas ya empezadas terminan con normalidad. La persona denunciada no sabrá quién la ha denunciado. Usa las denuncias de buena fe. También puedes comunicarnos un contenido o una conducta ilícita en siredwardsquiz@gmail.com.'
+    ] },
+    { h: '9. Moderación', b: [
+      'Ante un incumplimiento, y en proporción a su gravedad y repetición, podemos:',
+      [
+        '**cambiar tu nombre**, para que elijas otro;',
+        '**limitar tus funciones sociales** durante 7 días, 30 días o sin fecha de fin: no podrás iniciar ni recibir interacciones nuevas ni cambiar el nombre;',
+        '**suspender tu cuenta** durante 7 días, 30 días o sin fecha de fin: solo podrás ver su estado, sincronizar tu progreso, gestionar bloqueos y avisos, cerrar sesión y eliminarla; no aparecerás en rankings, búsquedas ni fichas.'
+      ],
+      'Al aplicar una limitación o suspensión se cancela lo que no haya empezado. Las denuncias las revisa una persona: no hay medidas automáticas por número de denuncias.',
+      'El juego te indica que tienes una medida y hasta cuándo. Si no estás de acuerdo, puedes pedir su revisión escribiendo a siredwardsquiz@gmail.com e indicando tu identificador de jugador; también puedes preguntar por sus motivos.'
+    ] },
+    { h: '10. Dejar de jugar y eliminar tu cuenta', b: [
+      'Puedes dejar de usar el juego y eliminar tu cuenta en cualquier momento, desde el juego o desde https://siredwards88.github.io/eliminar-cuenta.html. Qué se borra y qué se conserva se explica en la Política de privacidad. Si la cuenta tiene una sanción en vigor, registrarte de nuevo con la misma cuenta de Google no la anula durante un máximo de 12 meses.'
+    ] },
+    { h: '11. Cambios y disponibilidad', b: [
+      'El juego puede cambiar, sufrir interrupciones, tener errores o dejar de ofrecer funciones, por ejemplo por mantenimiento, seguridad, requisitos legales o cambios en los servicios de terceros. No garantizamos que esté disponible sin interrupciones. Si dejáramos de ofrecerlo o hiciéramos un cambio que te perjudique de forma relevante, lo anunciaremos en el juego o en la web cuando sea posible, sin perjuicio de los derechos que te reconozca la ley.'
+    ] },
+    { h: '12. Propiedad intelectual', b: [
+      'El juego, su nombre, sus textos, preguntas, ilustraciones, sonidos y programas están protegidos por los derechos de propiedad intelectual e industrial de sus respectivos titulares. Puedes usar el juego para tu disfrute personal conforme a estos términos; eso no te transfiere ningún derecho sobre él. No puedes copiarlo, distribuirlo ni explotarlo sin autorización, salvo en los casos que la ley permita. Los componentes de terceros se rigen por sus propias licencias. Compartir tus resultados con las opciones del juego está permitido.'
+    ] },
+    { h: '13. Responsabilidad', b: [
+      'Eres responsable del uso que hagas del juego y de lo que muestres con tu nombre. Respondemos de los daños en los términos que establezca la ley. En la medida en que la ley lo permita, no respondemos de los daños causados por tu incumplimiento de estos términos, por tu dispositivo o conexión, por servicios de terceros ajenos a nuestro control o por causas de fuerza mayor.',
+      'Nada de estos términos excluye ni limita los derechos que la ley te reconoce como persona consumidora, incluidos los relativos a la conformidad de los contenidos y servicios digitales, ni la responsabilidad que no pueda excluirse o limitarse, como la derivada de dolo o de daños a la vida o a la integridad de las personas.'
+    ] },
+    { h: '14. Ley aplicable y reclamaciones', b: [
+      'Estos términos se rigen por la legislación española y la europea. Si resides en otro país, conservas las protecciones que su ley te reconozca y que no puedan excluirse por acuerdo. Escríbenos primero a siredwardsquiz@gmail.com; esto no te impide acudir a las autoridades de consumo ni a los tribunales que te correspondan según la ley.'
+    ] },
+    { h: '15. Cambios en estos términos', b: [
+      'Publicaremos cada versión con su fecha. Si los cambios son relevantes, el juego te pedirá que los aceptes de nuevo antes de seguir usando las funciones sociales. Si no los aceptas, puedes seguir en las condiciones del apartado 3 o eliminar tu cuenta.'
+    ] },
+    { h: '16. Contacto', b: [
+      'siredwardsquiz@gmail.com'
+    ] }
   ];
 
   function full(show) {

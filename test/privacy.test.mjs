@@ -22,13 +22,70 @@ test('enlazada desde Ajustes y desde la pantalla de acceso, y la Tab del muro la
   assert.ok(!html.includes('Solo usamos tu cuenta para identificarte'), 'la frase antigua, que se quedaba corta, ya no está');
 });
 
-test('el texto dice lo que el servidor guarda de verdad (sin correo ni nombre real) y da el contacto', () => {
+test('el resumen dice lo que el servidor guarda de verdad y da el contacto oficial', () => {
   const text = JSON.stringify(ctx.P.sections);
-  assert.match(text, /No recibimos ni guardamos tu correo ni tu nombre real/);
-  assert.match(text, /no está verificado/);
+  assert.match(text, /No guardamos tu nombre, correo, foto ni contraseña de Google/);
+  assert.match(text, /no es una anonimización/);
+  assert.match(text, /16 años o más/);
   assert.match(text, /Eliminar mi cuenta online/);
-  assert.equal(ctx.P.contact, 'eduardmartinez88@gmail.com');
+  assert.ok(!/cifrad/.test(text), 'una huella con clave no se describe como cifrado');
+  assert.equal(ctx.P.contact, 'siredwardsquiz@gmail.com');
   assert.ok(text.includes(ctx.P.contact));
+  for (const f of [mod, read('src/ui/terms.js'), html, read('privacidad.html')]) assert.ok(!/eduardmartinez/.test(f), 'sin el correo antiguo');
+});
+
+// Web oficial (repositorio raíz, hermano de este): los textos del juego y los públicos no pueden divergir.
+const root = new URL('../../siredwards88.github.io/', import.meta.url);
+const web = { skip: !fs.existsSync(root) && 'sin el repositorio raíz al lado' };
+const page = (f) => fs.readFileSync(new URL(f, root), 'utf8').replace(/\r\n/g, '\n');
+const plain = (s) => s.replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\*\*/g, '').replace(/\s+/g, ' ').replace(/ ([.,;:)])/g, '$1').trim();
+
+test('los enlaces del resumen llevan a páginas que existen, fuera del ámbito del juego', web, () => {
+  assert.equal(ctx.P.links.length, 3);
+  for (const l of ctx.P.links) {
+    const u = new URL(l.href);
+    assert.equal(u.origin, 'https://siredwards88.github.io');
+    assert.ok(!u.pathname.startsWith('/sir-edwards-quiz/'), l.href);
+    assert.ok(fs.existsSync(new URL('.' + u.pathname, root)), l.href);
+  }
+});
+
+test('los términos del juego son los mismos que los públicos, con la misma versión', web, () => {
+  const c = {}; vm.createContext(c); c.window = c; vm.runInContext(read('src/ui/terms.js') + ';this.T=SEQTerms;', c);
+  const pub = page('terminos-quiz.html');
+  const body = pub.slice(pub.indexOf('<h2>'), pub.indexOf('</main>'));
+  const mine = c.T.sections.map((s) => [s.h, ...s.b.flat()].join(' ')).join(' ');
+  assert.equal(plain(mine), plain(body));
+  assert.ok(pub.includes('Versión ' + c.T.VERSION + ' '), 'misma versión');
+});
+
+test('los plazos del resumen son los de la política pública', web, () => {
+  const policy = plain(page('privacidad-quiz.html'));
+  for (const plazo of ['31 días', '12 meses', '7 días', '16 años o más']) {
+    assert.ok(policy.includes(plazo) && JSON.stringify(ctx.P.sections).includes(plazo), plazo);
+  }
+});
+
+test('la política antigua redirige a la portada de privacidad', () => {
+  const old = read('privacidad.html');
+  assert.match(old, /http-equiv="refresh" content="0; url=https:\/\/siredwards88\.github\.io\/privacidad\.html"/);
+  assert.match(old, /<a href="https:\/\/siredwards88\.github\.io\/privacidad\.html">/);
+});
+
+test('responsable identificado y ningún hueco salvo la fecha de publicación', () => {
+  assert.ok(JSON.stringify(ctx.P.sections).includes('Eduard Martínez Uribe') && read('src/ui/terms.js').includes('Eduard Martínez Uribe'));
+  const files = [read('src/ui/privacy.js'), read('src/ui/terms.js')];
+  if (!web.skip) for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) {
+    const t = page(f); files.push(t);
+    if (/^(privacidad|terminos)/.test(f)) assert.ok(t.includes('Eduard Martínez Uribe'), f);
+  }
+  for (const t of files) for (const hueco of t.match(/⟦[^⟧]*⟧/g) || []) assert.equal(hueco, '⟦FECHA DE PUBLICACIÓN⟧');
+});
+
+// Pendiente a propósito hasta publicar (backend: scripts/publish-legal.mjs): con un hueco ⟦…⟧ no se publica.
+test('sin huecos ⟦…⟧ en los textos que se publican', { todo: 'la fecha se fija al publicar' }, () => {
+  for (const f of ['src/ui/privacy.js', 'src/ui/terms.js']) assert.ok(!read(f).includes('⟦'), f);
+  if (!web.skip) for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) assert.ok(!page(f).includes('⟦'), f);
 });
 
 test('los botones que cita la política existen en Ajustes', () => {

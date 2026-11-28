@@ -41,7 +41,7 @@ function app(account = status(), extra = {}) {
   const s = sandbox(['src/ui/terms.js', 'src/online/moderation.js'], { SEQOnline, SEQProfile: {}, ...extra });
   return { ...s, calls, M: s.ctx.SEQModeration, T: s.ctx.SEQTerms, account };
 }
-const pending = () => status({ terms: { required: true, version: '2026-11-borrador-1', accepted: false } });
+const pending = () => status({ terms: { required: true, version: read('src/ui/terms.js').match(/var VERSION = '([^']+)'/)[1], accepted: false } });
 
 test('invitación por enlace: mientras falta el nombre no se consulta ni se descarta', () => {
   for (const f of ['src/online/duel-invite-link.js', 'src/online/multi-invite-link.js']) {
@@ -58,10 +58,10 @@ test('términos: la versión de la PWA es la que exige el Worker', () => {
   assert.equal(mine, fs.readFileSync(worker, 'utf8').match(/export const TERMS_VERSION = '([^']+)'/)[1]);
 });
 
-test('términos: borrador señalado, 16 años, sin medidas que no existen y sin innerHTML', () => {
+test('términos: borrador señalado mientras lo sea, 16 años, sin medidas que no existen y sin innerHTML', () => {
   const src = read('src/ui/terms.js');
   assert.doesNotMatch(src, /innerHTML/);
-  assert.match(src, /Borrador pendiente de revisión legal/);
+  assert.equal(/Borrador pendiente de revisión legal ·/.test(src), /var VERSION = '[^']*borrador/.test(src), 'el rótulo va con la versión');
   assert.match(src, /16 años o más/);
   assert.match(src, /bloquearlo o denunciarlo/);
   assert.doesNotMatch(src, /retirar resultados|eliminar la cuenta de|⟦/);
