@@ -10,5 +10,21 @@
 #privacy-modal li { margin-bottom: 5px; }
 /* El botón se queda a la vista aunque el texto sea largo. */
 #privacy-modal .modal-warning-actions { margin-top: 10px; position: sticky; bottom: -18px; padding: 12px 0 2px; background: var(--card); }
+/* Términos de uso (A3.2c): mismo aspecto; por encima de la ventana del nombre. */
+#terms-modal { z-index: 1110; }
+#terms-modal .modal-card { max-width: 520px; width: calc(100% - 24px); max-height: 88vh; max-height: 88dvh; padding: 22px 20px 18px; text-align: left; }
+#terms-modal h2 { margin: 0 0 4px; }
+#terms-modal .privacy-date { font-size: 12px; color: var(--sub); margin: 0 0 4px; }
+#terms-modal h3 { font-size: 15px; margin: 16px 0 6px; color: var(--text); }
+#terms-modal #terms-modal-body p, #terms-modal #terms-modal-body li { font-size: 14px; line-height: 1.5; color: var(--text); }
+#terms-modal #terms-modal-body p { margin: 0 0 8px; }
+#terms-modal ul { margin: 0 0 8px; padding-left: 20px; }
+#terms-modal li { margin-bottom: 5px; }
+#terms-modal .modal-warning-actions { flex-direction: column; gap: 8px; margin-top: 10px; position: sticky; bottom: -18px; padding: 12px 0 16px; background: var(--card); }
+#terms-modal .modal-warning-actions .btn { flex: 0 0 auto; width: 100%; }
+#terms-modal .seq-terms-row { margin: 0 0 2px; }
+#terms-modal [hidden] { display: none !important; }
+#terms-modal-intro p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--text); }
+#terms-modal-more { align-self: flex-start; margin: 12px 0 4px; padding: 6px 0; font-size: 14px; font-weight: 700; color: var(--text); }
 .privacy-link { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .gate-fine .privacy-link { font-size: inherit; opacity: 1; position: relative; padding: 6px 2px; }

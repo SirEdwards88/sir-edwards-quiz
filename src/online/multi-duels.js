@@ -170,13 +170,17 @@
     }).join('') + '</div>';
   }
 
+  // A3.2c: fuera de la partida y de la cuenta atrás, cada jugador abre su ficha.
+  function tapAttrs(id) { try { return window.SEQModeration ? window.SEQModeration.tap(id) : ''; } catch (e) { return ''; } }
   // `seats` (sala pendiente): añade las plazas libres hasta el máximo; las ocupan los aceptados y los invitados.
   function playersList(d, go, seats) {
     var taken = 0;
     var rows = (d.jugadores || []).map(function (j) {
       var st = go && j.estado === 'aceptado' ? 'Listo' : playerStatus(j, d.estado), good = j.estado === 'aceptado' && (go || d.estado === 'pendiente' || j.listo);
       if (j.estado === 'aceptado' || j.estado === 'invitado') taken++;
-      return '<div class="history-item seq-pl-row">' + H.who(H.player(j), (j.es_yo ? 'Tú · ' : '') + (good ? H.ico('correcto') : j.estado === 'rechazado' || j.estado === 'fuera' ? H.ico('incorrecto') : H.ico('mediocre')) + esc(st)) + '</div>';
+      var who = H.who(H.player(j), (j.es_yo ? 'Tú · ' : '') + (good ? H.ico('correcto') : j.estado === 'rechazado' || j.estado === 'fuera' ? H.ico('incorrecto') : H.ico('mediocre')) + esc(st));
+      var t = d.estado === 'pendiente' ? tapAttrs(j.id) : '';
+      return '<div class="history-item seq-pl-row">' + (t ? '<div class="seq-pl-tap"' + t + '>' + who + '</div>' : who) + '</div>';
     }).join('');
     for (var i = taken; seats && i < MAX_PLAYERS; i++) rows += EMPTY_SEAT;
     return '<div class="history-list seq-m-players">' + rows + '</div>';
@@ -278,7 +282,7 @@
     var tone = res === 'win' ? 'tone-win' : res === 'loss' ? 'tone-fail' : 'tone-bien';
     var rows = (r.clasificacion || []).map(function (x) {
       var p = H.player(x);
-      return '<div class="seq-m-row' + (x.es_yo ? ' me' : '') + (x.posicion === 1 ? ' first' : '') + (x.abandonado || x.jugo === false ? ' gone' : '') + '"><span class="seq-m-rpos">' + esc(ordinal(x.posicion)) + '</span><span class="seq-m-av">' + p.avatar + '</span><span class="seq-m-rname">' + (x.es_yo ? 'Tú' : p.name) + (x.abandonado ? ' <i>(se fue)</i>' : x.jugo === false ? ' <i>(no jugó)</i>' : '') + '</span><b class="seq-m-pts">' + (x.jugo === false ? '—' : num(x.puntuacion)) + '</b></div>';
+      return '<div class="seq-m-row' + (x.es_yo ? ' me' : '') + (x.posicion === 1 ? ' first' : '') + (x.abandonado || x.jugo === false ? ' gone' : '') + '"' + tapAttrs(x.id) + '><span class="seq-m-rpos">' + esc(ordinal(x.posicion)) + '</span><span class="seq-m-av">' + p.avatar + '</span><span class="seq-m-rname">' + (x.es_yo ? 'Tú' : p.name) + (x.abandonado ? ' <i>(se fue)</i>' : x.jugo === false ? ' <i>(no jugó)</i>' : '') + '</span><b class="seq-m-pts">' + (x.jugo === false ? '—' : num(x.puntuacion)) + '</b></div>';
     }).join('');
     var chipsXp = xp > 0 ? '<div class="results-mode-chips show">' + H.xpChipHtml(xp) + '</div>' : '';
     var stamp = ({ win: ['VICTORIA', 'gold'], loss: ['DERROTA', 'fail'], draw: ['EMPATE', 'ok'] })[res];
@@ -309,7 +313,8 @@
   function retoPlayers(d) {
     return '<div class="history-list seq-m-players">' + (d.jugadores || []).map(function (j) {
       var good = j.terminado, bad = j.estado === 'rechazado';
-      return '<div class="history-item seq-pl-row">' + H.who(H.player(j), (j.es_yo ? 'Tú · ' : '') + (good ? H.ico('correcto') : bad ? H.ico('incorrecto') : H.ico('mediocre')) + esc(retoStatus(j, d))) + '</div>';
+      var who = H.who(H.player(j), (j.es_yo ? 'Tú · ' : '') + (good ? H.ico('correcto') : bad ? H.ico('incorrecto') : H.ico('mediocre')) + esc(retoStatus(j, d))), t = tapAttrs(j.id);
+      return '<div class="history-item seq-pl-row">' + (t ? '<div class="seq-pl-tap"' + t + '>' + who + '</div>' : who) + '</div>';
     }).join('') + '</div>';
   }
   // Devuelve el HTML de la pantalla, o null cuando hay que jugar (entonces pinta la partida el Reto de siempre).

@@ -71,6 +71,12 @@
     f = f || {};
     return { ranking: f.ranking === true, classic_duel: f.classic_duel === true, async_challenges: f.async_challenges === true, duel_links: f.duel_links === true, multi_duel: f.multi_duel === true, multi_reto: f.multi_reto === true, multi_duel_links: f.multi_duel_links === true, duel_invites_v2: f.duel_invites_v2 === true, push: f.push === true };
   }
+  // A3.2c: estado de moderación y términos que informa el servidor. Sin él (Worker anterior) todo queda apagado.
+  function normStatus(a) {
+    a = a || {}; var t = a.terms || {};
+    function until(v) { return typeof v === 'number' && isFinite(v) && v > 0 ? v : null; }
+    return { moderation: a.moderation === true, terms: { required: t.required === true, version: typeof t.version === 'string' ? t.version.slice(0, 40) : '', accepted: t.accepted === true }, restricted_until: until(a.restricted_until), suspended_until: until(a.suspended_until) };
+  }
   // v1.5: avisa a la capa de Duelos (src/online/duels.js). Nunca rompe nada.
   function notifyDuels() { try { if (window.SEQDuels && typeof window.SEQDuels.onAccountChange === 'function') window.SEQDuels.onAccountChange(); } catch (e) {} }
   function notifyDuelsShown() { try { if (window.SEQDuels && typeof window.SEQDuels.onShow === 'function') window.SEQDuels.onShow(); } catch (e) {} }
@@ -162,7 +168,7 @@
     account = null;
     try {
       if (a && typeof a.token === 'string' && /^[A-Za-z0-9._-]{10,2048}$/.test(a.token)) {
-        account = { token: a.token, expiresAt: n(a.expiresAt), features: normFeatures(a.features), player: cleanPlayer(a.player) };
+        account = { token: a.token, expiresAt: n(a.expiresAt), features: normFeatures(a.features), player: cleanPlayer(a.player), status: normStatus(a.status) };
       }
     } catch (e) { account = null; }
     var s = lsGet(SYNC_KEY);
@@ -249,6 +255,7 @@
             err.status = res.status;
             err.code = data && data.error && data.error.code;
             err.retryAfter = Number(res.headers.get('Retry-After')) || n(data && data.error && data.error.retry_after) || 0; // CORS oculta la cabecera: el cuerpo también lo trae
+            if (asPlayer && account && account.player.id === asPlayer) noteStatus(err, data); // A3.2c: términos y sanciones
             if (err.code === 'account_deleted' && asPlayer) accountGone(asPlayer); // antes de que nadie toque la sesión
             throw err;
           }
@@ -360,7 +367,50 @@
 
   // Lectura de la cuenta sin lote propio: aplica solo lo que aportaron otros dispositivos.
   function refreshFeatures(res) {
-    if (account && res && res.features) { var f = normFeatures(res.features); if (JSON.stringify(account.features) !== JSON.stringify(f)) { account.features = f; saveAccount(); notifyDuels(); } }
+    if (!account || !res) return;
+    var changed = false;
+    if (res.features) { var f = normFeatures(res.features); if (JSON.stringify(account.features) !== JSON.stringify(f)) { account.features = f; changed = true; } }
+    if (res.account) { var st = normStatus(res.account); if (JSON.stringify(account.status) !== JSON.stringify(st)) { account.status = st; changed = true; } }
+    // A3.2c: el servidor manda en el nombre y el avatar (cambiados en otro dispositivo o por moderación).
+    if (res.player && res.player.id === account.player.id && !ui.busy && !ui.editing) {
+      try {
+        var pl = cleanPlayer(res.player);
+        if (pl.display_name !== account.player.display_name || pl.avatar !== account.player.avatar) { account.player.display_name = pl.display_name; account.player.avatar = pl.avatar; changed = true; }
+      } catch (e) {}
+    }
+    if (changed) statusChanged();
+  }
+  function statusChanged() {
+    saveAccount(); notifyDuels();
+    if (!ui.editing) { try { renderAccount(); } catch (e) {} }
+    try { if (window.SEQModeration) window.SEQModeration.renderPrivacy(); } catch (e) {}
+    try { if (window.SEQNamePrompt) window.SEQNamePrompt.sync(); } catch (e) {}
+  }
+  // A3.2c: una respuesta de error también informa del estado (términos exigidos o cuenta sancionada).
+  function noteStatus(err, data) {
+    var x = (data && data.error) || {};
+    if (err.code !== 'terms_required' && err.code !== 'account_restricted' && err.code !== 'account_suspended') return;
+    var st = account.status || normStatus();
+    if (err.code === 'terms_required') st.terms = { required: true, version: String(x.version || st.terms.version), accepted: false };
+    else st[err.code === 'account_suspended' ? 'suspended_until' : 'restricted_until'] = n(x.hasta) || null;
+    account.status = st; statusChanged();
+    try { if (window.SEQModeration) window.SEQModeration.onApiError(err); } catch (e) {}
+  }
+  // Estado al día al entrar en la zona online, como mucho una vez por minuto.
+  var statusAt = 0;
+  function refreshStatus() {
+    if (!ENABLED || !account || Date.now() - statusAt < 60000) return Promise.resolve();
+    statusAt = Date.now();
+    return api('GET', '/me').then(refreshFeatures).catch(function () {});
+  }
+  // Acepta los términos QUE SE HAN MOSTRADO (SEQTerms.VERSION): si el servidor exige otros, los rechaza.
+  function acceptTerms() {
+    if (!ENABLED || !account || !window.SEQTerms) return Promise.reject(Object.assign(new Error('Inicia sesión para usar esta función.'), { code: 'no_session' }));
+    return api('POST', '/me/terms', { version: window.SEQTerms.VERSION, edad_16: true }).then(function (d) {
+      var st = account.status || normStatus();
+      st.terms = normStatus({ terms: d && d.terms }).terms;
+      account.status = st; statusChanged();
+    });
   }
 
   function pull() {
@@ -575,7 +625,9 @@
       // Se valida y limpia la respuesta ENTERA antes de guardar nada: así una respuesta rara no deja una cuenta a medias.
       if (!raw || typeof raw.token !== 'string' || !/^[A-Za-z0-9._-]{10,2048}$/.test(raw.token)) throw invalidResponse();
       var data = { token: raw.token, expires_at: n(raw.expires_at), features: normFeatures(raw.features), player: cleanPlayer(raw.player), progress: cleanProgress(raw.progress) };
-      account = { token: data.token, expiresAt: data.expires_at, features: normFeatures(data.features), player: { id: data.player.id, display_name: data.player.display_name, avatar: data.player.avatar } };
+      account = { token: data.token, expiresAt: data.expires_at, features: normFeatures(data.features), player: { id: data.player.id, display_name: data.player.display_name, avatar: data.player.avatar }, status: normStatus(raw.account) };
+      statusAt = Date.now();
+      try { if (window.SEQModeration) window.SEQModeration.reset(); } catch (e) {}
       gis = { nonce: null, at: 0 }; // el nonce de este login ya está gastado
       ui.nonceFails = 0;
       saveAccount();
@@ -816,13 +868,20 @@
     var input = $('seq-name-input');
     var name = input ? String(input.value).trim() : account.player.display_name;
     if (!name) { toast('El nombre no puede estar vacío.', 'atencion'); return; }
+    // A3.2c: un nombre NUEVO tiene que ser válido (el servidor lo comprueba igualmente); cambiar solo el avatar no lo revisa.
+    if (name !== account.player.display_name && window.SEQNamePrompt) {
+      var check = window.SEQNamePrompt.validate(name, 24);
+      if (!check.ok) { toast(check.msg, 'atencion'); return; }
+      name = check.name;
+    }
     ui.busy = true;
     api('PATCH', '/me', { display_name: name, avatar: ui.editAvatar }).then(function (d) {
       var pl = cleanPlayer(d && d.player); account.player.display_name = pl.display_name; account.player.avatar = pl.avatar; saveAccount();
       ui.editing = false; toast(pickOne(['Perfil actualizado. Un poco de vanidad nunca viene mal.', 'Perfil actualizado. La presentación importa.']), 'correcto');
     }).catch(function (err) {
       if (authFailure(err)) return;
-      toast(err && err.network ? 'Necesitas conexión para cambiar el perfil.' : 'No se ha podido guardar el perfil. Inténtalo de nuevo.', 'atencion');
+      var claro = err && (err.code === 'invalid_display_name' || err.code === 'account_restricted' || err.code === 'terms_required'); // A3.2c: el servidor explica el motivo
+      toast(err && err.network ? 'Necesitas conexión para cambiar el perfil.' : claro ? err.message : 'No se ha podido guardar el perfil. Inténtalo de nuevo.', 'atencion');
     }).then(function () { ui.busy = false; render(); });
   }
   function copyId() {
@@ -900,6 +959,7 @@
       if (quiet) html += '<p class="seq-sync-line seq-sync-' + st.cls + '" id="seq-status"><span class="seq-sync-dot" aria-hidden="true"></span>' + esc(st.text) + '</p>';
       else html += '<p class="seq-status seq-' + st.cls + '" id="seq-status">' + esc(st.text) + '</p>';
     }
+    if (window.SEQModeration) html += window.SEQModeration.noticeHtml(); // A3.2c: cuenta restringida o suspendida
     // Acciones que solo aparecen cuando hacen falta.
     if (mergeDue()) {
       html += '<div class="seq-btnrow"><button class="btn btn-primary" onclick="SEQOnline.doMerge()"' + (ui.busy ? ' disabled' : '') + '>↻ Reintentar</button></div>';
@@ -917,6 +977,8 @@
 
   function render() {
     try { renderAccount(); } catch (e) { /* la UI online nunca debe romper el juego */ }
+    try { if (window.SEQModeration) window.SEQModeration.renderPrivacy(); } catch (e) {}
+    try { if (window.SEQNamePrompt) window.SEQNamePrompt.sync(); } catch (e) {}
     notifyDuels();
     // v1.5 — Fase B (Prompt 3): actualiza si el gate de acceso obligatorio debe
     // mostrarse (solo lo hace cuando SEQOnline.enabled es true y no hay sesión;
@@ -944,7 +1006,7 @@
   }
   function onTabShown(tabId) {
     if (!ENABLED) return;
-    if (tabId === 'settings') render();
+    if (tabId === 'settings') { render(); try { if (window.SEQModeration) window.SEQModeration.onSettings(); } catch (e) {} }
     if (tabId === 'duelo') notifyDuelsShown();
   }
 
@@ -982,10 +1044,11 @@
         var pl = cleanPlayer(d && d.player); account.player.display_name = pl.display_name; saveAccount(); render(); return pl;
       });
     },
+    refreshStatus: refreshStatus, acceptTerms: acceptTerms,
     toggleEdit: toggleEdit, pickAvatar: pickAvatar, showAvatarHint: showAvatarHint, saveProfile: saveProfile, copyId: copyId,
     // v1.5 — para src/online/duels.js: mismo cliente HTTP (sesión, timeouts, errores) sin duplicarlo.
     api: function (method, path, body) { if (!ENABLED || !account) return Promise.reject(Object.assign(new Error('Inicia sesión para usar esta función.'), { code: 'no_session' })); return api(method, path, body); },
-    session: function () { return ENABLED && account ? { id: account.player.id, display_name: account.player.display_name, avatar: account.player.avatar, features: account.features || normFeatures() } : null; },
+    session: function () { return ENABLED && account ? { id: account.player.id, display_name: account.player.display_name, avatar: account.player.avatar, features: account.features || normFeatures(), account: account.status || normStatus() } : null; },
     // Solo para pruebas automatizadas:
     _state: function () { return { account: account, sync: sync, ui: ui }; },
     _syncNow: syncNow

@@ -67,7 +67,10 @@ window.SEQDuelLink = (function () {
     invite_accepted: 'Tu amigo ya ha aceptado: la invitación no se puede cambiar.',
     regenerate_conflict: 'El enlace se acaba de renovar desde otro sitio. Vuelve a consultarlo.',
     invalid_state: 'Ya no se puede hacer eso (el estado ha cambiado).',
-    feature_disabled: 'Esta función no está activada todavía.'
+    feature_disabled: 'Esta función no está activada todavía.',
+    player_unavailable: 'Esta invitación no está disponible.', terms_required: 'Acepta los Términos de uso para usar la invitación.',
+    account_restricted: 'Tienes las funciones sociales limitadas.', account_suspended: 'Tu cuenta está suspendida.',
+    name_required: 'Elige un nombre de jugador para usar la invitación.'
   };
   function errText(e) {
     if (e && e.network) return TEXT.network;
@@ -103,6 +106,8 @@ window.SEQDuelLink = (function () {
     if (!session()) return;                         // sin sesión: se conserva y se retoma al iniciar sesión
     if (!active()) { lsDel(); toast(TEXT.feature_disabled); return; }
     if (!levelOpen()) { lsDel(); toast('Los duelos se abren al nivel 7. Cuando llegues, pide el enlace otra vez.'); return; }
+    if (window.SEQNamePrompt && window.SEQNamePrompt.required && window.SEQNamePrompt.required()) return; // primero el nombre; se retoma al guardarlo
+    if (window.SEQModeration && window.SEQModeration.gate()) return; // A3.2c: se retoma al aceptar los términos
     redeeming = true;
     call('GET', '/duel-links/' + token).then(function (d) {
       redeeming = false;
@@ -119,7 +124,7 @@ window.SEQDuelLink = (function () {
     call('POST', '/duel-links/' + token + '/redeem').then(function (d) {
       try { switchTab('duelo'); } catch (e) {}
       if (window.SEQDuels && d && d.id) SEQDuels.open('duel', d.id);
-    }).catch(function (e) { toast(errText(e)); });
+    }).catch(function (e) { if (e && (e.code === 'terms_required' || e.code === 'name_required')) lsSet({ token: token, at: Date.now() }); toast(errText(e)); });
   }
 
   // ---- Crear y esperar -----------------------------------------------------------

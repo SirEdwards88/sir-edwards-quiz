@@ -12,6 +12,8 @@
   'use strict';
 
   var P = { id: '', data: null, err: '', loading: false, from: 'friends', busy: false, seq: 0 };
+  var MATCH = { duel: 1, reto: 1, multi: 1, mreto: 1 }; // pantallas de una partida concreta: se vuelve a ESA partida
+  var MOTIVOS = [['nombre', 'Nombre inapropiado'], ['acoso', 'Acoso'], ['suplantacion', 'Suplantación'], ['trampas', 'Trampas'], ['otros', 'Otros']];
 
   function H() { return window.SEQDuels && window.SEQDuels._h; }
   function esc(s) { return H().esc(s); }
@@ -25,7 +27,8 @@
     id = safeId(id);
     if (!id || !window.SEQDuels) return;
     var st = window.SEQDuels._state();
-    P = { id: id, data: null, err: '', loading: true, from: from || st.screen || 'friends', busy: false, seq: P.seq + 1 };
+    var origin = from || (st.screen === 'reto' && st.isMulti ? 'mreto' : st.screen) || 'friends';
+    P = { id: id, data: null, err: '', loading: true, from: origin, fromId: MATCH[origin] && !from ? st.id : null, busy: false, seq: P.seq + 1, panel: '', motivo: '', also: false };
     window.SEQDuels.open('profile');
   }
   function load() {
@@ -45,7 +48,8 @@
   function back() {
     P.seq++;
     var to = P.from && P.from !== 'profile' ? P.from : 'friends';
-    // Pantallas con un ID propio (una partida) no se reabren desde aquí: se vuelve a su lista.
+    if (MATCH[to] && P.fromId) { window.SEQDuels.open(to, P.fromId); return; }
+    // Sin saber qué partida era, se vuelve a su lista.
     if (to === 'duel') to = 'duels'; else if (to === 'reto') to = 'retos';
     window.SEQDuels.open(to);
   }
@@ -79,6 +83,68 @@
     act('POST', '/friends/' + fid + '/remove', undefined, 'Ya no sois amigos.');
   }
 
+  // ---- A3.2c: menú de opciones, denunciar y bloquear (el servidor aplica las restricciones) ----------------------
+  function moderable(d) { return !!(window.SEQModeration && window.SEQModeration.enabled() && d && d.amistad && d.amistad.estado !== 'yo'); }
+  function panel(name) { P.panel = P.panel === name || (name === 'menu' && P.panel) ? '' : name; if (name === 'report') { P.motivo = ''; P.also = false; } H().say(''); window.SEQDuels.rerender(); }
+  function pickReason(m) { P.motivo = m; var b = document.getElementById('seq-pf-send'); if (b) b.disabled = false; }
+  function alsoBlock(on) { P.also = !!on; }
+  function fail(e) { P.busy = false; H().say(H().errText(e), true); }
+  function done(msg) { P.busy = false; P.panel = ''; H().say(msg); load(); }
+  function block() {
+    if (P.busy || !P.id) return;
+    P.busy = true;
+    H().call('POST', '/players/' + P.id + '/block').then(function () { done('Jugador bloqueado.'); }, fail);
+  }
+  function unblock() {
+    if (P.busy || !P.id) return;
+    P.busy = true;
+    H().call('POST', '/players/' + P.id + '/unblock').then(function () { done('Jugador desbloqueado.'); }, fail);
+  }
+  function report() {
+    if (P.busy || !P.id || !P.motivo) return;
+    var id = P.id, also = P.also;
+    P.busy = true;
+    H().call('POST', '/players/' + id + '/report', { motivo: P.motivo }).then(function () {
+      if (!also) { done('Denuncia enviada. La revisaremos.'); return null; }
+      return H().call('POST', '/players/' + id + '/block').then(function () { done('Denuncia enviada y jugador bloqueado.'); });
+    }).catch(fail);
+  }
+  function modPanel(d) {
+    var blocked = d.bloqueado === true;
+    if (P.panel === 'menu') {
+      return '<div class="seq-pf-mod seq-pf-pair"><button type="button" class="btn btn-secondary" onclick="SEQProfile.panel(\'report\')">Denunciar</button>' +
+        (blocked ? '<button type="button" class="btn btn-secondary" onclick="SEQProfile.unblock()">Desbloquear</button>' : '<button type="button" class="btn btn-secondary" onclick="SEQProfile.panel(\'block\')">Bloquear</button>') + '</div>';
+    }
+    if (P.panel === 'block') {
+      return '<div class="seq-pf-mod duel-result-box duel-result-neutral"><div class="duel-result-title">¿Bloquear a este jugador?</div>' +
+        '<p class="duel-result-hint">No podréis retaros, invitaros ni enviaros solicitudes. Se quita la amistad y se cancela lo que no haya empezado.</p>' +
+        '<div class="seq-pf-pair"><button type="button" class="btn btn-danger" onclick="SEQProfile.block()">Bloquear</button><button type="button" class="btn btn-secondary" onclick="SEQProfile.panel(\'block\')">Cancelar</button></div></div>';
+    }
+    if (P.panel === 'report') {
+      return '<div class="seq-pf-mod duel-result-box duel-result-neutral"><div class="duel-result-title">Denunciar jugador</div>' +
+        '<div class="seq-pf-reasons" role="radiogroup" aria-label="Motivo">' + MOTIVOS.map(function (m) {
+          return '<label><input type="radio" name="seq-pf-motivo" value="' + m[0] + '"' + (P.motivo === m[0] ? ' checked' : '') + ' onchange="SEQProfile.pickReason(\'' + m[0] + '\')"> ' + m[1] + '</label>';
+        }).join('') + (blocked ? '' : '<label class="seq-pf-also"><input type="checkbox"' + (P.also ? ' checked' : '') + ' onchange="SEQProfile.alsoBlock(this.checked)"> Bloquear también</label>') + '</div>' +
+        '<div class="seq-pf-pair"><button type="button" class="btn btn-primary" id="seq-pf-send"' + (P.motivo ? '' : ' disabled') + ' onclick="SEQProfile.report()">Enviar</button><button type="button" class="btn btn-secondary" onclick="SEQProfile.panel(\'report\')">Cancelar</button></div></div>';
+    }
+    return '';
+  }
+  function moreButton(d) {
+    return moderable(d) ? '<button type="button" class="seq-pf-more" aria-label="Más opciones" aria-expanded="' + !!P.panel + '" onclick="SEQProfile.panel(\'menu\')"><span aria-hidden="true">⋮</span></button>' : '';
+  }
+  // Con un bloqueo de por medio el servidor solo manda nombre y avatar.
+  function renderLimited(d, out) {
+    var p = H().player(d), mine = d.bloqueado === true;
+    out += '<div class="seq-pf-wrap"><div class="stats-dossier seq-pf-dossier">' + moreButton(d) +
+      '<div class="dossier-head"><span class="dossier-kicker">Expediente de</span><span class="dossier-name">' + p.name + '</span></div>' +
+      '<div class="stats-level-widget"><div class="stats-level-widget-icon dossier-seal seq-pf-seal" aria-hidden="true">' + p.avatar + '</div>' +
+      '<div class="stats-level-widget-info"><div class="stats-level-widget-top">' + (mine ? 'Bloqueado' : 'Ficha reservada') + '</div></div></div></div>' +
+      modPanel(d);
+    if (mine && !P.panel) out += '<div class="seq-pf-actions"><div class="seq-pf-chip seq-pf-wait">Has bloqueado a este jugador</div><button type="button" class="btn btn-secondary seq-pf-side" onclick="SEQProfile.unblock()">Desbloquear</button></div>';
+    else if (!mine) out += empty('De este jugador no hay nada más que enseñar.');
+    return out + '</div>';
+  }
+
   function V21() { return window.SEQDuels21 || null; }
   // Misma estética que «Estadísticas»: expediente (.stats-dossier) y secciones con filete dorado (.stats-section).
   function sectionImg(img, title, body) {
@@ -108,13 +174,14 @@
     if (P.err) return out + '<div class="seq-pf-wrap">' + empty(P.err) + '</div>';
     var d = P.data;
     if (!d) return out + '<p class="seq-v21-rk-loading">Cargando…</p>';
+    if (d.limitada === true) return renderLimited(d, out);
     var p = h.player(d), a = d.amistad || { estado: 'ninguna' }, v = d.pvp, vv = V21(), g = d.progreso, r = d.records;
     var lucOk = false; try { lucOk = typeof getFragmentCount === 'function' && getFragmentCount(getStore()) >= FRAGMENT_TARGET; } catch (e) {}   // el modo secreto no se nombra hasta desbloquearlo
     var lp = null; try { lp = typeof getLevelProgressData === 'function' ? getLevelProgressData(num(d.xp)) : null; } catch (e) {}
     var rank = v ? (v.en_colocacion ? 'En colocación' : esc((v.rango && v.rango.nombre) || '')) : '';
     var badge = v && !v.en_colocacion && vv && vv.rankIcon ? vv.rankIcon(v.rango, 'seq-pf-badge') : '';
 
-    out += '<div class="seq-pf-wrap"><div class="stats-dossier seq-pf-dossier">' +
+    out += '<div class="seq-pf-wrap"><div class="stats-dossier seq-pf-dossier">' + moreButton(d) +
       '<div class="dossier-head"><span class="dossier-kicker">Expediente de</span><span class="dossier-name">' + p.name + (a.estado === 'yo' ? ' <small>(tú)</small>' : '') + '</span></div>' +
       '<div class="stats-level-widget"><div class="stats-level-widget-icon dossier-seal seq-pf-seal" aria-hidden="true">' + p.avatar + '</div>' +
       '<div class="stats-level-widget-info"><div class="stats-level-widget-top">NIVEL ' + (lp ? num(lp.level) : '—') + (rank ? ' · <span class="seq-pf-rk">' + rank + '</span>' : '') + '</div>' +
@@ -124,7 +191,7 @@
         '<div class="dossier-tile"><div class="dossier-tile-label">Mejor racha</div><div class="dossier-tile-value">' + dash(g.mejor_racha) + '</div><div class="dossier-tile-sub">' + (num(g.mejor_racha) === 1 ? 'acierto seguido' : 'aciertos seguidos') + '</div></div></div>' : '') +
       '</div>';
     if (!g) out += empty('Sin partidas registradas. Un misterio con encanto.');
-    out += actions(a);
+    out += P.panel && moderable(d) ? modPanel(d) : actions(a);
 
     out += sectionImg('ui/copa', 'Récords personales', r
       ? '<div class="stats-extra-grid" id="extra-stats">' + extra('Contrarreloj', dash(r.contrarreloj), modeImg('contrarreloj'), 'aciertos') + extra('Cálculo de Fondo', dash(r.calculo_fondo), modeImg('calculo-clasico'), 'aciertos') + extra('Cálculo Turbo', dash(r.calculo_turbo), modeImg('calculo-turbo'), 'puntos') + (r.lucidez ? (lucOk ? extra('Lucidez Mental', dash(r.lucidez, '/30'), modeImg('secreto'), 'mejor partida') : extra('Modo secreto', '???', modeImg('secreto'), '')) : '') + '</div>'
@@ -151,5 +218,5 @@
     return out + '</div>';
   }
 
-  window.SEQProfile = { setTab: setTab, open: open, load: load, render: render, request: request, respond: respond, remove: remove, back: back, _state: function () { return P; } };
+  window.SEQProfile = { panel: panel, pickReason: pickReason, alsoBlock: alsoBlock, block: block, unblock: unblock, report: report, setTab: setTab, open: open, load: load, render: render, request: request, respond: respond, remove: remove, back: back, _state: function () { return P; } };
 })();

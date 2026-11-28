@@ -385,6 +385,7 @@
     var h = H();
     var d = S21.rankings[rankKey()], b = S21.board;
     var out = h.header('Rankings', 'El Salón de la Fama', h.back) + '<div class="seq-v21-rkscreen">' + scopeTabs() + boardTabs() + duelTabs() + calcTabs();
+    if (window.SEQModeration && window.SEQModeration.rankingNote) out += window.SEQModeration.rankingNote(); // A3.2c
     if (S21.rankErr) return out + rkNote(S21.rankErr) + '</div>';
     if (!d) return out + '<p class="seq-v21-rk-loading">Cargando…</p></div>';
     out += '<p class="seq-v21-rk-sub"><span>' + esc(BOARDS[b].sub) + '</span></p>';

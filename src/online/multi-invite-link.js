@@ -30,7 +30,10 @@ window.SEQMultiLink = (function () {
     invalid_state: 'Ya no se puede hacer eso (el estado ha cambiado).',
     too_many_links: 'Has creado muchos enlaces seguidos. Espera un poco.',
     rate_limited: 'Demasiadas peticiones. Espera unos segundos.',
-    feature_disabled: 'Esta función no está activada todavía.'
+    feature_disabled: 'Esta función no está activada todavía.',
+    player_unavailable: 'Esta invitación no está disponible.', terms_required: 'Acepta los Términos de uso para usar la invitación.',
+    account_restricted: 'Tienes las funciones sociales limitadas.', account_suspended: 'Tu cuenta está suspendida.',
+    name_required: 'Elige un nombre de jugador para usar la invitación.'
   };
   function errText(e) {
     if (e && e.network) return TEXT.network;
@@ -86,6 +89,8 @@ window.SEQMultiLink = (function () {
     if (!session()) return;
     if (!enabled()) { lsDel(PENDING); toast(TEXT.feature_disabled); return; }
     if (!levelOpen()) { lsDel(PENDING); toast('Los duelos se abren al nivel 7. Cuando llegues, pide el enlace otra vez.'); return; }
+    if (window.SEQNamePrompt && window.SEQNamePrompt.required && window.SEQNamePrompt.required()) return; // primero el nombre; se retoma al guardarlo
+    if (window.SEQModeration && window.SEQModeration.gate()) return; // A3.2c: se retoma al aceptar los términos
     checking = true;
     api('GET', '/multi-duel-links/' + token).then(function (d) {
       checking = false;
@@ -105,7 +110,7 @@ window.SEQMultiLink = (function () {
     if (window.SEQDuels) SEQDuels.open('multi', d.id);
   }
   function join(token) {
-    api('POST', '/multi-duel-links/' + token + '/redeem').then(openRoom).catch(function (e) { toast(errText(e)); });
+    api('POST', '/multi-duel-links/' + token + '/redeem').then(openRoom).catch(function (e) { if (e && (e.code === 'terms_required' || e.code === 'name_required')) lsSet(PENDING, { token: token, at: Date.now() }); toast(errText(e)); });
   }
 
   // ---- Crear y compartir -----------------------------------------------------

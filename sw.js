@@ -39,7 +39,7 @@
 // 2.0 (Prompt 5, tarjeta de compartir): subido de 10 a 11; nuevo src/share/share-card.js
 // (añadido al shell) y cambiaron index.html y src/online/duels.js.
 // Desde la 2.0 el historial de cambios de cada versión vive en git; aquí solo se sube CACHE_VERSION (scripts/bump-version.mjs).
-const CACHE_VERSION = 541;
+const CACHE_VERSION = 542;
 // Dos cachés (ver install/fetch más abajo):
 //  · CACHE_NAME  (versionada): index.html, CSS, JS, manifest e iconos. Es poco y es imprescindible: si no se puede guardar, la
 //    versión nueva no se instala y se queda la anterior.
@@ -75,6 +75,7 @@ const APP_SHELL = [
   './src/ui/changelog-fold.js',
   './src/ui/replay.js',
   './src/ui/privacy.js',
+  './src/ui/terms.js',
   './src/ui/back-nav.js',
   './src/data/questions.js',
   './src/data/questions-retired.js',
@@ -371,6 +372,7 @@ const APP_SHELL = [
   './src/utils/sync-merge.js',
   './src/online/data-sync.js',
   './src/online/online.js',
+  './src/online/moderation.js',
   './src/share/share-card.js',
   './src/online/reto-fx.js',
   './src/online/duel-invite-link.js',

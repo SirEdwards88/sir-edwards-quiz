@@ -176,6 +176,11 @@
       invite_accepted: 'Tu amigo ya ha aceptado: la invitación no se puede cambiar.', room_full: 'La sala ya está completa.',
       already_invited: 'Ese jugador ya está en la sala.', regenerate_conflict: 'El enlace se acaba de renovar desde otro sitio. Vuelve a consultarlo.',
       forbidden: 'Solo el anfitrión puede hacer eso.', invalid_player: 'Faltan los jugadores a invitar.',
+      // A3.2c: moderación y términos
+      player_unavailable: 'Ese jugador no está disponible.', terms_required: 'Para esto tienes que aceptar los Términos de uso.',
+      account_restricted: 'Tienes las funciones sociales limitadas.', account_suspended: 'Tu cuenta está suspendida.',
+      name_required: 'Elige un nombre de jugador para hacer esto.',
+      too_many_blocks: 'Has llegado al máximo de jugadores bloqueados.', too_many_reports: 'Has enviado muchas denuncias hoy. Inténtalo mañana.',
     };
     if (e && e.network) return map.network;
     return map[c] || 'Algo ha fallado. Inténtalo de nuevo en un momento.';
@@ -226,6 +231,7 @@
     h += hubCard('amigos', '<img class="mode-img" src="assets/modes/amigos.webp" alt="" draggable="false">', 'Amigos', 'Añade amigos y rétalos desde tu lista.', "SEQDuels.open('friends')", pending(fr, 'SOLICITUD', 'SOLICITUDES'));
     // 2.1: Rankings (PvP, Cálculo Mental y Contrarreloj; entre amigos o global). Pantalla propia, en src/online/duels-v21.js.
     h += hubCard('rank', '<img class="mode-img" src="assets/modes/ranking.webp" alt="" draggable="false">', 'Rankings', 'PvP, Contrarreloj y Cálculo. Entre amigos o global.', "SEQDuels.open('rankings')", '');
+    if (window.SEQModeration) h = window.SEQModeration.noticeHtml() + h; // A3.2c: cuenta restringida o suspendida
     slot.innerHTML = h;
   }
   // El aviso «sin conexión» del hub se actualiza en cuanto cambia la red.
@@ -290,6 +296,7 @@
     else if (screen === 'rankings') { if (window.SEQDuels21) SEQDuels21.loadRankings(); }
     else if (screen === 'profile') { if (window.SEQProfile) SEQProfile.load(); }
     else refreshSummary();
+    try { if (window.SEQModeration) window.SEQModeration.onEnter(screen); } catch (e) {} // A3.2c: términos pendientes
   }
   function loadLogros() {
     S.lists.logros = null;
@@ -737,6 +744,12 @@
     open('duels');
   }
   function backToList() { open(S.pickKind === 'duel' ? 'duels' : 'retos'); }
+  // A3.2c: «Tú contra …»; fuera de la partida, el nombre del rival abre su ficha (discreto: no cambia el aspecto).
+  function tapAttrs(id) { try { return window.SEQModeration ? window.SEQModeration.tap(id) : ''; } catch (e) { return ''; } }
+  function vsLine(p, tappable) {
+    var t = tappable ? tapAttrs(p.id) : '', who = p.avatar + ' ' + p.name;
+    return '<p class="stats-section-sub seq-d-vs">Tú contra ' + (t ? '<span' + t + '>' + who + '</span>' : who) + '</p>';
+  }
   function resultLine(r) {
     if (!r) return '';
     if (r.ganador === 'yo') return 'Ganaste ' + num(r.mi_puntuacion) + '–' + num(r.puntuacion_rival);
@@ -1092,8 +1105,8 @@
     var diffWord = d.modo === 'muerte_subita' ? (diff === 1 ? 'pregunta de diferencia' : 'preguntas de diferencia') : (diff === 1 ? 'acierto de diferencia' : 'aciertos de diferencia');
     // Marcador «cara a cara»: tu avatar, tu puntuación y tu nombre contra los del rival, con un VS en medio.
     // Gana el dorado quien ganó (los dos, si es empate); el otro queda algo más apagado.
-    var side = function (av, name, val, cls, win) {
-      return '<div class="seq-d-pv ' + cls + (win ? ' w' : ' l') + '"><div class="seq-d-pv-av">' + av + '</div><div class="seq-d-pv-num">' + val + '</div><div class="seq-d-pv-name">' + esc(name) + '</div></div>';
+    var side = function (av, name, val, cls, win, attrs) {
+      return '<div class="seq-d-pv ' + cls + (win ? ' w' : ' l') + '"' + (attrs || '') + '><div class="seq-d-pv-av">' + av + '</div><div class="seq-d-pv-num">' + val + '</div><div class="seq-d-pv-name">' + esc(name) + '</div></div>';
     };
     // La XP son 10 por ACIERTO (no por puntos): en apuestas se cuentan los aciertos reales, no el marcador.
     var hits = stakes ? (d.yo.respuestas || []).filter(function (a) { return a.es_correcta; }).length : mine;
@@ -1105,7 +1118,7 @@
       '<div class="results-character show char-' + (res === 'draw' ? 'neutral' : charKey) + '" aria-hidden="true"><picture><source srcset="assets/character/' + charKey + '.webp" type="image/webp"><img src="assets/character/' + charKey + '.webp" alt="" draggable="false"></picture></div>' +
       '<h3 class="seq-d-res-title">' + esc(title) + '</h3>' +
       ((xpGain > 0 && window.SEQLevelUp) ? SEQLevelUp.htmlFor(kind + ':' + (S.id || d.id)) : '') +
-      '<div class="seq-d-pv-grid">' + side(avatar(me.avatar), me.display_name || 'Tú', mine, 'seq-d-pv-me', res !== 'loss') + '<span class="seq-d-pv-vs">VS</span>' + side(p.avatar, (d.rival || {}).display_name || 'Jugador', his, 'seq-d-pv-rival', res !== 'win') + '</div>' +
+      '<div class="seq-d-pv-grid">' + side(avatar(me.avatar), me.display_name || 'Tú', mine, 'seq-d-pv-me', res !== 'loss') + '<span class="seq-d-pv-vs">VS</span>' + side(p.avatar, (d.rival || {}).display_name || 'Jugador', his, 'seq-d-pv-rival', res !== 'win', tapAttrs(p.id)) + '</div>' +
       '<div class="results-phrase-container ' + (res === 'win' ? 'tone-win' : res === 'loss' ? 'tone-fail' : 'tone-bien') + '">' +
       '<div class="results-mood-icon has-img"><img class="mood-img" src="' + moodSrc + '" alt="" draggable="false"></div>' +
       '<div class="results-category-title">' + esc(cat) + '</div>' +
@@ -1131,7 +1144,7 @@
     var p = player(d.rival), now = serverNow();
     // Invitación directa pendiente (anfitrión): sala «Esperando jugadores» con cancelación confirmada (src/online/duel-invites.js).
     if (d.estado === 'pendiente' && d.soy !== 'rival' && window.SEQInvites && SEQInvites.directWaiting) return h + SEQInvites.directWaiting(d, HELPERS, p);
-    h += '<p class="stats-section-sub seq-d-vs">Tú contra ' + p.avatar + ' ' + p.name + '</p>';
+    h += vsLine(p, d.estado !== 'aceptado' && d.estado !== 'en_curso'); // ni en la cuenta atrás ni en juego
     if (d.estado === 'pendiente') {
       if (d.soy === 'rival') return h + '<div class="duel-result-box duel-result-neutral"><div class="duel-result-title">' + p.name + ' te reta a un duelo</div><p class="duel-result-hint">Caduca en <span id="seq-d-count"></span></p><button class="btn btn-primary" style="width:100%;" onclick="SEQDuels.duelAction(\'accept\')">Aceptar</button> <button class="btn btn-secondary" style="width:100%;margin-top:8px;" onclick="SEQDuels.duelAction(\'reject\')">Rechazar</button></div>';
       return h + '<div class="duel-result-box duel-result-neutral"><div class="duel-result-title">Esperando a que ' + p.name + ' acepte…</div><p class="duel-result-hint">Caduca en <span id="seq-d-count"></span></p><button class="btn btn-secondary" style="width:100%;" onclick="SEQDuels.duelAction(\'cancel\')">Cancelar</button></div>';
@@ -1165,7 +1178,7 @@
       return d.yo.actual ? playScreen('reto', d, d.yo.actual.indice, d.yo.actual.pregunta, null) : h + '<p class="stats-section-sub">Cargando…</p>';
     }
     var p = player(d.rival), now = serverNow();
-    h += '<p class="stats-section-sub seq-d-vs">Tú contra ' + p.avatar + ' ' + p.name + '</p>';
+    h += vsLine(p, true);
     if (d.estado !== 'completado') h += '<p class="seq-d-mode-line">' + modeIco(retoMode(d)) + '<b>' + esc(retoModeName(d)) + '</b></p>';
     S.shown = null;
     if (d.estado === 'pendiente') {

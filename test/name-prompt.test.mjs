@@ -26,6 +26,61 @@ test('validate: rechaza vacío, inicial suelta, demasiado largo, sin letras, dir
   }
 });
 
+// ------------------------------------------------------- A3.2c: nombre obligatorio ---
+function flow({ name = 'Jugador-ab12', account = {}, online = true, playing = false } = {}) {
+  const els = {}, log = [];
+  const el = (id) => (els[id] ||= { id, style: { display: 'none' }, hidden: false, value: '', textContent: '', disabled: false, focus() {}, querySelector: () => null, getAttribute: () => null, setAttribute() {}, classList: { add() {}, remove() {} } });
+  const state = { session: { display_name: name, account }, online, playing };
+  const c = {
+    document: { getElementById: el, body: { classList: { contains: () => state.playing } } }, navigator: { get onLine() { return state.online; } }, setTimeout: (f) => f(), Date, Promise,
+    SEQOnline: { session: () => state.session, setDisplayName: (n) => { log.push(['name', n]); state.session.display_name = n; return Promise.resolve(); }, signOut: () => log.push(['signOut']) },
+  };
+  c.window = c; vm.createContext(c);
+  vm.runInContext(read('src/ui/name-prompt.js').replace(/^const /m, 'var '), c);
+  let continued = 0;
+  return { P: c.SEQNamePrompt, el, state, log, open: () => el('name-modal').style.display === 'flex', ask: () => c.SEQNamePrompt.maybeAsk(() => continued++), continued: () => continued };
+}
+
+test('obligatorio: no hay «Ahora no»; se ofrece cerrar sesión y no se asigna ningún nombre', () => {
+  const html = read('index.html'), modal = html.slice(html.indexOf('id="name-modal"'), html.indexOf('Modal de "novedades'));
+  assert.doesNotMatch(modal, /Ahora no|id="name-skip"|name-terms|checkbox|Aspirante/);
+  assert.match(modal, /onclick="SEQNamePrompt\.signOut\(\)">Cerrar sesión</);
+  assert.equal(NP.skip, undefined);
+  const t = flow(); t.ask();
+  assert.deepEqual([t.open(), t.continued(), t.el('name-input').value, t.log], [true, 0, '', []]);
+  t.P.submit();
+  assert.deepEqual([t.open(), t.log], [true, []], 'vacío: no se guarda ni se cierra');
+});
+
+test('con un nombre válido se guarda y se continúa; quien ya tiene nombre no ve la ventana', async () => {
+  const t = flow(); t.ask(); t.el('name-input').value = '  Marta '; t.P.submit();
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(t.log, [['name', 'Marta']]);
+  const old = flow({ name: 'Un nombre antiguo y muy largo' }); old.ask();
+  assert.deepEqual([old.open(), old.continued()], [false, 1]);
+});
+
+test('no se pide a una cuenta sancionada ni sin conexión; al volver la conexión sí, pero nunca en plena partida', () => {
+  for (const o of [{ account: { restricted_until: Date.now() + 1000 } }, { account: { suspended_until: Date.now() + 1000 } }, { online: false }]) {
+    const t = flow(o); t.ask();
+    assert.deepEqual([t.open(), t.continued()], [false, 1], JSON.stringify(o));
+  }
+  const t = flow({ online: false }); t.ask();
+  t.state.online = true; t.state.playing = true; t.P.sync(); assert.equal(t.open(), false);
+  t.state.playing = false; t.P.sync(); assert.equal(t.open(), true);
+});
+
+test('cerrar sesión: la ventana se retira cuando la sesión se cierra y vuelve a pedirse al entrar otra cuenta sin nombre', () => {
+  const t = flow(); t.ask(); t.P.signOut();
+  assert.deepEqual([t.log, t.open()], [[['signOut']], true], 'si se cancela la confirmación, sigue ahí');
+  t.state.session = null; t.P.sync();
+  assert.deepEqual([t.open(), t.continued()], [false, 0]);
+  t.state.session = { display_name: 'Jugador-zz99', account: {} }; t.P.sync();
+  assert.equal(t.open(), true);
+  t.state.session.display_name = 'Marta'; t.P.sync();
+  assert.deepEqual([t.open(), t.continued()], [false, 1]);
+});
+
 test('Sir Edwards no se dirige al jugador por el nombre genérico «Jugador-xxxx»', () => {
   assert.equal(CORE.cleanName('Jugador-ab12'), null);
   assert.equal(CORE.cleanName('Jugador'), null);
