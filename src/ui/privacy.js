@@ -5,7 +5,7 @@
 // Script clásico (scope global).
 var SEQPrivacy = (function () {
   'use strict';
-  var UPDATED = '⟦FECHA DE PUBLICACIÓN⟧';
+  var UPDATED = '29 de noviembre de 2026';
   var CONTACT = 'siredwardsquiz@gmail.com';
   var SITE = 'https://siredwards88.github.io/';
   // Documentos completos (necesitan conexión). Fuera de /sir-edwards-quiz/: ni la app Android ni el service worker los capturan.

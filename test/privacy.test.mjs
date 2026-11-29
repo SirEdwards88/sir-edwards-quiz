@@ -82,8 +82,8 @@ test('responsable identificado y ningún hueco salvo la fecha de publicación', 
   for (const t of files) for (const hueco of t.match(/⟦[^⟧]*⟧/g) || []) assert.equal(hueco, '⟦FECHA DE PUBLICACIÓN⟧');
 });
 
-// Pendiente a propósito hasta publicar (backend: scripts/publish-legal.mjs): con un hueco ⟦…⟧ no se publica.
-test('sin huecos ⟦…⟧ en los textos que se publican', { todo: 'la fecha se fija al publicar' }, () => {
+// Con un hueco ⟦…⟧ no se publica (la fecha se fijó con scripts/publish-legal.mjs del backend).
+test('sin huecos ⟦…⟧ en los textos que se publican', () => {
   for (const f of ['src/ui/privacy.js', 'src/ui/terms.js']) assert.ok(!read(f).includes('⟦'), f);
   if (!web.skip) for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) assert.ok(!page(f).includes('⟦'), f);
 });

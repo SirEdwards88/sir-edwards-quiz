@@ -1,4 +1,4 @@
-// SirEdwards Quiz — Términos de uso (A3.2c). BORRADOR pendiente de revisión legal: no se muestra a nadie mientras el
+// SirEdwards Quiz — Términos de uso (A3.2c). Versión publicada el 29 de noviembre de 2026: no se muestra a nadie mientras el
 // servidor no los exija (TERMS_REQUIRED="false").
 //
 // Diálogo #terms-modal (index.html) con dos usos: leerlos, o leerlos y aceptarlos. La aceptación es explícita (casilla sin
@@ -7,7 +7,7 @@
 // Todo se pinta con textContent. Script clásico (scope global).
 var SEQTerms = (function () {
   'use strict';
-  var VERSION = '2026-11-borrador-2';
+  var VERSION = '1.0-2026-11-29';
   var CONTACT = 'siredwardsquiz@gmail.com';
 
   var SECTIONS = [
@@ -100,7 +100,7 @@ var SEQTerms = (function () {
   function build() {
     var body = $('terms-modal-body');
     if (!body || body.childNodes.length) return;
-    var note = document.createElement('p'); note.className = 'privacy-date'; note.textContent = 'Borrador pendiente de revisión legal · versión ' + VERSION; body.appendChild(note);
+    var note = document.createElement('p'); note.className = 'privacy-date'; note.textContent = 'Versión ' + VERSION; body.appendChild(note);
     SECTIONS.forEach(function (sec) {
       var h = document.createElement('h3'); h.textContent = sec.h; body.appendChild(h);
       sec.b.forEach(function (blk) {
