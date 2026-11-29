@@ -632,6 +632,9 @@
       ui.nonceFails = 0;
       saveAccount();
       ui.expired = false; ui.error = ''; ui.editing = false;
+      // Una cuenta que ya existía y eligió nombre ya fue recibida: sin progreso, en otro móvil o al alternar cuentas no es un «nuevo aspirante».
+      var returning = raw.created !== true && !!window.SEQNamePrompt && !window.SEQNamePrompt.isDefaultName(data.player.display_name);
+      if (returning) { try { localStorage.setItem('siredwards_quiz_v1_1_welcome_seen', '1'); } catch (e) {} }
       var same = !!(sync && sync.playerId === data.player.id);
       if (same && sync.migration !== 'pending') {
         // Misma cuenta que ya estaba enlazada en este dispositivo: se retoma sin volver a preguntar.
@@ -648,7 +651,7 @@
         saveSync();
         // Cada cuenta con su progreso, sin combinar: lo que hay en el móvil es de otra cuenta (o de la cuenta, que manda) y se descarta.
         // Única excepción: progreso de antes de existir las cuentas (nunca enlazado) en una cuenta vacía: pasa a ser de esa cuenta.
-        if (!same && hasLocal && (otherBefore || hasOnline)) { wipeLocalForOtherAccount(hasOnline, data.progress); return; } // recarga: tras ella, init() carga la cuenta
+        if (!same && hasLocal && (otherBefore || hasOnline)) { wipeLocalForOtherAccount(hasOnline || returning, data.progress); return; } // recarga: tras ella, init() carga la cuenta
         if (otherBefore) wipeLocalEncargos();
         if (!hasLocal && !hasOnline) {
           sync.migration = 'done'; saveSync();
@@ -756,7 +759,7 @@
   // los totales de la propia cuenta si el servidor rechazó una sincronización.
   var mergeTries = 0, mergeTimer = null;
 
-  function wipeLocalForOtherAccount(hasOnline, progress) {
+  function wipeLocalForOtherAccount(known, progress) {
     try {
       // Se vacía la partida en memoria para que 'pagehide' no vuelva a guardar el progreso ajeno al recargar.
       if (typeof currentGame !== 'undefined') currentGame = { mode: 'play', queue: [], currentIdx: 0, score: 0, answered: false, totalQuestionsToPlay: 30, lives: 3 };
@@ -771,8 +774,8 @@
       sync = newSyncState(account.player.id, 'pending', { xp: 0, games: 0, correct: 0, wrong: 0 }, seenFrom(progress));
       sync.otherAccountBefore = true;
       saveSync();
-      // Cuenta sin progreso: la bienvenida vuelve a salir como a un jugador nuevo.
-      if (!hasOnline) localStorage.removeItem('siredwards_quiz_v1_1_welcome_seen');
+      // Cuenta nueva (sin progreso ni nombre elegido): la bienvenida vuelve a salir.
+      if (!known) localStorage.removeItem('siredwards_quiz_v1_1_welcome_seen');
     } catch (e) {}
     location.reload();
   }
