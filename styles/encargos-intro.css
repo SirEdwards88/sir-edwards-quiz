@@ -70,7 +70,7 @@
 /* Tarjeta de título: SIR EDWARDS · Evaluador oficial de tu lucidez */
 .enc-intro-title { position: absolute !important; left: 0; right: 0; top: 15%; z-index: 2; text-align: center; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
 .enc-intro.show-title .enc-intro-title { opacity: 1; }
-.enc-intro-title .t1 { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(30px, 9vw, 44px); font-weight: 700; letter-spacing: 6px; color: var(--se-gold-light, #e8c874); text-shadow: 0 2px 14px rgba(0,0,0,.95), 0 0 24px rgba(201,153,46,.45); }
+.enc-intro-title .t1 { font-family: var(--font-display, 'Playfair Display', serif); font-size: clamp(30px, 9vw, 44px); font-weight: 700; letter-spacing: 6px; color: var(--se-gold-light, #e8c874); text-shadow: 0 2px 14px rgba(0,0,0,.95), 0 0 24px rgba(201,153,46,.45); }
 .enc-intro-title .t2 { margin-top: 6px; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #f3ead4; text-shadow: 0 2px 8px rgba(0,0,0,.95); }
 
 /* Cierre: expediente abierto, sello de lacre y botón */
@@ -89,7 +89,7 @@
   background: radial-gradient(circle at 35% 30%, #d8483c, #a3211b 60%, #6e1511);
   box-shadow: 0 4px 10px rgba(0,0,0,.55), inset 0 0 0 3px rgba(255,255,255,.08), inset 0 -3px 6px rgba(0,0,0,.35);
 }
-.enc-intro-dossier .seal span { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 20px; letter-spacing: 1px; color: rgba(255,225,200,.88); text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.enc-intro-dossier .seal span { font-family: var(--font-display, 'Playfair Display', serif); font-weight: 700; font-size: 20px; letter-spacing: 1px; color: rgba(255,225,200,.88); text-shadow: 0 1px 2px rgba(0,0,0,.5); }
 .enc-intro.is-final .seal { animation: encSeal .5s cubic-bezier(.5,0,.9,.4) .9s both; }
 @keyframes encSeal { 0% { opacity: 0; transform: translateY(-70px) scale(1.7); } 70% { opacity: 1; transform: none; } 82% { transform: scale(1.12); } 100% { opacity: 1; transform: none; } }
 .enc-intro-go {

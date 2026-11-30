@@ -22,6 +22,13 @@ Backend aparte (Cloudflare Worker + D1), que NO vive en este repositorio.
 - Antes de subir: `node --test test/*.test.mjs` y comprobación en navegador (móvil y sin conexión cuando corresponda), sin errores de JavaScript.
 - No sobrescribir `src/data/questions.js` (lo edita el propietario a mano) ni subir un `src/online/config.js` con valores inventados.
 
+## Tipografía (criterio cerrado para la 1.0; usar `--font-display` y `--font-ui`)
+- **Playfair Display** (`--font-display`): identidad, títulos principales, encabezados importantes, nombres de modos y distinciones (logros, encargos, sellos).
+- **Inter** (`--font-ui`, por defecto en `*`): preguntas, respuestas, botones, controles, contadores, puntuaciones, ELO, posiciones, cronómetros, **nombres de jugadores**, datos y mensajes funcionales. Las cifras que cambian o se alinean, con `tabular-nums`.
+- **Inter cursiva 600**: frases y comentarios de Sir Edwards (el segundo paso de la Bienvenida usa texto recto a propósito).
+- Excepciones artísticas que no se «corrigen»: aviso `.timetrial-change` (+3s/-3s) y sello `.sir-int-seal` en Playfair; comillas decorativas de la frase final en Georgia; imagen para compartir (`src/share/share-card.js`), composición propia.
+- Playfair solo trae pesos 600–800 y ninguna cursiva real: no usarla en cursiva. Sin Georgia ni otras familias para texto nuevo (en Android no existe).
+
 ## Backend acoplado a esta PWA
 El Worker (fuera de este repo) tiene su propia copia del banco de preguntas (corrige Duelo/Retos), de la lista de logros y de la de avatares,
 **generadas a partir de `src/data/questions.js`, `lucidez.js`, `medals.js` y `avatars.js`**. Si cambias cualquiera de ellos: ejecutar

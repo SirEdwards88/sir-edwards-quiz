@@ -5347,7 +5347,7 @@ body.keyboard-open .feedback{margin-top:6px!important;padding:9px!important;font
   border: 1.5px solid rgba(232,200,116,.7); box-shadow: 0 18px 40px rgba(22,36,74,.4); transform: translate(-50%, -50%);
   animation: fx-banner 1.5s cubic-bezier(.2,.9,.3,1.2) both; }
 .fx-streak-fire { font-size: 26px; align-self: center; }
-.fx-streak-num { font-family: var(--font-display); font-size: 40px; font-weight: 800; line-height: 1; color: #e8c874; }
+.fx-streak-num { font-family: var(--font-ui); font-variant-numeric: lining-nums tabular-nums; font-size: 40px; font-weight: 800; line-height: 1; color: #e8c874; }
 .fx-streak-lbl { font-size: 15px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
 @keyframes fx-banner { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); } 18% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
   30% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -75%) scale(.95); } }
@@ -5441,7 +5441,7 @@ body.keyboard-open .feedback{margin-top:6px!important;padding:9px!important;font
 .stats-dossier::before { left: 11px; } .stats-dossier::after { right: 11px; }
 .dossier-head { display: flex; align-items: baseline; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; text-align: center; }
 .dossier-kicker { font: 800 10.5px var(--font-ui); letter-spacing: 2.2px; text-transform: uppercase; color: var(--accent-gold-strong, #92400e); }
-.dossier-name { font: 700 19px var(--font-display); color: var(--brand-navy, #16244a); overflow-wrap: anywhere; }
+.dossier-name { font: 800 19px var(--font-ui); color: var(--brand-navy, #16244a); overflow-wrap: anywhere; }
 .stats-dossier .stats-level-widget { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 .dossier-seal { width: 52px !important; height: 52px !important; border-radius: 50% !important; display: flex; align-items: center; justify-content: center;
   background: radial-gradient(circle at 50% 35%, #fff7d6, #f0d99a) !important; border: 2px solid #c9992e !important; box-shadow: 0 4px 10px rgba(201,153,46,.3); }
@@ -5834,6 +5834,8 @@ body.in-game { overscroll-behavior-y: none; }
 /* Una sola letra para todo lo que dice Sir Edwards: la del juego (Inter) en cursiva y algo más gruesa; Playfair queda para títulos. */
 .home-quote, #results-card .results-phrase, .sir-hito-text, .sir-event-text { font-family: 'Inter', system-ui, sans-serif !important; font-style: italic !important; font-weight: 600 !important; }
 #results-card .results-phrase { font-size: 18.5px !important; line-height: 1.42 !important; }
+/* El resto de lo que dice en cursiva (bienvenida, nombre y novedades), con el mismo peso. */
+#welcome-modal #welcome-step-1 .welcome-lead, #welcome-modal #welcome-step-2 .welcome-note, #name-modal .welcome-lead, .update-modal-lead, .update-recap-lead { font-weight: 600; }
 
 /* ===== 2.5 — Aviso de novedades: tarjetitas (src/ui/update-notes.js); el contenido sale del historial ===== */
 #update-modal .modal-card.upd-card { max-height: 94vh; max-height: 94dvh; overflow-y: auto; padding-top: 14px; }

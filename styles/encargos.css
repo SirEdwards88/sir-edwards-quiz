@@ -28,7 +28,7 @@
 .enc-scene-img { width: 112px; height: auto; max-height: 130px; object-fit: contain; flex: 0 0 auto; }
 /* Frase de Sir Edwards: globo que destaca de las tarjetas. Claro: azul noche con borde dorado; oscuro: pergamino oscuro cálido. */
 .enc-bubble {
-  position: relative; flex: 1 1 auto; padding: 14px 16px 14px 18px; font-size: 15px; line-height: 1.45; font-weight: 500; font-style: italic;
+  position: relative; flex: 1 1 auto; padding: 14px 16px 14px 18px; font-size: 15px; line-height: 1.45; font-weight: 600; font-style: italic;
   background: linear-gradient(180deg, #2c386a, #1a2146); color: #fdf7ea; border: 2px solid #c9992e; border-radius: 16px 16px 16px 4px;
   box-shadow: 0 0 0 3px rgba(201, 153, 46, .12), 0 8px 20px rgba(0, 0, 0, .35);
 }

@@ -42,7 +42,7 @@
 .dtour-room .dtour-h { margin: 0; }
 .dtour-meta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 10px; }
 .dtour-time { font-size: 12px; color: var(--sub); }
-.dtour-count { text-align: center; font-family: var(--font-display, 'Playfair Display', serif); font-size: 15px; font-weight: 800; color: var(--text); }
+.dtour-count { text-align: center; font-family: var(--font-ui, 'Inter', sans-serif); font-size: 15px; font-weight: 800; font-variant-numeric: lining-nums tabular-nums; color: var(--text); }
 .dtour-rows { display: flex; flex-direction: column; gap: 4px; padding: 4px; border-radius: 12px; }
 .dtour-row { display: flex; align-items: center; gap: 9px; padding: 4px 8px; border-radius: 10px; background: rgba(255, 255, 255, .04); }
 .dtour-av { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px;

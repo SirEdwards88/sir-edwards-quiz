@@ -24,7 +24,7 @@
 .seq-inv-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; }
 .seq-inv-time { font-size: 13.5px; color: var(--sub); }
 .seq-inv-time b { color: var(--text); font-variant-numeric: tabular-nums; }
-.seq-inv-count { text-align: center; font-family: var(--font-display); font-size: 17px; font-weight: 800; color: var(--text); font-variant-numeric: lining-nums tabular-nums; }
+.seq-inv-count { text-align: center; font-family: var(--font-ui); font-size: 17px; font-weight: 800; color: var(--text); font-variant-numeric: lining-nums tabular-nums; }
 .seq-inv-ghost { opacity: .6; }
 .seq-inv-qm { display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-weight: 800; color: var(--sub); }
 .seq-inv-need { margin: 0; text-align: center; font-size: 13px; line-height: 1.4; color: var(--sub); }

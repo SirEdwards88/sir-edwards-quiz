@@ -3,7 +3,7 @@
 #help-modal .modal-card { max-width: 520px; width: 100%; min-width: 0; height: auto; max-height: 88vh; max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding: 22px 20px 14px; text-align: left; display: flex; flex-direction: column; overflow: hidden; }
 #help-modal-body { flex: 0 1 auto; min-height: 0; min-width: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 8px 0 2px; overflow-wrap: anywhere; }
 #help-modal h2 { display: block; min-width: 0; overflow-wrap: anywhere; hyphens: auto; margin: 0; text-align: center; font-family: var(--font-display, 'Playfair Display', serif); }
-#help-modal .help-lead { margin: 0 0 12px; font-size: 14px; font-style: italic; line-height: 1.5; color: var(--sub); }
+#help-modal .help-lead { margin: 0 0 12px; font-size: 14px; font-style: italic; font-weight: 600; line-height: 1.5; color: var(--sub); }
 #help-modal .help-tutorial { width: 100%; margin: 0 0 12px; display: flex; align-items: center; justify-content: center; gap: 8px; background: transparent; border: 1px solid rgba(201, 153, 46, .5); color: var(--text); box-shadow: none; }
 #help-modal .help-tutorial .help-play { flex: 0 0 auto; width: 0; height: 0; border-style: solid; border-width: 5px 0 5px 9px; border-color: transparent transparent transparent #c9992e; }
 #help-modal .help-lead { text-align: center; }
