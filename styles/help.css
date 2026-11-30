@@ -10,10 +10,11 @@
 /* Cabecera centrada: libro dorado, título y separador ornamental con rombo (fija: solo se desplaza el contenido de debajo) */
 #help-modal .help-head { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0 0 10px; text-align: center; }
 #help-modal .help-book { color: #c9992e; }
-#help-modal .help-orn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 70%; max-width: 220px; margin-top: 4px; }
-#help-modal .help-orn i { flex: 1 1 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(201, 153, 46, .6)); }
-#help-modal .help-orn i:last-child { background: linear-gradient(270deg, transparent, rgba(201, 153, 46, .6)); }
-#help-modal .help-orn b { flex: 0 0 auto; width: 6px; height: 6px; background: #c9992e; transform: rotate(45deg); }
+/* La floritura la comparten las cabeceras de los documentos legales (.legal-head, privacy.css). */
+:is(#help-modal, .legal-head) .help-orn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 70%; max-width: 220px; margin-top: 4px; }
+:is(#help-modal, .legal-head) .help-orn i { flex: 1 1 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(201, 153, 46, .6)); }
+:is(#help-modal, .legal-head) .help-orn i:last-child { background: linear-gradient(270deg, transparent, rgba(201, 153, 46, .6)); }
+:is(#help-modal, .legal-head) .help-orn b { flex: 0 0 auto; width: 6px; height: 6px; background: #c9992e; transform: rotate(45deg); }
 /* Barra de desplazamiento fina (3-4 px), dorada y redondeada */
 #help-modal-body { scrollbar-width: thin; scrollbar-color: rgba(201, 153, 46, .55) rgba(201, 153, 46, .1); }
 #help-modal-body::-webkit-scrollbar { width: 4px; }

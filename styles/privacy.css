@@ -1,31 +1,52 @@
-/* SirEdwards Quiz — Política de privacidad (src/ui/privacy.js). Solo presentación. */
+/* SirEdwards Quiz — Documentos legales: «Privacidad, en resumen» (src/ui/privacy.js) y «Términos de uso» (src/ui/terms.js,
+   A3.2c). Solo presentación: documento oficial de club. La floritura (.help-orn) se define en help.css. */
 #privacy-modal { z-index: 1100; }
-#privacy-modal .modal-card { max-width: 520px; width: calc(100% - 24px); max-height: 88vh; max-height: 88dvh; padding: 22px 20px 18px; text-align: left; }
-#privacy-modal h2 { margin: 0 0 4px; }
-#privacy-modal .privacy-date { font-size: 12px; color: var(--sub); margin: 0 0 4px; }
-#privacy-modal h3 { font-size: 15px; margin: 16px 0 6px; color: var(--text); }
-#privacy-modal p, #privacy-modal li { font-size: 14px; line-height: 1.5; color: var(--text); }
-#privacy-modal p { margin: 0 0 8px; }
-#privacy-modal ul { margin: 0 0 8px; padding-left: 20px; }
-#privacy-modal li { margin-bottom: 5px; }
-/* El botón se queda a la vista aunque el texto sea largo. */
-#privacy-modal .modal-warning-actions { margin-top: 10px; position: sticky; bottom: -18px; padding: 12px 0 2px; background: var(--card); }
-/* Términos de uso (A3.2c): mismo aspecto; por encima de la ventana del nombre. */
-#terms-modal { z-index: 1110; }
-#terms-modal .modal-card { max-width: 520px; width: calc(100% - 24px); max-height: 88vh; max-height: 88dvh; padding: 22px 20px 18px; text-align: left; }
-#terms-modal h2 { margin: 0 0 4px; }
-#terms-modal .privacy-date { font-size: 12px; color: var(--sub); margin: 0 0 4px; }
-#terms-modal h3 { font-size: 15px; margin: 16px 0 6px; color: var(--text); }
-#terms-modal #terms-modal-body p, #terms-modal #terms-modal-body li { font-size: 14px; line-height: 1.5; color: var(--text); }
-#terms-modal #terms-modal-body p { margin: 0 0 8px; }
-#terms-modal ul { margin: 0 0 8px; padding-left: 20px; }
-#terms-modal li { margin-bottom: 5px; }
-#terms-modal .modal-warning-actions { flex-direction: column; gap: 8px; margin-top: 10px; position: sticky; bottom: -18px; padding: 12px 0 16px; background: var(--card); }
-#terms-modal .modal-warning-actions .btn { flex: 0 0 auto; width: 100%; }
+#terms-modal { z-index: 1110; } /* por encima de la ventana del nombre */
+:is(#privacy-modal, #terms-modal) { --legal-gold: #7a5c14; } /* en claro, el oro #c9992e no se lee sobre el papel */
+[data-theme="dark"] :is(#privacy-modal, #terms-modal) { --legal-gold: #e8c874; }
+:is(#privacy-modal, #terms-modal) .modal-card { max-width: 520px; width: calc(100% - 24px); min-width: 0; max-height: 88vh; max-height: 88dvh; padding: 18px 22px 0; text-align: left; overflow-x: hidden; overscroll-behavior: contain;
+  border: 1px solid rgba(201, 153, 46, .55); scrollbar-width: thin; scrollbar-color: rgba(201, 153, 46, .55) transparent; overflow-wrap: anywhere; }
+
+/* Cabecera: sombrero, título, frase de Sir Edwards y floritura. Se desplaza con el texto para no restar espacio de lectura. */
+.legal-head { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.legal-head .legal-emblem { width: 46px; height: 46px; object-fit: contain; margin: 0 0 4px; }
+:is(#privacy-modal, #terms-modal) .legal-head h2 { display: block; margin: 0; font-family: var(--font-display); font-size: clamp(23px, 6.4vw, 28px); line-height: 1.2; text-wrap: balance; overflow-wrap: normal; }
+:is(#privacy-modal, #terms-modal) .legal-head .legal-quote { max-width: 34ch; margin: 6px 0 4px; font-size: 13.5px; font-style: italic; font-weight: 600; line-height: 1.45; color: var(--sub); text-wrap: balance; }
+:is(#privacy-modal, #terms-modal) .privacy-date { margin: 8px 0 0; text-align: center; font-size: 12px; color: var(--sub); }
+
+/* Apartados: filete fino con rombo y encabezado dorado centrado. */
+:is(#privacy-modal, #terms-modal) h3 { position: relative; margin: 18px 0 10px; padding-top: 22px; text-align: center; text-wrap: balance; font-family: var(--font-display); font-size: 16.5px; font-weight: 700; line-height: 1.35; color: var(--legal-gold); }
+:is(#privacy-modal, #terms-modal) h3::before { content: ''; position: absolute; top: 3px; left: 50%; width: 150px; height: 1px; transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgba(201, 153, 46, .6) 40%, transparent 43%, transparent 57%, rgba(201, 153, 46, .6) 60%, transparent); }
+:is(#privacy-modal, #terms-modal) h3::after { content: ''; position: absolute; top: 1px; left: calc(50% - 2.5px); width: 5px; height: 5px; background: #c9992e; transform: rotate(45deg); }
+
+/* Bajo la fecha basta la floritura de la cabecera: el primer apartado no repite filete. */
+:is(#privacy-modal, #terms-modal) .privacy-date + h3 { margin-top: 18px; padding-top: 0; }
+:is(#privacy-modal, #terms-modal) .privacy-date + h3::before, :is(#privacy-modal, #terms-modal) .privacy-date + h3::after { content: none; }
+
+#privacy-modal p, #privacy-modal li, #terms-modal #terms-modal-body p, #terms-modal #terms-modal-body li { font-size: 14px; line-height: 1.6; color: var(--text); }
+#privacy-modal #privacy-modal-body p, #terms-modal #terms-modal-body p { margin-bottom: 10px; }
+#privacy-modal #privacy-modal-body .privacy-date, #terms-modal #terms-modal-body .privacy-date { margin: 8px 0 0; font-size: 12px; color: var(--sub); }
+:is(#privacy-modal, #terms-modal) ul { list-style: none; margin: 0 0 10px; padding: 0; }
+:is(#privacy-modal, #terms-modal) li { position: relative; margin-bottom: 7px; padding-left: 18px; }
+:is(#privacy-modal, #terms-modal) li::before { content: ''; position: absolute; left: 3px; top: .62em; width: 5px; height: 5px; background: #c9992e; transform: rotate(45deg); }
+
+/* Los botones se quedan a la vista aunque el texto sea largo: pie común con filete dorado. */
+:is(#privacy-modal, #terms-modal) .modal-warning-actions { flex-direction: column; gap: 8px; margin: 6px -22px 0; padding: 12px 22px 16px; position: sticky; bottom: 0; z-index: 1; background: var(--card); border-top: 1px solid rgba(201, 153, 46, .35); }
+:is(#privacy-modal, #terms-modal) .modal-warning-actions .btn { flex: 0 0 auto; width: 100%; min-height: 50px; }
+:is(#privacy-modal, #terms-modal) .btn:focus-visible { outline: 3px solid var(--legal-gold); outline-offset: 2px; }
+
 #terms-modal .seq-terms-row { margin: 0 0 2px; }
 #terms-modal [hidden] { display: none !important; }
-#terms-modal-intro p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--text); }
-#terms-modal-more { align-self: flex-start; margin: 12px 0 4px; padding: 6px 0; font-size: 14px; font-weight: 700; color: var(--text); }
+#terms-modal-intro p { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--text); }
+#terms-modal-more { align-self: center; margin: 12px 0 6px; padding: 6px 0; font-size: 14px; font-weight: 700; color: var(--text); }
 .privacy-link { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 #privacy-modal a.privacy-link { display: inline-block; padding: 4px 0; font-weight: 700; }
 .gate-fine .privacy-link { font-size: inherit; opacity: 1; position: relative; padding: 6px 2px; }
+
+/* Pantallas bajas (o apaisadas): la cabecera se encoge. */
+@media (max-height: 640px) {
+  .legal-head .legal-emblem { display: none; }
+  :is(#privacy-modal, #terms-modal) .modal-warning-actions { padding-top: 8px; padding-bottom: 10px; }
+  :is(#privacy-modal, #terms-modal) .modal-warning-actions .btn { min-height: 44px; }
+}

@@ -129,7 +129,8 @@ var SEQTerms = (function () {
     full(!accept);
     if (row) row.hidden = !accept;
     if (ok) { ok.hidden = !accept; ok.disabled = true; }
-    if (close) close.textContent = accept ? 'Ahora no' : 'Cerrar';
+    // Solo estilo: al leer, «Cerrar» se ve como el botón de la privacidad; al aceptar, el principal es «Aceptar».
+    if (close) { close.textContent = accept ? 'Ahora no' : 'Cerrar'; close.className = 'btn ' + (accept ? 'btn-secondary' : 'btn-primary'); }
     say(stale ? 'Los términos han cambiado. Cierra y vuelve a abrir el juego para leer la versión nueva y aceptarla.' : '');
     m.style.display = 'flex';
     var card = m.querySelector('.modal-card'); if (card) card.scrollTop = 0;
