@@ -897,9 +897,56 @@
 .seq-pm-err:empty { display: none; }
 .seq-pm-actions { display: flex; gap: 10px; }
 .seq-pm-actions .btn { flex: 1; }
-/* En la ficha va en la esquina del expediente. */
+/* En la ficha va en la esquina del expediente, más discreto que en las listas: solo los puntos, sin filete (48×52 px táctiles). */
 .seq-pf-dossier { position: relative; }
-.seq-pf-dossier > .seq-pm-btn { position: absolute; top: 8px; right: 8px; z-index: 2; }
+.seq-pf-dossier > .seq-pm-btn { position: absolute; top: 9px; right: 8px; z-index: 2; width: 36px; height: 40px;
+  border-color: transparent; background: transparent; color: var(--sub); }
+.seq-pf-dossier > .seq-pm-btn[aria-expanded="true"] { background: color-mix(in srgb, #c9992e 22%, var(--card)); color: var(--text); }
+.seq-pf-dossier > .seq-pm-btn .seq-pm-dots { gap: 2.5px; }
+.seq-pf-dossier > .seq-pm-btn .seq-pm-dots i { width: 3.5px; height: 3.5px; }
+
+/* Cabecera de la ficha: nombre arriba, avatar · nivel y rango · insignia, y la experiencia a todo el ancho. */
+.seq-pf-wrap .stats-dossier.seq-pf-dossier { padding: 18px 16px 16px; }
+.seq-pf-dossier .dossier-head { flex-direction: column; align-items: center; gap: 3px; margin-bottom: 14px; padding: 0 30px; }
+.seq-pf-dossier .dossier-name { max-width: 100%; font-size: 23px; line-height: 1.2; text-wrap: balance; }
+.seq-pf-dossier .stats-level-widget { gap: 10px; }
+.seq-pf-dossier .dossier-seal { width: 72px !important; height: 72px !important; }
+.seq-pf-dossier .stats-level-widget-info { text-align: center; }
+.stats-dossier.seq-pf-dossier .stats-level-widget-top { margin: 0; font-size: 18px; line-height: 1.2; }
+.seq-pf-rk { margin-top: 4px; font-size: 13px; font-weight: 700; line-height: 1.25; color: var(--sub); text-wrap: balance; }
+.seq-pf-dossier .seq-pf-badge, .seq-pf-badge-gap { flex: 0 0 auto; width: 64px; height: 64px; object-fit: contain; }
+.seq-pf-badge-gap { width: 72px; }
+.seq-pf-dossier .dossier-tile-sub { text-wrap: balance; }
+.seq-pf-xp { margin-top: 14px; text-align: center; }
+.seq-pf-xp .stats-level-widget-bar { height: 7px; margin-bottom: 6px; }
+.seq-pf-xp .stats-level-widget-xp { font-variant-numeric: tabular-nums; }
+
+/* Récords: tres en una fila (cuatro, en dos filas de dos) y en pantallas estrechas, una lista. */
+.seq-pf-wrap #extra-stats.stats-extra-grid { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; margin: 12px 0 2px; }
+.seq-pf-wrap #extra-stats.stats-extra-grid:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.seq-pf-wrap #extra-stats .stat-extra { flex-direction: column; justify-content: flex-start; gap: 7px !important; padding: 11px 3px 10px !important; text-align: center; }
+.seq-pf-wrap #extra-stats .stat-extra-icon { flex: 0 0 auto !important; width: 46px !important; height: 46px !important; }
+.seq-pf-wrap #extra-stats .stat-extra > div { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.seq-pf-wrap #extra-stats .stat-extra-label { display: flex; align-items: center; justify-content: center; min-height: 2.4em; font-size: 9px !important; line-height: 1.2; letter-spacing: 0; text-wrap: balance; }
+.seq-pf-wrap #extra-stats .stat-extra-value { margin-top: 4px; font-size: 20px !important; line-height: 1.1; }
+.seq-pf-wrap #extra-stats .stat-extra-context { margin-top: 2px; font-size: 10.5px; }
+@media (max-width: 359px) {
+  .seq-pf-wrap #extra-stats.stats-extra-grid, .seq-pf-wrap #extra-stats.stats-extra-grid:has(> :nth-child(4)) { grid-template-columns: minmax(0, 1fr) !important; }
+  .seq-pf-wrap #extra-stats .stat-extra { flex-direction: row; align-items: center; gap: 10px !important; padding: 8px 10px !important; text-align: left; }
+  .seq-pf-wrap #extra-stats .stat-extra-icon { width: 40px !important; height: 40px !important; }
+  /* nombre y unidad a la izquierda, cifra a la derecha */
+  .seq-pf-wrap #extra-stats .stat-extra > div { flex: 1 1 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; }
+  .seq-pf-wrap #extra-stats .stat-extra-label { grid-column: 1; grid-row: 1; justify-content: flex-start; min-height: 0; font-size: 10px !important; }
+  .seq-pf-wrap #extra-stats .stat-extra-context { grid-column: 1; grid-row: 2; justify-self: start; }
+  .seq-pf-wrap #extra-stats .stat-extra-value { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+  .seq-pf-wrap .stats-dossier.seq-pf-dossier { padding: 16px 10px 14px; }
+  .seq-pf-dossier .stats-level-widget { gap: 6px; }
+  .seq-pf-dossier .dossier-seal { width: 62px !important; height: 62px !important; }
+  .seq-pf-dossier .seq-pf-badge { width: 52px; height: 52px; }
+  .seq-pf-badge-gap { width: 62px; height: 52px; }
+  .stats-dossier.seq-pf-dossier .stats-level-widget-top { font-size: 16px; }
+  .seq-pf-rk { font-size: 12px; }
+}
 .seq-pf-reasons { display: flex; flex-direction: column; margin: 4px 0 12px; text-align: left; }
 .seq-pf-reasons label { display: flex; align-items: center; gap: 10px; min-height: 38px; font-size: 14px; cursor: pointer; }
 .seq-pf-reasons .seq-pf-also { margin-top: 6px; border-top: 1px solid var(--border); padding-top: 6px; }
@@ -932,14 +979,9 @@ label.seq-terms-row[hidden] { display: none; }
 .seq-pf-dossier .dossier-name small { font: 700 12px var(--font-ui); color: var(--sub); }
 .seq-pf-seal { overflow: hidden; }
 .seq-pf-seal .seq-pl-av, .seq-pf-seal img { width: 100%; height: 100%; border: 0; box-shadow: none; border-radius: 50%; object-fit: cover; }
-.seq-pf-rk { font-weight: 800; color: var(--sub); letter-spacing: .4px; }
-.seq-pf-badge { flex: 0 0 auto; width: 44px; height: 44px; }
 .seq-pf-badge img { width: 100%; height: 100%; object-fit: contain; display: block; }
-#seq-duel-root .seq-pf-sec .stats-extra-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-#seq-duel-root .seq-pf-sec .stat-extra:last-child:nth-child(odd) { grid-column: 1 / -1; }
 #seq-duel-root .seq-pf-sec .stats-mini-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 #seq-duel-root .seq-pf-sec { padding: 18px 16px; margin-top: 18px; border-left: 4px solid #c9992e; background: linear-gradient(90deg, rgba(201,153,46,.07), transparent 45%), var(--card); }
-#seq-duel-root .seq-pf-sec .stat-extra { padding: 12px; }
 #seq-duel-root .seq-pf-sec .stats-mini { padding: 12px 6px; }
 .seq-pf-empty { margin: 0; padding: 14px; text-align: center; font-size: 14px; color: var(--sub); border: 1px dashed var(--border); border-radius: 16px; }
 
@@ -1144,7 +1186,20 @@ label.seq-terms-row[hidden] { display: none; }
 #seq-duel-root .seq-d-serie-dots .sd-w { color: #e7c667; background: rgba(231,198,103,.16); }
 #seq-duel-root .seq-d-serie-dots .sd-l { color: #d98a8a; background: rgba(217,138,138,.12); }
 #seq-duel-root .seq-d-serie-dots .sd-d { color: #9fb0d8; background: rgba(159,176,216,.12); }
-#seq-duel-root .seq-pf-serie { border-top: 0; margin: 4px 0 0; padding-top: 0; }
+#seq-duel-root .seq-pf-serie { border-top: 0; margin: 4px 0 0; padding-top: 0; gap: 10px; }
+/* En la ficha: marcador centrado y, debajo, cada nombre en su mitad (así no se parten aunque el marcador tenga tres cifras). */
+#seq-duel-root .seq-pf-serie .seq-d-serie-score { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 8px 16px; }
+#seq-duel-root .seq-pf-serie .seq-d-serie-score b { grid-column: 1 / -1; grid-row: 1; justify-self: center; font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
+#seq-duel-root .seq-pf-serie .seq-d-serie-score .seq-d-serie-n { grid-row: 2; text-align: center; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; letter-spacing: .02em;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+#seq-duel-root .seq-pf-serie .seq-d-serie-d { margin-top: -4px; }
+#seq-duel-root .seq-pf-serie .seq-d-serie-dots { gap: 7px; }
+#seq-duel-root .seq-pf-serie .seq-d-serie-dots i { width: 24px; height: 24px; }
+/* Tema claro: el marcador y las últimas partidas, con tonos que se leen sobre fondo claro. */
+:root:not([data-theme="dark"]) #seq-duel-root .seq-pf-serie .seq-d-serie-score b { color: #8a5a0a; }
+:root:not([data-theme="dark"]) #seq-duel-root .seq-pf-serie .sd-w { color: #8a5a0a; background: rgba(201, 153, 46, .18); }
+:root:not([data-theme="dark"]) #seq-duel-root .seq-pf-serie .sd-l { color: #a33131; background: rgba(163, 49, 49, .09); }
+:root:not([data-theme="dark"]) #seq-duel-root .seq-pf-serie .sd-d { color: #43568a; background: rgba(67, 86, 138, .09); }
 
 /* Invitación por enlace (src/online/duel-invite-link.js) */
 .seq-link-pick { margin: 0 0 14px; }

@@ -87,12 +87,13 @@
     out += '<div class="seq-pf-wrap"><div class="stats-dossier seq-pf-dossier">' + moreButton(d) +
       '<div class="dossier-head"><span class="dossier-kicker">Expediente de</span><span class="dossier-name">' + p.name + '</span></div>' +
       '<div class="stats-level-widget"><div class="stats-level-widget-icon dossier-seal seq-pf-seal" aria-hidden="true">' + p.avatar + '</div>' +
-      '<div class="stats-level-widget-info"><div class="stats-level-widget-top">' + (mine ? 'Bloqueado' : 'Ficha reservada') + '</div></div></div></div>';
+      '<div class="stats-level-widget-info"><div class="stats-level-widget-top">' + (mine ? 'Bloqueado' : 'Ficha reservada') + '</div></div>' + NO_BADGE + '</div></div>';
     if (mine) out += '<div class="seq-pf-actions"><div class="seq-pf-chip seq-pf-wait">Has bloqueado a este jugador</div><button type="button" class="btn btn-secondary seq-pf-side" onclick="SEQProfile.unblock()">Desbloquear</button></div>';
     else out += empty('De este jugador no hay nada más que enseñar.');
     return out + '</div>';
   }
 
+  var NO_BADGE = '<span class="seq-pf-badge-gap" aria-hidden="true"></span>'; // sin insignia, el centro sigue centrado
   function V21() { return window.SEQDuels21 || null; }
   // Misma estética que «Estadísticas»: expediente (.stats-dossier) y secciones con filete dorado (.stats-section).
   function sectionImg(img, title, body) {
@@ -117,7 +118,7 @@
   }
 
   function render() {
-    var h = H(), out = h.header('Ficha de jugador', 'Lo que se sabe de él', back);
+    var h = H(), out = h.header('Ficha de jugador', 'Lo que revela su expediente', back);
     if (P.err) return out + '<div class="seq-pf-wrap">' + empty(P.err) + '</div>';
     var d = P.data;
     if (!d) return out + '<p class="seq-v21-rk-loading">Cargando…</p>';
@@ -131,9 +132,9 @@
     out += '<div class="seq-pf-wrap"><div class="stats-dossier seq-pf-dossier">' + moreButton(d) +
       '<div class="dossier-head"><span class="dossier-kicker">Expediente de</span><span class="dossier-name">' + p.name + (a.estado === 'yo' ? ' <small>(tú)</small>' : '') + '</span></div>' +
       '<div class="stats-level-widget"><div class="stats-level-widget-icon dossier-seal seq-pf-seal" aria-hidden="true">' + p.avatar + '</div>' +
-      '<div class="stats-level-widget-info"><div class="stats-level-widget-top">NIVEL ' + (lp ? num(lp.level) : '—') + (rank ? ' · <span class="seq-pf-rk">' + rank + '</span>' : '') + '</div>' +
-      '<div class="progress-bar stats-level-widget-bar"><div class="bar-fill" style="width:' + (lp ? lp.progressPct : 0) + '%"></div></div>' +
-      '<div class="stats-level-widget-xp">' + num(d.xp) + ' XP</div></div>' + badge + '</div>' +
+      '<div class="stats-level-widget-info"><div class="stats-level-widget-top">NIVEL ' + (lp ? num(lp.level) : '—') + '</div>' + (rank ? '<div class="seq-pf-rk">' + rank + '</div>' : '') + '</div>' + (badge || NO_BADGE) + '</div>' +
+      '<div class="seq-pf-xp"><div class="progress-bar stats-level-widget-bar"><div class="bar-fill" style="width:' + (lp ? lp.progressPct : 0) + '%"></div></div>' +
+      '<div class="stats-level-widget-xp">' + num(d.xp) + ' XP</div></div>' +
       (g ? '<div class="dossier-tiles"><div class="dossier-tile"><div class="dossier-tile-label">Precisión</div><div class="dossier-tile-value">' + pct(g.precision) + '</div><div class="dossier-tile-sub">' + dash(g.partidas) + (num(g.partidas) === 1 ? ' partida' : ' partidas') + ' · ' + dash(g.logros) + (num(g.logros) === 1 ? ' logro' : ' logros') + '</div></div>' +
         '<div class="dossier-tile"><div class="dossier-tile-label">Mejor racha</div><div class="dossier-tile-value">' + dash(g.mejor_racha) + '</div><div class="dossier-tile-sub">' + (num(g.mejor_racha) === 1 ? 'acierto seguido' : 'aciertos seguidos') + '</div></div></div>' : '') +
       '</div>';
@@ -147,7 +148,7 @@
     var cc = d.cara_a_cara && window.SEQRivalry ? SEQRivalry.summary(d.cara_a_cara) : null;
     if (cc) {
       var myName = ''; try { myName = (window.SEQOnline.session() || {}).display_name; } catch (e) {}
-      out += sectionImg('ui/copa', 'Vuestros duelos', SEQRivalry.html(cc, myName, String(d.display_name || 'Jugador').slice(0, 24), esc).replace('class="seq-d-serie"', 'class="seq-d-serie seq-pf-serie"'));
+      out += sectionImg('duelos/rankings/pvp', 'Vuestros duelos', SEQRivalry.html(cc, myName, String(d.display_name || 'Jugador').slice(0, 24), esc).replace('class="seq-d-serie"', 'class="seq-d-serie seq-pf-serie"'));
     }
 
     var mu = d.multi || {}, hasMu = num(mu.partidas) > 0, on = false;
