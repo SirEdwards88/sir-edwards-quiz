@@ -41,7 +41,7 @@
   // Iconos de línea propios (heredan el color del texto): funcionan igual en claro y oscuro, sin archivos nuevos que cachear.
   var PATHS = {
     ficha: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20c1-4 4-6 7.5-6s6.500 2 7.500 6"/>',
-    quitar: '<circle cx="10" cy="8" r="4"/><path d="M3 20c1-4 3.500-6 7-6 1.500 0 2.800.300 3.800 1M16 18h6"/>',
+    quitar: '<circle cx="10" cy="8" r="4"/><path d="M3 20c1-4 3.500-6 7-6 1.500 0 2.800.300 3.800 1M16 15l5 5M21 15l-5 5"/>',   // usuario con X lateral
     denunciar: '<path d="M5 21V4M5 5h11l-2 4 2 4H5"/>',
     bloquear: '<circle cx="12" cy="12" r="8.500"/><path d="M6 6l12 12"/>',
     desbloquear: '<circle cx="12" cy="12" r="8.500"/><path d="M8 12.500l2.800 2.800L16.500 9.500"/>'
