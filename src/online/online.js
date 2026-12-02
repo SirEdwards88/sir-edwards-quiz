@@ -138,7 +138,8 @@
   // Restos de Encargos de otra cuenta en un dispositivo sin XP, partidas ni logros: no los detecta hasLocalProgress(), se limpian aparte.
   function wipeLocalEncargos() {
     try {
-      if (typeof store === 'object' && store) { delete store.encargos; store.encargosClaimed = []; if (typeof saveStore === 'function') saveStore(false); }
+      // Preguntas de Sir Edwards: su estado también es de la cuenta anterior y no se hereda.
+      if (typeof store === 'object' && store) { delete store.encargos; store.encargosClaimed = []; store.sirq = null; store.sirGames = 0; store.sirAnswered = 0; store.sirCorrect = 0; if (typeof saveStore === 'function') saveStore(false); }
       localStorage.removeItem('siredwards_quiz_encargos_intro_seen');
       localStorage.removeItem('siredwards_quiz_encargos_monday_week');
       try { SEQEncargosUI.renderHome(); } catch (e) {}
@@ -479,6 +480,8 @@
       try {
         if (window.SEQRecordsReset && typeof store !== 'undefined' && window.SEQRecordsReset.run(store, account.player.id) && typeof saveStore === 'function') saveStore(false);
       } catch (e) {}
+      // Estado antiguo de las preguntas de Sir Edwards (solo del dispositivo): pasa a la cuenta antes de sincronizar.
+      try { if (typeof SEQSirInterrupt !== 'undefined') SEQSirInterrupt.migrate(); } catch (e) {}
       return window.SEQDataSync.run({
         api: api,
         playerId: account.player.id,
@@ -645,9 +648,10 @@
         if (otherBefore) { try { SEQDuelIntro.onAccountSwitch(); SEQDuelIntro.refresh(); } catch (e) {} }
         var hasLocal = hasLocalProgress();
         var hasOnline = progressHasData(data.progress);
+        var mixedBefore = otherBefore || !!(same && sync.otherAccountBefore); // misma cuenta con la unión a medias: la marca se conserva
         loginHadProgress = hasOnline; // para no dar la bienvenida de «nuevo aspirante» a quien ya jugaba en otro dispositivo
         sync = newSyncState(data.player.id, 'pending', baseFromLocal(), seenFrom(data.progress));
-        sync.otherAccountBefore = otherBefore;
+        sync.otherAccountBefore = mixedBefore;
         saveSync();
         // Cada cuenta con su progreso, sin combinar: lo que hay en el móvil es de otra cuenta (o de la cuenta, que manda) y se descarta.
         // Única excepción: progreso de antes de existir las cuentas (nunca enlazado) en una cuenta vacía: pasa a ser de esa cuenta.
@@ -1033,6 +1037,12 @@
     onLocalSave: onLocalSave,
     onTabShown: onTabShown,
     syncNowUi: function () { retryStep = 0; syncNow('manual'); },
+    // ¿De quién son los datos locales de este navegador? 'own' (solo de la cuenta abierta), 'mixed' (ha habido otra cuenta) o
+    // 'unknown' (sin sesión, o con la cuenta a medio cargar). Lo usa la migración de las preguntas de Sir Edwards.
+    localStateOwner: function () {
+      if (!account || !sync || sync.playerId !== account.player.id || sync.migration === 'pending') return 'unknown';
+      return sync.otherAccountBefore ? 'mixed' : 'own';
+    },
     // 2.0: el servidor concede XP al cerrar un Duelo / terminar tu parte de un Reto; el pull la trae a este dispositivo.
     syncSoon: function () { if (ENABLED && account) scheduleSync(1500, 'duelxp'); },
     signOut: signOut, logoutAll: logoutAll, deleteAccount: deleteAccount,

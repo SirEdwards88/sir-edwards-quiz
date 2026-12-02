@@ -22,6 +22,24 @@ Backend aparte (Cloudflare Worker + D1), que NO vive en este repositorio.
 - Antes de subir: `node --test test/*.test.mjs` y comprobación en navegador (móvil y sin conexión cuando corresponda), sin errores de JavaScript.
 - No sobrescribir `src/data/questions.js` (lo edita el propietario a mano) ni subir un `src/online/config.js` con valores inventados.
 
+## Preguntas de Sir Edwards (ciclo, decidido para la 1.0)
+- Las **5 primeras partidas elegibles finalizadas** (Estándar, Supervivencia, Muerte Súbita; derrotas sí, abandonos no) no llevan pregunta. Después, **una por bloque de 3** (la 6.ª–8.ª forman el primero).
+- Si no llega a verse queda **pendiente** (toda partida siguiente puede alojarla, también al reanudar), nunca se acumulan y el bloque solo se cierra con sus 3 partidas **y** vista. Se consume **al mostrarse**.
+- Limitación aceptada por el propietario: con dos dispositivos sin conexión a la vez no se suman partidas y la intervención puede salir en ambos. No añadir complejidad para ese caso.
+- El estado es del jugador y se sincroniza: `store.sirGames` (máximo) y `store.sirq` (campo propio de `sync-merge.js`). Motor puro en `src/utils/sir-interrupt.js`. La clave antigua `siredwards_quiz_v2_5_sirq` solo se lee una vez para migrar.
+- Sin conexión en dos dispositivos a la vez (aceptado): las partidas se combinan por máximo (no se suman) y cada uno puede mostrar la intervención del mismo bloque.
+- Un campo nuevo de `sync-merge.js` exige **desplegar el Worker antes de publicar la PWA** (el anterior lo descarta y el cliente reintenta sin fin).
+
+## Nombre de jugador y condiciones de uso
+- El nombre es contenido del jugador: **no se publica sin haber aceptado antes** las condiciones (cliente y Worker). La casilla
+  va en la propia ventana del nombre, sin marcar, solo si faltan; no hay «Ahora no» ni segundo diálogo. No añadir otra vía de
+  escribir el nombre que se las salte.
+
+## Acciones sobre otros jugadores
+- Ver ficha, eliminar amigo, denunciar y bloquear viven en un único menú ⋮ (`src/online/player-menu.js`): Amigos, búsqueda, solicitudes, elección de rival, invitaciones y ficha. No añadir botones sueltos de moderación. Bloquear y eliminar piden confirmación.
+- Las filas con menú no anidan botones dentro de elementos pulsables: zona del jugador y ⋮ son hermanos.
+- **Rankings no lleva ⋮** (decisión del 02/12 por legibilidad: los nombres quedaban en una inicial). Allí se denuncia y bloquea desde la ficha.
+
 ## Tipografía (criterio cerrado para la 1.0; usar `--font-display` y `--font-ui`)
 - **Playfair Display** (`--font-display`): identidad, títulos principales, encabezados importantes, nombres de modos y distinciones (logros, encargos, sellos).
 - **Inter** (`--font-ui`, por defecto en `*`): preguntas, respuestas, botones, controles, contadores, puntuaciones, ELO, posiciones, cronómetros, **nombres de jugadores**, datos y mensajes funcionales. Las cifras que cambian o se alinean, con `tabular-nums`.

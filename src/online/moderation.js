@@ -43,20 +43,23 @@
   }
   function readTerms() { if (window.SEQTerms) window.SEQTerms.open(); }
   // true = hay términos pendientes y lo que se iba a hacer debe esperar. Muestra el diálogo si procede.
+  function needsName() { return !!(window.SEQNamePrompt && window.SEQNamePrompt.required && window.SEQNamePrompt.required()); }
   function gate() {
     if (!termsPending()) return false;
     // La bienvenida y el nombre van primero (la ventana del nombre ya lleva su casilla).
-    if (!dismissed && !shown('name-modal') && !shown('welcome-modal') && !shown('auth-gate') && !shown('terms-modal')) openAccept();
+    if (!dismissed && !needsName() && !shown('name-modal') && !shown('welcome-modal') && !shown('auth-gate') && !shown('terms-modal')) openAccept();
     return true;
   }
   function onEnter(screen) {
     if (!ENTRY[screen]) return;
+    // Sin nombre no hay nada social: su ventana pide nombre y aceptación a la vez (sin un segundo diálogo detrás).
+    if (needsName()) { try { window.SEQNamePrompt.sync(); } catch (e) {} return; }
     try { if (window.SEQOnline.refreshStatus) window.SEQOnline.refreshStatus().then(function () { gate(); }); } catch (e) {}
     gate();
   }
   // Lo llama el cliente HTTP: una acción que se acaba de intentar los exige.
   function onApiError(err) {
-    if (err && err.code === 'terms_required' && !shown('terms-modal')) openAccept();
+    if (err && err.code === 'terms_required' && !shown('terms-modal') && !shown('name-modal')) openAccept();
   }
 
   // Los rankings se consultan sin aceptar; solo se avisa de que no se figura en ellos.
@@ -137,7 +140,7 @@
 
   window.SEQModeration = {
     enabled: enabled, termsPending: termsPending, termsRequired: termsRequired, gate: gate, onEnter: onEnter, onApiError: onApiError,
-    openAccept: openAccept, readTerms: readTerms, acceptNow: acceptNow, noticeHtml: noticeHtml, noticeText: noticeText,
+    openAccept: openAccept, readTerms: readTerms, acceptNow: acceptNow, resume: resumeAfter, noticeHtml: noticeHtml, noticeText: noticeText,
     renderPrivacy: renderPrivacy, onSettings: onSettings, rankingNote: rankingNote, toggleBlocked: toggleBlocked, unblock: unblock, reset: reset, tap: tap, contact: CONTACT,
     _blocked: function () { return B; }
   };

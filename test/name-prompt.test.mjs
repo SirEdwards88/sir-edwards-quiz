@@ -27,13 +27,18 @@ test('validate: rechaza vacío, inicial suelta, demasiado largo, sin letras, dir
 });
 
 // ------------------------------------------------------- A3.2c: nombre obligatorio ---
-function flow({ name = 'Jugador-ab12', account = {}, online = true, playing = false } = {}) {
+function flow({ name = 'Jugador-ab12', account = {}, online = true, playing = false, fail = {} } = {}) {
   const els = {}, log = [];
-  const el = (id) => (els[id] ||= { id, style: { display: 'none' }, hidden: false, value: '', textContent: '', disabled: false, focus() {}, querySelector: () => null, getAttribute: () => null, setAttribute() {}, classList: { add() {}, remove() {} } });
+  const el = (id) => (els[id] ||= { id, style: { display: 'none' }, hidden: false, value: '', textContent: '', checked: false, disabled: false, focus() {}, querySelector: () => null, getAttribute: () => null, setAttribute() {}, classList: { add() {}, remove() {} } });
   const state = { session: { display_name: name, account }, online, playing };
   const c = {
     document: { getElementById: el, body: { classList: { contains: () => state.playing } } }, navigator: { get onLine() { return state.online; } }, setTimeout: (f) => f(), Date, Promise,
-    SEQOnline: { session: () => state.session, setDisplayName: (n) => { log.push(['name', n]); state.session.display_name = n; return Promise.resolve(); }, signOut: () => log.push(['signOut']) },
+    SEQOnline: {
+      session: () => state.session, signOut: () => log.push(['signOut']),
+      setDisplayName: (n) => { log.push(['name', n]); if (fail.name) return Promise.reject({ code: fail.name }); state.session.display_name = n; return Promise.resolve(); },
+      acceptTerms: () => { log.push(['accept']); if (fail.accept) return Promise.reject({ code: fail.accept }); state.session.account.terms.accepted = true; return Promise.resolve(); },
+    },
+    SEQTerms: { open: (o) => log.push(['read', o === undefined]) }, SEQModeration: { resume: () => log.push(['resume']) },
   };
   c.window = c; vm.createContext(c);
   vm.runInContext(read('src/ui/name-prompt.js').replace(/^const /m, 'var '), c);
@@ -41,12 +46,16 @@ function flow({ name = 'Jugador-ab12', account = {}, online = true, playing = fa
   return { P: c.SEQNamePrompt, el, state, log, open: () => el('name-modal').style.display === 'flex', ask: () => c.SEQNamePrompt.maybeAsk(() => continued++), continued: () => continued };
 }
 
-test('obligatorio: no hay «Ahora no»; se ofrece cerrar sesión y no se asigna ningún nombre', () => {
+test('obligatorio: no hay «Ahora no»; se ofrece cerrar sesión, no se asigna ningún nombre y sin términos pendientes no hay casilla', () => {
   const html = read('index.html'), modal = html.slice(html.indexOf('id="name-modal"'), html.indexOf('Modal de "novedades'));
-  assert.doesNotMatch(modal, /Ahora no|id="name-skip"|name-terms|checkbox|Aspirante/);
+  assert.doesNotMatch(modal, /Ahora no|Seguir sin nombre|Aspirante/);
+  assert.equal(NP.later, undefined);
+  assert.match(modal, /type="checkbox" id="name-terms-check"><span>He leído y acepto las condiciones de uso\. Tengo 16 años o más\.</);
+  assert.doesNotMatch(modal, /id="name-terms-check"[^>]*checked/, 'sin marcar');
   assert.match(modal, /onclick="SEQNamePrompt\.signOut\(\)">Cerrar sesión</);
-  assert.equal(NP.skip, undefined);
+  assert.match(modal, /<div id="name-terms" class="name-terms" hidden>/);
   const t = flow(); t.ask();
+  assert.equal(t.el('name-terms').hidden, true);
   assert.deepEqual([t.open(), t.continued(), t.el('name-input').value, t.log], [true, 0, '', []]);
   t.P.submit();
   assert.deepEqual([t.open(), t.log], [true, []], 'vacío: no se guarda ni se cierra');
@@ -55,7 +64,7 @@ test('obligatorio: no hay «Ahora no»; se ofrece cerrar sesión y no se asigna 
 test('con un nombre válido se guarda y se continúa; quien ya tiene nombre no ve la ventana', async () => {
   const t = flow(); t.ask(); t.el('name-input').value = '  Marta '; t.P.submit();
   await new Promise((r) => setImmediate(r));
-  assert.deepEqual(t.log, [['name', 'Marta']]);
+  assert.deepEqual(t.log, [['name', 'Marta'], ['resume']], 'guardado y retomado lo que esperaba');
   const old = flow({ name: 'Un nombre antiguo y muy largo' }); old.ask();
   assert.deepEqual([old.open(), old.continued()], [false, 1]);
 });
@@ -79,6 +88,40 @@ test('cerrar sesión: la ventana se retira cuando la sesión se cierra y vuelve 
   assert.equal(t.open(), true);
   t.state.session.display_name = 'Marta'; t.P.sync();
   assert.deepEqual([t.open(), t.continued()], [false, 1]);
+});
+
+// ------------------------------------------------------- El nombre es contenido: términos antes de publicarlo ---
+const pendingTerms = () => ({ terms: { required: true, accepted: false, version: 'v' } });
+const wait = () => new Promise((r) => setImmediate(r));
+
+test('términos pendientes: sin marcar la casilla no viaja nada; al marcarla se acepta ANTES de guardar el nombre, en un solo paso', async () => {
+  const t = flow({ account: pendingTerms() }); t.ask();
+  assert.deepEqual([t.open(), t.el('name-terms').hidden, t.el('name-terms-check').checked], [true, false, false], 'casilla visible y sin marcar');
+  t.el('name-input').value = 'Marta'; t.P.submit(); await wait();
+  assert.deepEqual(t.log, [], 'ni aceptación ni nombre');
+  assert.match(t.el('name-error').textContent, /Marca la casilla/);
+  t.el('name-terms-check').checked = true; t.P.submit(); await wait(); await wait();
+  assert.deepEqual(t.log, [['accept'], ['name', 'Marta'], ['resume']]);
+  assert.deepEqual([t.open(), t.continued()], [false, 1]);
+});
+
+test('términos: si la aceptación falla, el nombre no se envía; el texto completo se puede leer sin aceptar', async () => {
+  const t = flow({ account: pendingTerms(), fail: { accept: 'terms_outdated' } }); t.ask();
+  t.P.readTerms();
+  assert.deepEqual(t.log, [['read', true]], 'solo lectura: sin función de aceptar');
+  t.el('name-input').value = 'Marta'; t.el('name-terms-check').checked = true; t.P.submit(); await wait(); await wait();
+  assert.deepEqual(t.log.slice(1), [['accept']]);
+  assert.match(t.el('name-error').textContent, /han cambiado/);
+  assert.equal(t.open(), true);
+});
+
+test('quien ya aceptó (o a quien no se le exigen) pone nombre sin casilla y sin volver a aceptar', async () => {
+  for (const account of [{ terms: { required: true, accepted: true } }, { terms: { required: false, accepted: false } }]) {
+    const t = flow({ account }); t.ask();
+    assert.equal(t.el('name-terms').hidden, true);
+    t.el('name-input').value = 'Marta'; t.P.submit(); await wait();
+    assert.deepEqual(t.log.filter((x) => x[0] !== 'resume'), [['name', 'Marta']]);
+  }
 });
 
 test('Sir Edwards no se dirige al jugador por el nombre genérico «Jugador-xxxx»', () => {

@@ -3,32 +3,63 @@
 // logros de aciertos: solo suma a dos contadores propios (store.sirAnswered / store.sirCorrect) que alimentan sus dos logros.
 // Nunca penaliza. Solo en Estándar, Supervivencia y Muerte Súbita (reglas y azar en src/utils/sir-interrupt.js).
 // Usa por nombre, en tiempo de ejecución: SIR_QUESTIONS, SEQSirInterruptCore, store, saveStore. Script clásico.
-// El estado (bloque de 3 partidas y bolsa de preguntas) vive en su propia clave local: no se sincroniza ni toca el progreso.
+// El estado (contador de partidas, bloque, pendiente y bolsa) vive en `store.sirGames` / `store.sirq`: es del jugador y se sincroniza
+// con su cuenta como el resto del progreso (src/online/data-sync.js). La intervención solo se consume al mostrarse de verdad.
 
 const SEQSirInterrupt = (function () {
   'use strict';
-  var KEY = 'siredwards_quiz_v2_5_sirq';
+  var LEGACY_KEY = 'siredwards_quiz_v2_5_sirq';                 // estado antiguo, solo del dispositivo: se migra una vez
+  var LEGACY_DONE = 'siredwards_quiz_v2_5_sirq_migrated';
   var ART = 'assets/character/event_siredwards_visit.webp';
   var WAIT_MS = 700;    // los toques no cuentan justo al aparecer: el dedo aún venía de «Siguiente»
-  var planned = null;   // { game, at }: la partida en curso y ante qué pregunta interrumpe
+  var planned = null;   // { game, at, block }: la partida en curso, ante qué pregunta interrumpe y para qué bloque
   var el = null, onDone = null, waitT = null, current = null, openGame = null, guardT = null;
   // Avisos que, vistos o a punto de salir, hacen que la interrupción ceda (se aplaza a la pregunta siguiente; si no queda, se pierde sin penalizar).
   var BUSY_SEL = '.sir-hito, .fx-lastlife-banner, .fx-streak-banner, .encargos-toast.show, .mode-unlock-toast.show, .reward-toast.show, .info-toast.show, .inbox-banner.show, .lucidez-unlock-overlay, #sir-event.show';
 
-  function load() {
-    try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object' && Array.isArray(s.bag)) return s; } catch (e) {}
-    return SEQSirInterruptCore.newState();
-  }
-  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  function load() { return store && store.sirq ? store.sirq : SEQSirInterruptCore.newState(); }
+  function persist() { try { saveStore(false); } catch (e) {} }
 
-  // Al empezar una partida (index.html, startModeImpl, ya con su cola montada).
-  function plan(game) {
+  // Estado antiguo del dispositivo → cuenta. Solo si consta que este navegador no ha sido de otra cuenta; si ha habido cambio de
+  // cuenta no se puede atribuir y no se migra. Una sola vez (el dato antiguo no se borra).
+  function migrate() {
+    try {
+      if (localStorage.getItem(LEGACY_DONE)) return false;
+      var online = typeof window !== 'undefined' ? window.SEQOnline : null;
+      var owner = online && online.enabled && online.localStateOwner ? online.localStateOwner() : 'own';
+      if (owner === 'unknown') return false;   // sin sesión o con la cuenta a medio cargar: se decidirá después
+      var applied = false;
+      if (owner === 'own' && !store.sirq) {
+        var s = SEQSirInterruptCore.fromLegacy(JSON.parse(localStorage.getItem(LEGACY_KEY) || 'null'), SEQSirInterruptCore.games(store));
+        if (s) { store.sirq = s; applied = true; persist(); }
+      }
+      localStorage.setItem(LEGACY_DONE, '1');
+      return applied;
+    } catch (e) { return false; }
+  }
+
+  // Al empezar una partida (index.html, startModeImpl, ya con su cola montada) o al reanudarla (`from`: primer índice posible).
+  function plan(game, from) {
     planned = null;
     try {
       if (!game || !SEQSirInterruptCore.eligible(game.mode, game.isDuel)) return;
-      var r = SEQSirInterruptCore.startGame(load(), { mode: game.mode, isDuel: game.isDuel, total: (game.queue || []).length }, Math.random);
-      save(r.state);
-      if (r.at !== null) planned = { game: game, at: r.at };
+      migrate();
+      var played = SEQSirInterruptCore.games(store);
+      store.sirGames = played;
+      var r = SEQSirInterruptCore.startGame(load(), { mode: game.mode, isDuel: game.isDuel, total: (game.queue || []).length, from: from }, played, Math.random);
+      if (r.state.b) store.sirq = r.state;
+      if (r.at !== null) planned = { game: game, at: r.at, block: r.state.b };
+      persist();
+    } catch (e) {}
+  }
+
+  // Al finalizar una partida (index.html, finishGame): derrota incluida; los abandonos no llegan aquí.
+  function finished(game) {
+    try {
+      if (!game || game.sirCounted || !SEQSirInterruptCore.eligible(game.mode, game.isDuel)) return;
+      game.sirCounted = true;
+      store.sirGames = SEQSirInterruptCore.afterGame(store);   // lo guarda finishGame()
+      if (planned && planned.game === game) planned = null;
     } catch (e) {}
   }
 
@@ -296,7 +327,7 @@ const SEQSirInterrupt = (function () {
   }
 
   // Desde nextQuestion(): true si interrumpe (entonces `cont` se llamará al cerrar); false si no toca.
-  // Si hay algo a la vista o pendiente, cede: se aplaza a la pregunta siguiente y, si ya no queda ninguna, se pierde (sin penalizar).
+  // Si hay algo a la vista o pendiente, cede: se aplaza a la pregunta siguiente y, si ya no queda ninguna, queda para otra partida.
   function maybe(game, cont) {
     try {
       if (!planned || planned.game !== game || game.currentIdx !== planned.at || typeof SIR_QUESTIONS === 'undefined') return false;
@@ -305,14 +336,16 @@ const SEQSirInterrupt = (function () {
         if (planned.at + 1 < (game.queue || []).length) planned.at++; else planned = null;
         return false;
       }
+      var block = planned.block;
       planned = null;
-      var s = SEQSirInterruptCore.markShown(load());
-      var p = SEQSirInterruptCore.pick(s, SIR_QUESTIONS, Math.random);
-      save(p.state);
+      if (!SEQSirInterruptCore.isDue(load(), SEQSirInterruptCore.games(store), block)) return false;   // ya cumplido en otro dispositivo o pestaña
+      var p = SEQSirInterruptCore.pick(SEQSirInterruptCore.markShown(load()), SIR_QUESTIONS, Math.random, Date.now());
       show(p.question, cont, game);
+      store.sirq = p.state;   // se consume solo cuando ya está en pantalla
+      persist();
       return true;
     } catch (e) { return false; }
   }
 
-  return { plan: plan, maybe: maybe, isOpen: isOpen, busy: busy };
+  return { plan: plan, maybe: maybe, finished: finished, migrate: migrate, isOpen: isOpen, busy: busy };
 })();

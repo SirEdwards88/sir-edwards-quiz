@@ -57,12 +57,12 @@ test('presencia (Duelo online): solo se puede retar a quien esté en línea; sin
   assert.match(d, /function isOnline\(f\) \{ return !\(f && f\.online === false\); \}/);
   assert.match(d, /En línea \(/); assert.match(d, /Sin conexión \(/);
   // Los sin conexión no llevan onclick de crear, y el botón de duelo de la pantalla de amigos se desactiva.
-  assert.match(d, /seq-d-off" aria-disabled="true">/);
-  assert.ok(!/seq-d-off[^']*onclick/.test(d));
+  assert.match(d, /off \? ' aria-disabled="true"' : ''/);
+  assert.match(d, /return pickRow\(f, 'Sin conexión', '', '', true\);/, 'sin acción: solo el menú de seguridad');
   assert.match(d, /disabled title="Sin conexión: solo puedes retar a duelo a quien esté en línea"/);
   assert.match(d, /PRESENCE_MS = 15000/); assert.match(d, /clearTimeout\(S\.presT\)/);
   // Los Retos (asíncronos) siguen sin exigir presencia.
-  assert.match(d, /return h \+ '<div class="history-list">' \+ fl\.friends\.map\(function \(f\) \{\n      var p = player\(f\.player\);\n      return '<div class="history-item seq-d-row seq-pl-row" onclick="SEQDuels\.create/);
+  assert.match(d, /return h \+ '<div class="history-list">' \+ fl\.friends\.map\(function \(f\) \{\n      return pickRow\(f, '', 'Retar ›', 'SEQDuels\.create/);
 });
 
 test('waitingFrom: al abrir recuerda los retos aceptados sin jugar, aunque ya se hubieran visto', () => {

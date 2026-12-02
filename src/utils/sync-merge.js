@@ -32,7 +32,7 @@ const SEQSyncMerge = (function () {
   const MAX_NUM = 1e9;
 
   const MAX_FIELDS = [
-    'standardGamesCount', 'errorsCleaned', 'sirAnswered', 'sirCorrect', 'survivalAmebaWins', 'survivalHumanoWins', 'survivalDerrameWins',
+    'standardGamesCount', 'errorsCleaned', 'sirAnswered', 'sirCorrect', 'sirGames', 'survivalAmebaWins', 'survivalHumanoWins', 'survivalDerrameWins',
     'suddenWins', 'maxTimeTrialScore', 'standardBestStreak', 'timeTrialBestStreak', 'hardBestStreak',
     'noRepeatCatBestStreak', 'bestMentalCalcScore', 'mentalCalcBestStreak', 'bestMentalCalcCorrect',
     'mentalCalcTotalCorrect', 'bestMentalClassicCorrect', 'bestMentalClassicScore', 'bestLucidezScore', 'bestLucidezStreak', 'lucidezTotalCorrect', 'suddenBestSurvived',
@@ -72,6 +72,35 @@ const SEQSyncMerge = (function () {
     if (Array.isArray(v)) return '[' + v.map(stableStringify).join(',') + ']';
     if (isObj(v)) return '{' + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ':' + stableStringify(v[k]); }).join(',') + '}';
     return JSON.stringify(v === undefined ? null : v);
+  }
+
+  // ---- estado de las preguntas de Sir Edwards (campo `sirq`) ---------------------------------
+  // Tres partes independientes, cada una conmutativa/asociativa/idempotente:
+  //   bloque {b,s,h,d}: gana el bloque más avanzado; en el mismo bloque, s = máximo, h = mínimo y «ya se vio» si alguno la vio.
+  //   bolsa  {c,bag}  : gana la vuelta más avanzada; en la misma vuelta, unión (lo visto en cualquier dispositivo no se repite).
+  //   última {last,t} : la más reciente.
+  const SIR_ID = /^sq[0-9]{2,4}$/;
+  function cleanSir(x) {
+    if (!isObj(x)) return null;
+    const seen = {}, bag = [];
+    (Array.isArray(x.bag) ? x.bag.slice(0, 500) : []).forEach(function (id) {
+      if (typeof id === 'string' && SIR_ID.test(id) && !seen[id]) { seen[id] = true; bag.push(id); }
+    });
+    bag.sort(cmpAny);
+    const b = cleanNum(x.b), tt = Number(x.t);
+    const last = typeof x.last === 'string' && SIR_ID.test(x.last) ? x.last : null;
+    const out = {
+      b: b, s: b ? cleanNum(x.s) : 0, h: b ? Math.min(cleanNum(x.h), 2) : 0, d: b ? x.d === true : false,
+      c: cleanNum(x.c), bag: bag.slice(0, 200),
+      last: last, t: last && isFinite(tt) && tt > 0 ? Math.min(Math.floor(tt), 1e13) : 0
+    };
+    return out.b || out.c || out.bag.length || out.last ? out : null;
+  }
+  function mergeSir(a, b) {
+    const blk = a.b !== b.b ? (a.b > b.b ? a : b) : { b: a.b, s: Math.max(a.s, b.s), h: Math.min(a.h, b.h), d: a.d || b.d };
+    const bag = a.c !== b.c ? (a.c > b.c ? a : b) : { c: a.c, bag: a.bag.concat(b.bag) };
+    const lq = a.t !== b.t ? (a.t > b.t ? a : b) : (String(a.last || '') >= String(b.last || '') ? a : b);
+    return cleanSir({ b: blk.b, s: blk.s, h: blk.h, d: blk.d, c: bag.c, bag: bag.bag, last: lq.last, t: lq.t });
   }
 
   // ---- limpieza de una entrada de historial (lista blanca de campos y tipos) ----------------
@@ -143,6 +172,8 @@ const SEQSyncMerge = (function () {
     const f = isObj(raw.f) ? raw.f : {};
     MAX_FIELDS.forEach(function (k) { if (k in f) out.f[k] = cleanNum(f[k]); });
     OR_FIELDS.forEach(function (k) { if (k in f) out.f[k] = f[k] === true; });
+    const sir = cleanSir(f.sirq);
+    if (sir) out.f.sirq = sir;
     Object.keys(SET_FIELDS).forEach(function (k) {
       if (!Array.isArray(f[k])) return;
       const seen = {}, list = [];
@@ -209,7 +240,8 @@ const SEQSyncMerge = (function () {
       const x = a.f[k], y = b.f[k];
       if (x === undefined) { raw.f[k] = y; return; }
       if (y === undefined) { raw.f[k] = x; return; }
-      if (MAX_FIELDS.indexOf(k) !== -1) raw.f[k] = Math.max(x, y);
+      if (k === 'sirq') raw.f[k] = mergeSir(x, y);
+      else if (MAX_FIELDS.indexOf(k) !== -1) raw.f[k] = Math.max(x, y);
       else if (OR_FIELDS.indexOf(k) !== -1) raw.f[k] = x || y;
       else if (k in SET_FIELDS) raw.f[k] = x.concat(y);
       else if (k in NEWSET_FIELDS) raw.f[k] = x.concat(y);
@@ -264,7 +296,7 @@ const SEQSyncMerge = (function () {
   // meta.t = {grupo: ms}: instante de la última modificación local de cada grupo.
   function extractDoc(store, meta) {
     const raw = { v: DOC_VERSION, f: {}, g: {} };
-    MAX_FIELDS.concat(OR_FIELDS).forEach(function (k) { const v = getPath(store, k); if (v !== undefined) raw.f[k] = v; });
+    MAX_FIELDS.concat(OR_FIELDS, ['sirq']).forEach(function (k) { const v = getPath(store, k); if (v !== undefined) raw.f[k] = v; });
     Object.keys(SET_FIELDS).concat(Object.keys(NEWSET_FIELDS)).concat(Object.keys(HIST_FIELDS)).concat(Object.keys(KMAX_FIELDS)).forEach(function (k) {
       const v = getPath(store, k); if (v !== undefined) raw.f[k] = v;
     });
@@ -290,6 +322,11 @@ const SEQSyncMerge = (function () {
     let changed = false;
     Object.keys(d.f).forEach(function (k) {
       const v = d.f[k], cur = getPath(store, k);
+      if (k === 'sirq') {   // se combina con lo local: nunca se retrocede de bloque ni se «des-ve» una pregunta
+        const mine = cleanSir(cur), merged = mine ? mergeSir(mine, v) : v;
+        if (!mine || stableStringify(mine) !== stableStringify(merged)) { setPath(store, k, merged); changed = true; }
+        return;
+      }
       if (k in SET_FIELDS) {
         if (!Array.isArray(cur)) { setPath(store, k, v.slice()); changed = true; return; }
         const have = {};

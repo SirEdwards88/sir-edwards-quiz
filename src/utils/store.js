@@ -27,6 +27,8 @@ const SAVE_VERSION = 3;;
 function getDefaultStore() {
   return {
     xp: 0, unlockedMedals: [], totalCorrect: 0, totalWrong: 0, gamesPlayed: 0, standardGamesCount: 0, errorsCleaned: 0, sirAnswered: 0, sirCorrect: 0,
+    // Preguntas de Sir Edwards: partidas elegibles finalizadas y estado del ciclo (src/utils/sir-interrupt.js).
+    sirGames: 0, sirq: null,
     failedQuestions: [],
     questionStreaks: {},
     // Estadísticas individuales por pregunta: permiten calcular rendimiento
@@ -216,6 +218,8 @@ function sanitizeStore(s) {
   s.errorsCleaned = asFiniteNonNegNumber(s.errorsCleaned);
   s.sirAnswered = Math.floor(asFiniteNonNegNumber(s.sirAnswered));   // 2.5: preguntas de Sir Edwards (solo alimentan sus dos logros)
   s.sirCorrect = Math.floor(asFiniteNonNegNumber(s.sirCorrect));
+  s.sirGames = Math.floor(asFiniteNonNegNumber(s.sirGames));
+  s.sirq = (s.sirq && typeof s.sirq === 'object' && !Array.isArray(s.sirq)) ? s.sirq : null;
   s.survivalAmebaWins = asFiniteNonNegNumber(s.survivalAmebaWins);
   s.survivalHumanoWins = asFiniteNonNegNumber(s.survivalHumanoWins);
   s.survivalDerrameWins = asFiniteNonNegNumber(s.survivalDerrameWins);

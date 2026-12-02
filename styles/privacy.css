@@ -42,6 +42,17 @@
 #terms-modal-more { align-self: center; margin: 12px 0 6px; padding: 6px 0; font-size: 14px; font-weight: 700; color: var(--text); }
 .privacy-link { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 #privacy-modal a.privacy-link { display: inline-block; padding: 4px 0; font-weight: 700; }
+/* Casilla de términos de la ventana del nombre (solo cuando faltan): misma fila que en el diálogo de Términos. */
+#name-modal .name-terms { margin: 0 0 12px; }
+#name-modal .name-terms[hidden] { display: none; }
+#name-modal .name-terms .seq-terms-row { margin: 0; justify-content: center; align-items: center; min-height: 40px; }
+#name-modal .name-terms .seq-terms-row input { margin: 0; }
+#name-modal .name-terms .privacy-link { padding: 4px 6px; font-size: 13px; color: var(--sub); }
+/* Móviles muy bajos: con la casilla, el sombrero decorativo cede su sitio para que todo quepa sin desplazar. */
+@media (max-height: 600px) {
+  #name-modal .name-card:has(.name-terms:not([hidden])) .name-hero:not(.name-hero-greet) { display: none; }
+  #name-modal .name-card:has(.name-terms:not([hidden])) .welcome-note { margin: 8px 0; }
+}
 .gate-fine .privacy-link { font-size: inherit; opacity: 1; position: relative; padding: 6px 2px; }
 
 /* Pantallas bajas (o apaisadas): la cabecera se encoge. */

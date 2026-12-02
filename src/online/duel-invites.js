@@ -226,8 +226,8 @@ window.SEQInvites = (function () {
     if (!list.length) return '<p class="stats-section-sub seq-inv-empty">No te quedan amigos por invitar.</p>';
     return '<div class="seq-inv-friends" role="group" aria-label="Amigos a los que invitar"><div class="history-list">' + list.map(function (f) {
       var p = H.player(f.player), online = H.isOnline(f);
-      return '<div class="history-item seq-pl-row seq-inv-friend' + (online ? '' : ' seq-d-off') + '">' + H.who(p, online ? '<span class="seq-d-on">● En línea</span>' : 'Sin conexión') +
-        '<div class="seq-pl-act"><button type="button" class="btn btn-primary seq-d-sm"' + (online ? ' onclick="SEQInvites.invite(\'' + p.id + '\')"' : ' disabled') + '>Invitar</button></div></div>';
+      return '<div class="history-item seq-pl-row seq-pm-row seq-inv-friend' + (online ? '' : ' seq-d-off') + '">' + H.who(p, online ? '<span class="seq-d-on">● En línea</span>' : 'Sin conexión') +
+        '<div class="seq-pl-act"><button type="button" class="btn btn-primary seq-d-sm"' + (online ? ' onclick="SEQInvites.invite(\'' + p.id + '\')"' : ' disabled') + '>Invitar</button>' + (H.menu ? H.menu(f.player, { fid: f.friendship_id }) : '') + '</div></div>';
     }).join('') + '</div></div>';
   }
   var askedFriends = false;

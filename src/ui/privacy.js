@@ -5,7 +5,7 @@
 // Script clásico (scope global).
 var SEQPrivacy = (function () {
   'use strict';
-  var UPDATED = '29 de noviembre de 2026';
+  var UPDATED = '2 de diciembre de 2026';
   var CONTACT = 'siredwardsquiz@gmail.com';
   var SITE = 'https://siredwards88.github.io/';
   // Documentos completos (necesitan conexión). Fuera de /sir-edwards-quiz/: ni la app Android ni el service worker los capturan.
@@ -26,6 +26,7 @@ var SEQPrivacy = (function () {
         '**De Google:** solo el identificador de tu cuenta. No guardamos tu nombre, correo, foto ni contraseña de Google.',
         '**En el servidor:** perfil, progreso, estadísticas, actividad social y partidas. Si activas avisos, los datos de suscripción y tu zona horaria.',
         '**En tu dispositivo:** progreso, ajustes y sesión.',
+        '**Términos y edad:** la versión de los Términos de uso que aceptas y la fecha. Al aceptarlos declaras tener 16 años o más, y ese registro deja constancia. No pedimos tu fecha de nacimiento.',
         '**Moderación:** bloqueos, denuncias y medidas. Quien es denunciado no sabe quién lo ha hecho.'
       ]
     ] },

@@ -132,3 +132,30 @@ test('duelStats.forfeitWins: un perfil antiguo sin el campo no pierde ni inventa
   M.applyDoc(c, M.mergeDocs(M.extractDoc(c, {}), M.extractDoc(baseStore(), {})));
   assert.ok(!c.duelStats.forfeitWins);
 });
+
+// El tema es de cada dispositivo: cambiarlo no puede hacer que este imponga su sonido sobre un cambio de otro.
+test('ajustes: cambiar solo el tema no cuenta como modificación; cambiar el sonido sí; la huella antigua se traduce sin contar', async () => {
+  const dataSync = fs.readFileSync(path.join(here, '..', 'src', 'online', 'data-sync.js'), 'utf8');
+  const ls = {}, c = { console, localStorage: { getItem: (k) => ls[k] ?? null, setItem: (k, v) => { ls[k] = String(v); }, removeItem: (k) => { delete ls[k]; } }, Date, Promise, JSON, Math };
+  c.window = c; vm.createContext(c);
+  vm.runInContext(src + '\n;globalThis.SEQSyncMerge = SEQSyncMerge;', c);
+  vm.runInContext(dataSync, c);
+  c.store = { theme: 'dark', sound: 'on' };
+  let server = { v: 1, f: {}, g: {} };
+  const env = { playerId: 'p', withApplying: (fn) => fn(), afterApply() {}, api: (m, p, body) => { server = c.SEQSyncMerge.mergeDocs(server, body.data); return Promise.resolve({ data: server }); } };
+  const KEY = 'siredwards_quiz_v2_0_datasync';
+  const t = () => JSON.parse(ls[KEY]).t.settings || 0;
+  c.store.sound = 'off'; await c.SEQDataSync.run(env, 'manual');
+  const first = t();
+  await new Promise((r) => setTimeout(r, 5));
+  c.store.theme = 'light'; await c.SEQDataSync.run(env, 'manual');
+  assert.equal(t(), first, 'solo el tema: la marca no se mueve');
+  await new Promise((r) => setTimeout(r, 5));
+  c.store.sound = 'on'; await c.SEQDataSync.run(env, 'manual');
+  assert.ok(t() > first, 'el sonido sí');
+  const state = JSON.parse(ls[KEY]); const marked = state.t.settings;
+  state.s.settings = c.SEQSyncMerge.groupHash({ theme: 'dark', sound: 'on' }, 'settings'); ls[KEY] = JSON.stringify(state);
+  await new Promise((r) => setTimeout(r, 5));
+  await c.SEQDataSync.run(env, 'manual');
+  assert.equal(t(), marked, 'al actualizar, la huella antigua no cuenta como cambio');
+});

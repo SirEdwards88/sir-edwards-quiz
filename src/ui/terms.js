@@ -18,8 +18,8 @@ var SEQTerms = (function () {
       'Sir Edwards Quiz es un juego de preguntas, disponible en la web y en Android, con modos de un jugador y funciones sociales: amigos, duelos, retos, fichas de jugador y rankings. La versión 1.0 es gratuita, sin publicidad ni compras dentro de la aplicación. Tu operador puede cobrarte por el uso de datos.'
     ] },
     { h: '3. Edad y aceptación', b: [
-      'La edad mínima es de 16 años: para usar el juego debes tener **16 años o más**. Para usar las funciones sociales y aparecer en los rankings debes además aceptar estos términos.',
-      'Sin aceptarlos puedes jugar en solitario, guardar tu progreso, consultar los rankings, terminar las partidas ya empezadas, gestionar tu privacidad, cerrar sesión y eliminar tu cuenta. No apareces en rankings ni en búsquedas y no recibes invitaciones nuevas.'
+      'La edad mínima es de 16 años: para usar el juego debes tener **16 años o más**. Para elegir tu nombre de jugador, usar las funciones sociales y aparecer en los rankings debes además aceptar estos términos.',
+      'Si todavía no tienes nombre de jugador, el juego te pide elegirlo y aceptar estos términos para continuar; si no quieres, puedes cerrar sesión. Si ya tenías nombre y no los aceptas, puedes jugar en solitario, guardar tu progreso, consultar los rankings, terminar las partidas ya empezadas, gestionar tu privacidad, cerrar sesión y eliminar tu cuenta. No apareces en rankings ni en búsquedas y no recibes invitaciones nuevas.'
     ] },
     { h: '4. Tu cuenta', b: [
       'Entras con tu cuenta de Google. Cuida su acceso y avísanos si detectas un uso no autorizado. La cuenta es personal.'

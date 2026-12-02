@@ -43,6 +43,20 @@ function app(account = status(), extra = {}) {
 }
 const pending = () => status({ terms: { required: true, version: read('src/ui/terms.js').match(/var VERSION = '([^']+)'/)[1], accepted: false } });
 
+test('sin nombre, lo social abre la ventana del nombre (con su casilla) y no apila el diálogo de términos', async () => {
+  const asked = [];
+  const t = app(pending(), { SEQNamePrompt: { required: () => true, sync: () => asked.push(1) } });
+  t.M.onEnter('friends'); await tick();
+  assert.equal(asked.length, 1);
+  assert.equal(t.el('terms-modal').style.display, 'none');
+  assert.equal(t.M.gate(), true, 'lo que exija términos sigue esperando');
+  assert.equal(t.el('terms-modal').style.display, 'none');
+  const named = app(pending(), { SEQNamePrompt: { required: () => false, sync: () => asked.push(2) } });
+  named.M.onEnter('friends'); await tick();
+  assert.equal(asked.length, 1);
+  assert.equal(named.el('terms-modal').style.display, 'flex', 'con nombre, el diálogo de términos de siempre');
+});
+
 test('invitación por enlace: mientras falta el nombre no se consulta ni se descarta', () => {
   for (const f of ['src/online/duel-invite-link.js', 'src/online/multi-invite-link.js']) {
     const src = read(f);
@@ -190,56 +204,36 @@ function profile(data, { enabled = true, screen = 'friends', id = null, isMulti 
     call: (m, p, b) => { calls.push([m, p, b]); return Promise.resolve(m === 'GET' ? data : {}); }, say: (m) => said.push(m), errText: (e) => e.code,
   };
   const SEQDuels = { _h: H, _state: () => ({ screen, id, isMulti }), open: (s, i) => opened.push([s, i]), rerender() {} };
-  const s = sandbox(['src/online/player-profile.js'], { SEQDuels, SEQModeration: { enabled: () => enabled }, SEQOnline: { session: () => ({}) } });
+  const SEQPlayerMenu = { button: (p) => `<MENU id=${p.id} fid=${p.fid} view=${p.view} blocked=${p.blocked}>` };
+  const s = sandbox(['src/online/player-profile.js'], { SEQDuels, SEQPlayerMenu, SEQModeration: { enabled: () => enabled }, SEQOnline: { session: () => ({}) } });
   const F = s.ctx.SEQProfile;
   F.open(OTHER); F.load();
   return { F, calls, opened, said, html: () => F.render() };
 }
 const full = (over = {}) => ({ id: OTHER, display_name: 'Beto', avatar: null, xp: 0, amistad: { estado: 'amigos', friendship_id: 'FFFFFFFFFF' }, progreso: null, pvp: null, multi: null, cara_a_cara: null, records: null, ...over });
 
-test('ficha: menú discreto de tres puntos; sin moderación o en la propia ficha no aparece', async () => {
+test('ficha: un único menú ⋮ (el común), sin «Ver ficha»; no aparece en la propia ficha', async () => {
   const t = profile(full()); await tick();
-  assert.match(t.html(), /class="seq-pf-more" aria-label="Más opciones"/);
-  assert.doesNotMatch(t.html(), />Denunciar</);
-  t.F.panel('menu');
-  assert.match(t.html(), />Denunciar<\/button>.*>Bloquear<\/button>/);
-  assert.doesNotMatch(t.html(), /Eliminar amigo/, 'con el menú abierto no se mezclan las acciones de amistad');
-  t.F.panel('menu');
-  assert.match(t.html(), /Eliminar amigo/);
-  for (const o of [profile(full(), { enabled: false }), profile(full({ amistad: { estado: 'yo' } }))]) { await tick(); assert.doesNotMatch(o.html(), /seq-pf-more/); }
+  assert.match(t.html(), /<MENU id=BBBBBBBBBB fid=FFFFFFFFFF view=false blocked=false>/);
+  assert.doesNotMatch(t.html(), /Eliminar amigo|>Denunciar<|>Bloquear</);
+  assert.match(t.html(), />Amigos<\/div>/, 'se mantiene el indicador de amistad');
+  const self = profile(full({ amistad: { estado: 'yo' } })); await tick();
+  assert.doesNotMatch(self.html(), /<MENU/);
+  const stranger = profile(full({ amistad: { estado: 'ninguna' } })); await tick();
+  assert.match(stranger.html(), /<MENU id=BBBBBBBBBB fid= view=false/);
 });
 
-test('ficha: denunciar exige un motivo, no tiene texto libre y puede bloquear a la vez', async () => {
-  const t = profile(full()); await tick();
-  t.F.panel('menu'); t.F.panel('report');
-  const h = t.html();
-  for (const m of ['Nombre inapropiado', 'Acoso', 'Suplantación', 'Trampas', 'Otros', 'Bloquear también']) assert.ok(h.includes(m), m);
-  assert.doesNotMatch(h, /<textarea|type="text"/);
-  assert.match(h, /id="seq-pf-send" disabled/);
-  t.F.report();
-  assert.equal(t.calls.filter((c) => c[0] === 'POST').length, 0);
-  t.F.pickReason('acoso'); t.F.alsoBlock(true); t.F.report(); await tick(); await tick();
-  assert.deepEqual(JSON.parse(JSON.stringify(t.calls.filter((c) => c[0] === 'POST'))), [['POST', `/players/${OTHER}/report`, { motivo: 'acoso' }], ['POST', `/players/${OTHER}/block`, null]]);
-  assert.equal(t.said.at(-1), 'Denuncia enviada y jugador bloqueado.');
-});
-
-test('ficha: bloquear pide confirmación; la ficha reducida ofrece desbloquear solo a quien bloqueó', async () => {
-  const t = profile(full()); await tick();
-  t.F.panel('menu'); t.F.panel('block');
-  assert.match(t.html(), /¿Bloquear a este jugador\?/);
-  assert.equal(t.calls.filter((c) => c[0] === 'POST').length, 0);
-  t.F.block(); await tick();
-  assert.equal(t.calls.find((c) => c[0] === 'POST')[1], `/players/${OTHER}/block`);
-
+test('ficha reducida: ofrece desbloquear solo a quien bloqueó y conserva el menú para ambos', async () => {
   const limited = (bloqueado) => profile({ id: OTHER, display_name: 'Beto', avatar: null, limitada: true, bloqueado, amistad: { estado: 'no_disponible' } });
   const mine = limited(true); await tick();
   assert.match(mine.html(), /Has bloqueado a este jugador.*Desbloquear/);
   assert.doesNotMatch(mine.html(), /Récords|Historial de duelos|NIVEL/);
-  mine.F.panel('menu');
-  assert.match(mine.html(), />Denunciar<\/button>.*>Desbloquear<\/button>/);
+  assert.match(mine.html(), /<MENU[^>]*blocked=true>/);
+  mine.F.unblock(); await tick();
+  assert.equal(mine.calls.find((c) => c[0] === 'POST')[1], `/players/${OTHER}/unblock`);
   const theirs = limited(false); await tick();
   assert.doesNotMatch(theirs.html(), /bloqueado|Desbloquear|solicitud/i);
-  assert.match(theirs.html(), /seq-pf-more/);
+  assert.match(theirs.html(), /<MENU[^>]*blocked=false>/);
 });
 
 test('ficha abierta desde una partida: «Volver» regresa a esa misma partida', async () => {

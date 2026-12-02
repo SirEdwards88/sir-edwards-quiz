@@ -146,11 +146,12 @@
     h += '<h3 class="seq-d-h3">' + (reto ? 'Amigos' : 'En línea') + ' (' + num(on.length) + ')</h3>';
     h += on.length ? '<div class="history-list">' + on.map(function (f) {
       var p = H.player(f.player), picked = chosen.indexOf(p.id) >= 0, full = !picked && chosen.length >= MAX_PLAYERS - 1;
-      return '<div class="history-item seq-d-row seq-pl-row seq-m-friend' + (picked ? ' seq-m-on' : '') + (full ? ' seq-d-off' : '') + '" role="checkbox" aria-checked="' + (picked ? 'true' : 'false') + '"' + (full ? ' aria-disabled="true"' : ' tabindex="0" onclick="SEQMulti.toggle(\'' + p.id + '\')" onkeydown="if(event.key===\'Enter\')SEQMulti.toggle(\'' + p.id + '\')"') + '>' +
-        H.who(p, reto ? '' : '<span class="seq-d-on">● En línea</span>') + '<div class="history-item-score seq-m-check">' + (picked ? H.ico('correcto') : '') + '</div></div>';
+      return '<div class="history-item seq-d-row seq-pl-row seq-pm-row seq-m-friend' + (picked ? ' seq-m-on' : '') + (full ? ' seq-d-off' : '') + '">' +
+        '<div class="seq-pl-tap seq-pl-go" role="checkbox" aria-checked="' + (picked ? 'true' : 'false') + '"' + (full ? ' aria-disabled="true"' : ' tabindex="0" onclick="SEQMulti.toggle(\'' + p.id + '\')" onkeydown="if(event.key===\'Enter\')SEQMulti.toggle(\'' + p.id + '\')"') + '>' +
+        H.who(p, reto ? '' : '<span class="seq-d-on">● En línea</span>') + '<div class="history-item-score seq-m-check">' + (picked ? H.ico('correcto') : '') + '</div></div>' + H.menu(f.player, { fid: f.friendship_id }) + '</div>';
     }).join('') + '</div>' : '<p class="stats-section-sub">No tienes amigos en línea.</p>';
     if (off.length) h += '<h3 class="seq-d-h3">Sin conexión (' + num(off.length) + ')</h3><div class="history-list">' + off.map(function (f) {
-      return '<div class="history-item seq-d-row seq-pl-row seq-d-off" aria-disabled="true">' + H.who(H.player(f.player), 'Sin conexión') + '</div>';
+      return '<div class="history-item seq-d-row seq-pl-row seq-pm-row seq-d-off" aria-disabled="true"><div class="seq-pl-tap seq-pl-still">' + H.who(H.player(f.player), 'Sin conexión') + '</div>' + H.menu(f.player, { fid: f.friendship_id }) + '</div>';
     }).join('') + '</div>';
     var ok = chosen.length >= MIN_PLAYERS - 1 && chosen.length <= MAX_PLAYERS - 1;
     h += '<div class="seq-m-bar"><button class="btn btn-primary" style="width:100%;"' + (ok ? '' : ' disabled') + ' onclick="SEQMulti.' + (reto ? 'next' : 'create') + '()">' + (ok ? (reto ? 'Elegir el modo · ' : 'Crear sala · ') + (chosen.length + 1) + ' jugadores' : 'Elige al menos ' + (MIN_PLAYERS - 1) + ' amigos') + '</button></div>';

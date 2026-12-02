@@ -56,15 +56,24 @@
       !(v.questionStreaks && Object.keys(v.questionStreaks).length);
   }
 
+  // Huella de lo que de verdad viaja de cada grupo. El tema es de cada dispositivo: cambiarlo no es «modificar los ajustes» (si
+  // contara, este dispositivo impondría su sonido sobre un cambio más reciente de otro).
+  function hashOf(g) { return M().groupHash(g === 'settings' ? { sound: store.sound } : store, g); }
+  // Huella guardada por versiones anteriores (incluía el tema): se traduce sin contarla como cambio.
+  function previousHash(g, saved) {
+    if (g !== 'settings' || typeof saved !== 'string' || saved.indexOf('"theme"') === -1) return saved;
+    try { return M().groupHash({ sound: JSON.parse(saved).sound }, g); } catch (e) { return saved; }
+  }
   // Detecta cambios locales de cada grupo (ajustes / aprendizaje) y fija su marca de tiempo `t`:
   //   primera vez que se ve el grupo: 0 si son valores por defecto (no compite), 1 si ya tiene contenido real;
   //   después, cualquier cambio de contenido = «modificado ahora».
   function refreshMeta(st) {
     var now = Date.now();
     Object.keys(M().GROUPS).forEach(function (g) {
-      var cur = M().groupHash(store, g);
-      if (st.s[g] === undefined) { st.t[g] = isDefaultGroup(g) ? 0 : 1; st.s[g] = cur; }
-      else if (st.s[g] !== cur) { st.t[g] = now; st.s[g] = cur; }
+      var cur = hashOf(g);
+      if (st.s[g] === undefined) st.t[g] = isDefaultGroup(g) ? 0 : 1;
+      else if (previousHash(g, st.s[g]) !== cur) st.t[g] = now;
+      st.s[g] = cur;
     });
   }
   // Documento que se enviaría ahora. Un grupo por defecto y nunca modificado (t = 0) no se envía.
@@ -132,7 +141,7 @@
         // Lo que se acaba de aplicar no cuenta como cambio local: se actualizan marcas y huellas.
         Object.keys(M().GROUPS).forEach(function (g) {
           if (finalDoc.g[g]) state.t[g] = finalDoc.g[g].t;
-          state.s[g] = M().groupHash(store, g);
+          state.s[g] = hashOf(g);
         });
         var after = docFor(state);
         var inSync = M().docsEqual(after, server);

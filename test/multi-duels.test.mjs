@@ -15,7 +15,7 @@ function load() {
   const H = {
     S, esc, num, ico: (n) => '[' + n + ']', serverNow: () => 5000, safeId: (i) => (/^[0-9A-Z]{10}$/.test(i) ? i : ''),
     player: (p) => ({ name: esc((p && p.display_name) || 'Jugador'), avatar: '<i>av</i>', id: (p && /^[0-9A-Z]{10}$/.test(p.id) ? p.id : '') }),
-    who: (p, sub) => '<who>' + p.name + (sub ? '|' + sub : '') + '</who>',
+    who: (p, sub) => '<who>' + p.name + (sub ? '|' + sub : '') + '</who>', menu: () => '',
     header: (t, s) => '<hdr>' + t + '|' + s + '</hdr>', gameHeader: (t) => '<game>' + t + '</game>', topbarShown() {},
     isOnline: (f) => !(f && f.online === false), emptyState: () => '<empty>', backToList() {},
     questionBlock: (scope, k) => '<q k=' + k + '>', classicWin: () => ({ k: 2 }),

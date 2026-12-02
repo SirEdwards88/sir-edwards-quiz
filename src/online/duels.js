@@ -64,6 +64,36 @@
   // Tarjeta de jugador (amigos, rival, listas): avatar grande con marco dorado + nombre + detalle opcional.
   // `sub` ya llega escapado por quien llama. Estilos: .seq-pl* en styles/online.css.
   function who(p, sub) { return '<div class="seq-pl"><span class="seq-pl-av">' + p.avatar + '</span><div class="seq-pl-body"><div class="seq-pl-name">' + p.name + '</div>' + (sub ? '<div class="seq-pl-sub">' + sub + '</div>' : '') + '</div></div>'; }
+  // Menú ⋮ de un jugador (src/online/player-menu.js). `raw` = el jugador tal como llega del servidor; el menú escapa su nombre.
+  function menu(raw, opts) {
+    if (!window.SEQPlayerMenu || !raw) return '';
+    opts = opts || {};
+    return SEQPlayerMenu.button({ id: raw.id, name: raw.display_name, fid: opts.fid, view: opts.view !== false, blocked: opts.blocked });
+  }
+  // Fila de «elige a quién»: la zona del jugador es la que actúa y el ⋮ queda al lado, nunca un botón dentro de otro.
+  function pickRow(f, sub, tail, action, off) {
+    var p = player(f.player), body = who(p, sub) + (tail ? '<div class="history-item-score">' + tail + '</div>' : '');
+    var cls = 'history-item seq-d-row seq-pl-row seq-pm-row' + (off ? ' seq-d-off' : '');
+    return '<div class="' + cls + '"' + (off ? ' aria-disabled="true"' : '') + '>' + (action ? '<div class="seq-pl-tap seq-pl-go" onclick="' + action + '">' + body + '</div>' : '<div class="seq-pl-tap seq-pl-still">' + body + '</div>') +
+      menu(f.player, { fid: f.friendship_id }) + '</div>';
+  }
+  // Tras bloquear, desbloquear, denunciar o quitar a alguien desde su menú: se retira de lo ya cargado y se vuelve a pedir.
+  function playerChanged(id, action) {
+    id = safeId(id); if (!id) return;
+    function other(x) { return !(x && x.player && x.player.id === id); }
+    if (action === 'block' && S.search.results) S.search.results = S.search.results.filter(function (x) { return x.id !== id; });
+    if (action === 'block' || action === 'remove') {
+      var fl = S.lists.friends;
+      if (fl) {
+        fl.friends = (fl.friends || []).filter(other);
+        if (action === 'block') { fl.incoming = (fl.incoming || []).filter(other); fl.outgoing = (fl.outgoing || []).filter(other); }
+      }
+      if (S.multiSel) S.multiSel = S.multiSel.filter(function (x) { return x !== id; });
+    }
+    if (S.screen === 'profile') { if (window.SEQProfile) SEQProfile.load(); }
+    else if (S.screen) render();
+    refreshSummary();
+  }
   // Presencia: `online` lo informa el servidor (true/false). Sin dato (servidor sin la columna) no se bloquea a nadie.
   function isOnline(f) { return !(f && f.online === false); }
   function secs(ms) { return Math.max(0, Math.ceil(ms / 1000)); }
@@ -282,6 +312,7 @@
   function open(screen, id) {
     if (!active() || !screen) return;     // sin pantalla no se oculta el hub (quedaba una vista en blanco)
     stopTimers();
+    try { if (window.SEQPlayerMenu) SEQPlayerMenu.close(); } catch (e) {}
     try { if (typeof closeDuelPanels === 'function') closeDuelPanels(); } catch (e) {}
     // 2.5: «mreto» = Reto todos contra todos; se comporta como un Reto (mismo reloj, sondeo y partida) con otra ruta y otras pantallas.
     S.isMulti = screen === 'mreto'; if (S.isMulti) screen = 'reto';
@@ -834,17 +865,15 @@
       var on = fl.friends.filter(isOnline), off = fl.friends.filter(function (f) { return !isOnline(f); });
       h += '<h3 class="seq-d-h3">En línea (' + num(on.length) + ')</h3>';
       h += on.length ? '<div class="history-list">' + on.map(function (f) {
-        var p = player(f.player);
-        return '<div class="history-item seq-d-row seq-pl-row" onclick="SEQDuels.create(\'' + p.id + '\')">' + who(p, '<span class="seq-d-on">● En línea</span>') + '<div class="history-item-score">Retar ›</div></div>';
+        return pickRow(f, '<span class="seq-d-on">● En línea</span>', 'Retar ›', 'SEQDuels.create(\'' + player(f.player).id + '\')');
       }).join('') + '</div>' : '<p class="stats-section-sub">No tienes amigos en línea. Prueba con un Reto.</p><button class="btn btn-secondary" onclick="SEQDuels.open(\'retos\')">' + ico('retos') + 'Ir a Retos</button>';
       if (off.length) h += '<h3 class="seq-d-h3">Sin conexión (' + num(off.length) + ')</h3><div class="history-list">' + off.map(function (f) {
-        return '<div class="history-item seq-d-row seq-pl-row seq-d-off" aria-disabled="true">' + who(player(f.player), 'Sin conexión') + '</div>';
+        return pickRow(f, 'Sin conexión', '', '', true);
       }).join('') + '</div>';
       return h;
     }
     return h + '<div class="history-list">' + fl.friends.map(function (f) {
-      var p = player(f.player);
-      return '<div class="history-item seq-d-row seq-pl-row" onclick="SEQDuels.create(\'' + p.id + '\')">' + who(p) + '<div class="history-item-score">Retar ›</div></div>';
+      return pickRow(f, '', 'Retar ›', 'SEQDuels.create(\'' + player(f.player).id + '\')');
     }).join('') + '</div>';
   }
   function renderFriends() {
@@ -854,20 +883,20 @@
     if (S.search.results) {
       h += S.search.results.length ? '<div class="history-list">' + S.search.results.map(function (x) {
         var p = player(x);
-        return '<div class="history-item seq-pl-row">' + '<div class="seq-pl-tap" onclick="SEQProfile.open(\'' + p.id + '\')">' + who(p, p.id) + '</div>' + '<div class="seq-pl-act"><button class="btn btn-primary seq-d-sm" onclick="SEQDuels.friendAdd(\'' + p.id + '\')">Añadir</button></div></div>';
+        return '<div class="history-item seq-pl-row">' + '<div class="seq-pl-tap" onclick="SEQProfile.open(\'' + p.id + '\')">' + who(p, p.id) + '</div>' + '<div class="seq-pl-act"><button class="btn btn-primary seq-d-sm" onclick="SEQDuels.friendAdd(\'' + p.id + '\')">Añadir</button>' + menu(x) + '</div></div>';
       }).join('') + '</div>' : '<p class="stats-section-sub">' + (S.search.hidden ? 'Ya es tu amigo. Sir Edwards aprueba la elección.' : 'No se ha encontrado a nadie.') + '</p>';
     }
     if (!fl) return h + '<p class="stats-section-sub">Cargando…</p>';
     if (fl.incoming.length) {
       h += '<h3 class="seq-d-h3">Solicitudes recibidas</h3><div class="history-list">' + fl.incoming.map(function (x) {
         var p = player(x.player), fid = safeId(x.friendship_id);
-        return '<div class="history-item seq-pl-row">' + '<div class="seq-pl-tap" onclick="SEQProfile.open(\'' + p.id + '\')">' + who(p) + '</div>' + '<div class="seq-pl-act seq-pl-act-full"><button class="btn btn-primary seq-d-sm" onclick="SEQDuels.friendResp(\'' + fid + '\',\'accept\')">Aceptar</button> <button class="btn btn-secondary seq-d-sm" onclick="SEQDuels.friendResp(\'' + fid + '\',\'reject\')">Rechazar</button></div></div>';
+        return '<div class="history-item seq-pl-row">' + '<div class="seq-pl-tap" onclick="SEQProfile.open(\'' + p.id + '\')">' + who(p) + '</div>' + menu(x.player) + '<div class="seq-pl-act seq-pl-act-full"><button class="btn btn-primary seq-d-sm" onclick="SEQDuels.friendResp(\'' + fid + '\',\'accept\')">Aceptar</button> <button class="btn btn-secondary seq-d-sm" onclick="SEQDuels.friendResp(\'' + fid + '\',\'reject\')">Rechazar</button></div></div>';
       }).join('') + '</div>';
     }
     if (fl.outgoing.length) {
       h += '<h3 class="seq-d-h3">Solicitudes enviadas</h3><div class="history-list">' + fl.outgoing.map(function (x) {
         var p = player(x.player), fid = safeId(x.friendship_id);
-        return '<div class="history-item seq-pl-row">' + '<div class="seq-pl-tap" onclick="SEQProfile.open(\'' + p.id + '\')">' + who(p, 'pendiente') + '</div>' + '<div class="seq-pl-act"><button class="btn btn-secondary seq-d-sm" onclick="SEQDuels.friendResp(\'' + fid + '\',\'cancel\')">Cancelar</button></div></div>';
+        return '<div class="history-item seq-pl-row">' + '<div class="seq-pl-tap" onclick="SEQProfile.open(\'' + p.id + '\')">' + who(p, 'pendiente') + '</div>' + '<div class="seq-pl-act"><button class="btn btn-secondary seq-d-sm" onclick="SEQDuels.friendResp(\'' + fid + '\',\'cancel\')">Cancelar</button>' + menu(x.player) + '</div></div>';
       }).join('') + '</div>';
     }
     if (!fl.friends.length) return h + emptyState('vacio-amigos', 'Sin amigos todavía', 'Búscalos por su nombre o ID.');
@@ -877,7 +906,7 @@
       if (f.classic_duel) b += on ? '<button class="btn btn-primary seq-d-sm" title="Duelo online" aria-label="Duelo online" onclick="SEQDuels.quick(\'duel\',\'' + p.id + '\')">' + ico('duelo') + '</button> '
         : '<button class="btn btn-primary seq-d-sm" disabled title="Sin conexión: solo puedes retar a duelo a quien esté en línea" aria-label="Duelo online (sin conexión)">' + ico('duelo') + '</button> ';
       if (f.async_challenges) b += '<button class="btn btn-secondary seq-d-sm" title="Reto" aria-label="Reto" onclick="SEQDuels.quick(\'reto\',\'' + p.id + '\')">' + ico('retos') + '</button>';
-      return '<div class="history-item seq-pl-row">' + '<div class="seq-pl-tap" onclick="SEQProfile.open(\'' + p.id + '\')">' + who(p, x.online === true ? '<span class="seq-d-on">● En línea</span>' : '') + '</div>' + '<div class="seq-pl-act">' + b + '</div></div>';
+      return '<div class="history-item seq-pl-row seq-pm-friendrow">' + '<div class="seq-pl-tap" onclick="SEQProfile.open(\'' + p.id + '\')">' + who(p, x.online === true ? '<span class="seq-d-on">● En línea</span>' : '') + '</div>' + '<div class="seq-pl-act">' + b + menu(x.player, { fid: x.friendship_id }) + '</div></div>';
     }).join('') + '</div>';
   }
   function renderLogros() {
@@ -1340,7 +1369,7 @@
     esc: esc, num: num, player: player, itemInfo: itemInfo, optionsFor: optionsFor, ico: ico, serverNow: serverNow,
     call: call, say: say, errText: errText, header: header, back: function () { back(); }, updateNeeded: updateNeeded,
     // 2.4 (src/online/multi-duels.js)
-    S: S, safeId: safeId, who: who, isOnline: isOnline, left: left, clock: clock, features: features, session: session,
+    S: S, safeId: safeId, who: who, menu: menu, isOnline: isOnline, left: left, clock: clock, features: features, session: session,
     avatar: avatar, questionBlock: questionBlock, classicWin: classicWin, gameHeader: gameHeader, topbarShown: topbarShown,
     emptyState: emptyState, open: function (a, b) { open(a, b); }, refresh: function () { return refreshSummary(); },
     resultSoundOnce: resultSoundOnce, xpFor: xpFor, syncXpOnce: syncXpOnce, xpChipHtml: xpChipHtml, medalsBlock: medalsBlock, act: act,
@@ -1355,6 +1384,6 @@
     doSearch: doSearch, friendAdd: friendAdd, friendResp: friendResp, reload: load,
     onAccountChange: onAccountChange, onShow: onShow, onHide: onHide, isLive: isLive, openGuarded: openGuarded,
     syncHubTopbar: syncHubTopbar,
-    _state: function () { return S; }, _h: HELPERS, rerender: function () { render(); },
+    _state: function () { return S; }, _h: HELPERS, rerender: function () { render(); }, playerChanged: playerChanged,
   };
 })();

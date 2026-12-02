@@ -6,10 +6,13 @@
 // PATCH /me (SEQOnline.setDisplayName); este módulo solo valida, pregunta y avisa cuando termina.
 // La llama src/ui/intro.js cuando la pantalla de cuenta se ha cerrado (SEQNamePrompt.maybeAsk).
 //
-// A3.2c: elegir un nombre válido es obligatorio; no hay «Ahora no» ni se pone ninguno por el jugador. Quien no quiera seguir
-// puede cerrar sesión. No se pide a quien ya tiene un nombre propio, ni a una cuenta sancionada (no podría cambiarlo), ni sin
-// conexión (no se podría guardar: se pide al volver). No tiene que ver con los términos, que se aceptan aparte. SEQNamePrompt.sync
-// (lo llama online.js en cada cambio de cuenta) la reabre o la cierra según corresponda.
+// A3.2c: elegir un nombre válido es obligatorio; no se pone ninguno por el jugador y quien no quiera seguir puede cerrar sesión.
+// No se pide a quien ya tiene un nombre propio, ni a una cuenta sancionada (no podría cambiarlo), ni sin conexión (no se podría
+// guardar: se pide al volver). SEQNamePrompt.sync (lo llama online.js en cada cambio de cuenta) la reabre o la cierra.
+//
+// El nombre es contenido del jugador y no se publica sin haber aceptado antes las condiciones de uso: si faltan, la propia ventana
+// lleva la casilla, sin marcar (aceptación y nombre en un paso; el Worker lo exige igual). Con ellas ya aceptadas, o si el
+// servidor no las exige, no hay casilla.
 
 const SEQNamePrompt = (function () {
   'use strict';
@@ -51,11 +54,16 @@ const SEQNamePrompt = (function () {
     return !(window.navigator && window.navigator.onLine === false);
   }
   function isOpen() { var m = el('name-modal'); return !!(m && m.style.display === 'flex'); }
+  function termsPending() { var s = session(); var t = s && s.account && s.account.terms; return !!(t && t.required && !t.accepted); }
+  function paintTerms() { var box = el('name-terms'); if (box) box.hidden = !termsPending(); }
   function show() {
-    var modal = el('name-modal'); if (!modal || isOpen()) return;
+    var modal = el('name-modal'); if (!modal) return;
+    paintTerms();
+    if (isOpen()) return;
     var input = el('name-input'); if (input) input.value = '';
+    var check = el('name-terms-check'); if (check) check.checked = false;
     setErr('');
-    modal.style.display = 'flex';
+    modal.style.display = 'flex';   // la casilla sale siempre sin marcar
   }
   function hide() { var m = el('name-modal'); if (m) m.style.display = 'none'; }
   function proceed() { var next = pending; pending = null; if (next) { try { next(); } catch (e) {} } }
@@ -66,6 +74,7 @@ const SEQNamePrompt = (function () {
     try { if (el('name-modal') && required()) { show(); return; } } catch (e) {}
     proceed();
   }
+  function readTerms() { try { window.SEQTerms.open(); } catch (e) {} }
 
   // Cambió la cuenta o su estado. Nunca interrumpe una partida: se pedirá en el siguiente cambio.
   function sync() {
@@ -88,15 +97,17 @@ const SEQNamePrompt = (function () {
   function greet(name) {
     var modal = el('name-modal'); var t = el('name-title'); var form = modal && modal.querySelector('form');
     var lead = modal && modal.querySelector('.welcome-lead');
-    if (!modal || !t || !form || !lead) { close(); return; }
+    if (!modal || !t || !form || !lead) { close(); retake(); return; }
     var hero = modal.querySelector('.name-hero');
     greeted = { t: t.textContent, l: lead.textContent, h: hero ? hero.getAttribute('src') : null };
     if (hero) { hero.setAttribute('src', 'assets/ui/sombrero-saludo.webp'); hero.classList.add('name-hero-greet'); }
     t.textContent = 'Encantado, ' + name + '.';
     lead.textContent = 'Intentaré recordarlo.';
     form.hidden = true;
-    setTimeout(function () { restore(); close(); }, 1800);
+    setTimeout(function () { restore(); close(); retake(); }, 1800);
   }
+  // Con nombre (y términos) ya se puede: se retoma la invitación o la pantalla que esperaba.
+  function retake() { try { if (window.SEQModeration && window.SEQModeration.resume) window.SEQModeration.resume(); } catch (e) {} }
   function restore() {
     var modal = el('name-modal'); if (!modal || !greeted) return;
     var t = el('name-title'), form = modal.querySelector('form'), lead = modal.querySelector('.welcome-lead');
@@ -111,10 +122,15 @@ const SEQNamePrompt = (function () {
     var input = el('name-input');
     var v = validate(input ? input.value : '');
     if (!v.ok) { setErr(v.msg); if (input) { try { input.focus(); } catch (e) {} } return; }
+    var needTerms = termsPending(), check = el('name-terms-check');
+    if (needTerms && !(check && check.checked)) { setErr('Sin aceptar las condiciones no puedo anotar tu nombre. Marca la casilla.'); if (check) { try { check.focus(); } catch (e) {} } return; }
     busy = true; setErr('');
     var btn = el('name-btn'); if (btn) btn.disabled = true;
     var p;
-    try { p = SEQOnline.setDisplayName(v.name); } catch (e) { p = Promise.reject(e); }
+    try {
+      // Primero se registra la aceptación (de la versión que enseña este juego); solo entonces viaja el nombre.
+      p = needTerms ? SEQOnline.acceptTerms().then(function () { return SEQOnline.setDisplayName(v.name); }) : SEQOnline.setDisplayName(v.name);
+    } catch (e) { p = Promise.reject(e); }
     Promise.resolve(p).then(function () {
       busy = false; if (btn) btn.disabled = false;
       // Confirmación en la propia tarjeta (un toast se perdería bajo la bienvenida): se lee y se cierra sola.
@@ -123,12 +139,15 @@ const SEQNamePrompt = (function () {
       busy = false; if (btn) btn.disabled = false;
       var offline = err && (err.network || err.code === 'network');
       var claro = err && (err.code === 'invalid_display_name' || err.code === 'account_restricted');
-      setErr(offline ? 'Sin conexión, no puedo anotarte. Inténtalo de nuevo.' : claro ? err.message : 'No he podido guardar el nombre. Inténtalo de nuevo.');
-      sync(); // p. ej. la cuenta acaba de quedar restringida
+      var outdated = err && err.code === 'terms_outdated', missing = err && err.code === 'terms_required';
+      setErr(offline ? 'Sin conexión, no puedo anotarte. Inténtalo de nuevo.' : claro ? err.message
+        : outdated ? 'Las condiciones han cambiado. Cierra y vuelve a abrir el juego para leerlas.'
+        : missing ? 'Antes de anotar tu nombre tienes que aceptar las condiciones de uso.' : 'No he podido guardar el nombre. Inténtalo de nuevo.');
+      sync(); // p. ej. la cuenta acaba de quedar restringida, o faltan los términos y aún no se sabía
     });
   }
 
-  return { validate: validate, isDefaultName: isDefaultName, maybeAsk: maybeAsk, sync: sync, required: required, submit: submit, signOut: signOut, MIN: MIN, MAX: MAX };
+  return { validate: validate, isDefaultName: isDefaultName, maybeAsk: maybeAsk, sync: sync, required: required, submit: submit, signOut: signOut, readTerms: readTerms, MIN: MIN, MAX: MAX };
 })();
 
 window.SEQNamePrompt = SEQNamePrompt;

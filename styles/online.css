@@ -858,12 +858,48 @@
 .seq-pl-tap { display: flex; flex: 1 1 150px; min-width: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .seq-v21-rk[role="button"], .seq-v21-pod[role="button"] { cursor: pointer; }
 .seq-pf-wrap { padding-bottom: 8px; }
-/* A3.2c: menú discreto de la ficha, paneles de denuncia y bloqueo, casillas de términos y bloqueados. */
+/* Menú ⋮ de un jugador (src/online/player-menu.js): botón con filete dorado, 36×42 px visibles y 48×54 px de superficie táctil. */
+.seq-pm-btn { position: relative; flex: 0 0 auto; width: 36px; height: 42px; min-width: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(201, 153, 46, .55); border-radius: 12px; background: color-mix(in srgb, #c9992e 8%, var(--card)); color: var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.seq-pm-btn::before { content: ''; position: absolute; inset: -6px; }
+.seq-pm-btn:hover, .seq-pm-btn[aria-expanded="true"] { background: color-mix(in srgb, #c9992e 22%, var(--card)); }
+.seq-pm-btn:focus-visible, .seq-pm-item:focus-visible { outline: 2px solid var(--accent-gold, #c9992e); outline-offset: 1px; }
+.seq-pm-dots { display: flex; flex-direction: column; gap: 3px; pointer-events: none; }
+.seq-pm-dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+/* Amigos: duelo, reto y ⋮ siguen en la misma línea que el nombre cuando hay sitio, como antes de añadir el menú. */
+.history-item.seq-pl-row.seq-pm-friendrow { column-gap: 8px; }
+.seq-pm-friendrow > .seq-pl-tap { flex-basis: 140px; }
+.seq-pm-friendrow .seq-pl-act { gap: 6px; }
+#seq-duel-root .seq-pm-friendrow .seq-pl-act .btn.seq-d-sm { width: 48px; min-width: 48px; padding-left: 0; padding-right: 0; margin: 0; }
+/* Filas con menú: el ⋮ no se atenúa en «Sin conexión», el resto sí. */
+.history-item.seq-pm-row { flex-wrap: nowrap; }
+.history-item.seq-pm-row > .seq-pl-tap { flex: 1 1 0; align-items: center; gap: 12px; }
+.seq-pl-tap.seq-pl-still { cursor: default; }
+/* La zona pulsable sigue siendo toda la tarjeta (menos la columna del ⋮): cubre también su margen interior. */
+#seq-duel-root .history-item.seq-pm-row > .seq-pl-go { align-self: stretch; margin: -12px 0 -12px -14px; padding: 12px 0 12px 14px; }
+.history-item.seq-pm-row.seq-d-off { opacity: 1; filter: none; }
+.history-item.seq-pm-row.seq-d-off > :not(.seq-pm-btn) { opacity: .5; filter: grayscale(.6); }
+.history-item.seq-pm-row.seq-inv-friend { flex-wrap: wrap; }
+.history-item.seq-inv-friend.seq-d-off > .seq-pl-act { opacity: 1; filter: none; }
+.seq-pm-overlay { padding: 0 !important; background: rgba(0, 0, 0, .28); overflow: hidden; z-index: 1100; }
+.seq-pm-menu { position: absolute; box-sizing: border-box; width: max-content; min-width: 224px; max-width: calc(100vw - 16px); padding: 6px; text-align: left;
+  background: var(--card); color: var(--text); border: 1px solid rgba(201, 153, 46, .55); border-radius: 14px; box-shadow: 0 14px 34px rgba(0, 0, 0, .35); }
+.seq-pm-title { padding: 6px 10px 4px; font-size: 12px; font-weight: 700; color: var(--sub); max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seq-pm-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 8px 10px; border: 0; border-radius: 9px; background: none; color: var(--text); font: 600 15px/1.3 var(--font-ui); text-align: left; cursor: pointer; }
+.seq-pm-item:hover, .seq-pm-item:focus-visible { background: color-mix(in srgb, #c9992e 16%, var(--card)); }
+.seq-pm-ico { width: 20px; height: 20px; flex: 0 0 auto; color: var(--accent-gold, #c9992e); }
+.seq-pm-warn, .seq-pm-warn .seq-pm-ico { color: var(--danger-txt); }
+.seq-pm-sep { height: 1px; margin: 5px 8px; background: rgba(201, 153, 46, .35); }
+.seq-pm-report { z-index: 1100; }
+.seq-pm-card h2 { margin: 0 0 6px; font-size: 20px; overflow-wrap: anywhere; }
+.seq-pm-hint { margin: 0 0 8px; font-size: 13px; line-height: 1.45; color: var(--sub); }
+.seq-pm-err { margin: 0 0 8px; font-size: 13px; color: var(--danger-txt); }
+.seq-pm-err:empty { display: none; }
+.seq-pm-actions { display: flex; gap: 10px; }
+.seq-pm-actions .btn { flex: 1; }
+/* En la ficha va en la esquina del expediente. */
 .seq-pf-dossier { position: relative; }
-.seq-pf-more { position: absolute; top: 6px; right: 6px; z-index: 2; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--sub); font: 800 22px/1 var(--font-ui); cursor: pointer; }
-.seq-pf-more:hover, .seq-pf-more[aria-expanded="true"] { background: var(--accent-gold-soft, rgba(201, 153, 46, .14)); }
-.seq-pf-mod { margin: 12px 0 2px; }
-.seq-pf-pair .btn-danger { flex: 1; }
+.seq-pf-dossier > .seq-pm-btn { position: absolute; top: 8px; right: 8px; z-index: 2; }
 .seq-pf-reasons { display: flex; flex-direction: column; margin: 4px 0 12px; text-align: left; }
 .seq-pf-reasons label { display: flex; align-items: center; gap: 10px; min-height: 38px; font-size: 14px; cursor: pointer; }
 .seq-pf-reasons .seq-pf-also { margin-top: 6px; border-top: 1px solid var(--border); padding-top: 6px; }
@@ -1094,7 +1130,6 @@ label.seq-terms-row[hidden] { display: none; }
 #seq-duel-root .seq-d-h3-hist { margin-top: 28px; color: var(--sub); font-size: 15px; }
 #seq-duel-root .seq-d-active .seq-d-turn { border-color: var(--se-gold, #c9992e); box-shadow: 0 0 0 1px rgba(201, 153, 46, .45), 0 4px 14px rgba(201, 153, 46, .12); }
 #seq-duel-root .seq-d-active .history-item:not(.seq-d-turn) { opacity: .82; }
-.seq-pf-quit { width: 100%; margin-top: 8px; opacity: .8; font-size: 13px; }
 
 /* 2.5 — Serie entre dos jugadores (resultado del duelo y ficha): marcador «Yo 2 – 4 Rival» y las últimas partidas en V/D/E. */
 #seq-duel-root .seq-d-serie { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 12px 0 16px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.12); }
