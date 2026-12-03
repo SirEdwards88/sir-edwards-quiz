@@ -531,7 +531,7 @@
   }
 
   // Texto que acompaña a la imagen al compartir. Puro (sin DOM); mismo tono que el resto del juego.
-  var SHARE_URL = 'https://siredwards88.github.io/sir-edwards-quiz/instalar.html';   // la misma página guiada que «Invitar a un amigo»
+  var SHARE_URL = 'https://siredwards88.github.io/sir-edwards-quiz/instalar.html';   // por defecto; el mismo enlace que «Invitar a un amigo»
   function shareText(d) {
     d = d || {};
     var head, remark;
@@ -552,7 +552,7 @@
         : acc >= 60 ? 'Sir Edwards ha levantado una ceja. No es poco.'
         : 'Sir Edwards prefiere no comentarlo.';
     }
-    return head + '\n' + remark + '\n¿Te atreves a superarlo? ' + SHARE_URL;
+    return head + '\n' + remark + '\n¿Te atreves a superarlo? ' + (window.SEQShareLink ? window.SEQShareLink.url() : SHARE_URL);
   }
 
   window.SEQShareCard = { buildModel: buildModel, render: render, shareText: shareText, THEMES: THEMES, SIZE: { w: W, h: H, scale: SCALE } };

@@ -18,18 +18,18 @@ const entries = [...html.matchAll(/<div class="settings-changelog-entry">([\s\S]
 }));
 const store = (init = {}) => { const d = { ...init }; return { d, getItem: (k) => (k in d ? d[k] : null), setItem: (k, v) => { d[k] = String(v); }, removeItem: (k) => { delete d[k]; } }; };
 
-test('las siete entradas: nueva numeración, fechas y descripciones originales, orden cronológico, sin 0.7/0.8 ni 1.0', () => {
-  assert.deepEqual(entries.map((e) => e.v + ' ' + e.date), ['0.1 01/09/2026', '0.2 08/09/2026', '0.3 20/09/2026', '0.4 29/09/2026', '0.5 07/10/2026', '0.6 14/10/2026', '0.9 29/10/2026']);
-  assert.deepEqual(entries.map((e) => e.items.length), [2, 2, 2, 4, 4, 3, 5]);
+test('las ocho entradas: nueva numeración, fechas y descripciones originales, orden cronológico, sin 0.7/0.8', () => {
+  assert.deepEqual(entries.map((e) => e.v + ' ' + e.date), ['0.1 01/09/2026', '0.2 08/09/2026', '0.3 20/09/2026', '0.4 29/09/2026', '0.5 07/10/2026', '0.6 14/10/2026', '0.9 29/10/2026', '1.0 03/12/2026']);
+  assert.deepEqual(entries.map((e) => e.items.length), [2, 2, 2, 4, 4, 3, 5, 4]);
   assert.equal(entries[0].items[0], '320 preguntas, 6 categorías y 7 modos de juego.');
   assert.equal(entries[3].items[0], 'Amigos y duelos online.');
   assert.equal(entries[6].items[4], 'Nuevo botón para iniciar otra partida directamente al terminar.');
-  assert.ok(!entries.some((e) => e.v === '1.0'), 'la 1.0 sigue reservada: no hay entrada todavía');
+  assert.equal(entries[7].items[0], 'Primera versión para Android, en Google Play.');
 });
 
-test('APP_VERSION es 0.9, corresponde a la última entrada y no queda «v2.0» visible', () => {
-  assert.match(html, /const APP_VERSION = "0\.9";/);
-  assert.equal(entries[entries.length - 1].v, '0.9');
+test('APP_VERSION es 1.0, corresponde a la última entrada y no queda «v2.0» visible', () => {
+  assert.match(html, /const APP_VERSION = "1\.0";/);
+  assert.equal(entries[entries.length - 1].v, '1.0');
   assert.ok(!/v2\.0</.test(html) && !/Mental v2\.0"/.test(html));
 });
 
@@ -88,13 +88,16 @@ test('aviso: usuario nuevo no lo ve; quien vio la 2.0 no lo ve repetido; quien v
 });
 
 test('transición 0.9 → 1.0 (y 1.1): la entrada nueva se encuentra aunque las anteriores estén plegadas; sin entrada no se fuerza el aviso', () => {
-  const nuevas = [...entries, { v: '1.0', date: '01/01/2027', items: ['Primera versión oficial.'] }, { v: '1.1', date: '01/02/2027', items: ['Algo más.'] }];
+  const hasta09 = entries.filter((e) => e.v !== '1.0');
+  const nuevas = [...hasta09, { v: '1.0', date: '01/01/2027', items: ['Primera versión oficial.'] }, { v: '1.1', date: '01/02/2027', items: ['Algo más.'] }];
   const st = store({ [DATA]: '{}', [SEEN]: '0.9' }); VS.migrate(st);
   const r = runNotice('1.0', st, nuevas);
   assert.equal(r.shown, true); assert.equal(r.label, 'v1.0'); assert.ok(r.html.includes('Primera versión oficial.'));
   r.close();
   assert.equal(runNotice('1.1', st, nuevas).shown, true);
-  assert.equal(runNotice('1.0', store({ [DATA]: '{}', [SEEN]: '0.9' }), entries).shown, false, 'sin entrada de 1.0 no hay aviso');
+  assert.equal(runNotice('1.0', store({ [DATA]: '{}', [SEEN]: '0.9' }), hasta09).shown, false, 'sin entrada de 1.0 no hay aviso');
+  const real = runNotice('1.0', store({ [DATA]: '{}', [SEEN]: '0.9' }));
+  assert.equal(real.shown, true); assert.ok(real.html.includes('Primera versión para Android, en Google Play.'));
 });
 
 test('claves persistentes intactas y módulo enlazado (index.html antes de intro, sw.js)', () => {

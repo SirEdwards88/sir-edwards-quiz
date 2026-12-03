@@ -7,11 +7,13 @@
 (function () {
   'use strict';
 
-  // Lleva a la página de instalación (instalar.html): botón de instalar en Android y los tres pasos en iPhone.
+  // Por defecto, la página de instalación (instalar.html): botón de instalar en Android y los tres pasos en iPhone.
+  // src/share/share-link.js puede sustituirla por el enlace de Google Play que indique el Worker.
   var URL_JUEGO = 'https://siredwards88.github.io/sir-edwards-quiz/instalar.html';
   var TEXTO = 'Sir Edwards ha decidido concederte una oportunidad. Demuestra que estás a la altura.';
 
-  function message() { return TEXTO + '\n' + URL_JUEGO; }
+  function link() { return window.SEQShareLink ? window.SEQShareLink.url() : URL_JUEGO; }
+  function message() { return TEXTO + '\n' + link(); }
 
   function feedback(text) {
     var note = document.getElementById('invite-note');
@@ -26,20 +28,20 @@
     if (navigator.clipboard && navigator.clipboard.writeText) {
       return navigator.clipboard.writeText(message()).then(
         function () { feedback('Mensaje copiado. Pégalo donde quieras.'); },
-        function () { feedback('No he podido copiarlo. El enlace es ' + URL_JUEGO); }
+        function () { feedback('No he podido copiarlo. El enlace es ' + link()); }
       );
     }
-    feedback('El enlace es ' + URL_JUEGO);
+    feedback('El enlace es ' + link());
     return Promise.resolve();
   }
 
   function share() {
     if (navigator.share) {
-      return navigator.share({ title: 'SirEdwards Quiz', text: TEXTO, url: URL_JUEGO })
+      return navigator.share({ title: 'SirEdwards Quiz', text: TEXTO, url: link() })
         .catch(function (e) { if (!e || e.name !== 'AbortError') return copy(); });
     }
     return copy();
   }
 
-  window.SEQInvite = { share: share, message: message, URL: URL_JUEGO, TEXT: TEXTO };
+  window.SEQInvite = { share: share, message: message, get URL() { return link(); }, TEXT: TEXTO };
 })();

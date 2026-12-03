@@ -65,8 +65,9 @@ Igual con `src/utils/sync-merge.js`: debe ser el mismo texto que `src/sync-merge
 - Historial de versiones breve y en orden.
 - Bienvenida (primera vez, tras la cuenta) y aviso de novedades (al actualizar, lee la entrada del historial de la versión):
   la Bienvenida y el encabezado del aviso mantienen el tono de Sir Edwards, elegante y sarcástico («Vaya, un nuevo aspirante.», «Tus excusas, no.»,
-  «Mientras no mirabas, Sir Edwards ha estado ocupado:»). El historial de versiones, en cambio, es breve y neutro (sin coletillas): la versión pública vigente es la 0.9 (las antiguas 1.0…2.0 se renumeraron a 0.1…0.9; no hay 0.7 ni 0.8). Ajustes muestra solo la última entrada y pliega el resto en «Versiones anteriores (N)».
-- **La 1.0 está reservada** para el lanzamiento oficial en Google Play (enlaces de invitación a duelos/retos, tutorial y ayuda de Duelos renovados, primera app Android). No se añade su entrada ni se sube `APP_VERSION` a 1.0 hasta que todo eso esté terminado y verificado.
+  «Mientras no mirabas, Sir Edwards ha estado ocupado:»). El historial de versiones, en cambio, es breve y neutro (sin coletillas): la versión pública vigente es la 1.0 (las antiguas 1.0…2.0 se renumeraron a 0.1…0.9; no hay 0.7 ni 0.8). Ajustes muestra solo la última entrada y pliega el resto en «Versiones anteriores (N)».
+- **1.0** (03/12/2026): versión del lanzamiento en Google Play, con su entrada en el historial.
+- Enlace para compartir la app y los resultados (`src/share/share-link.js`): lo marca el Worker (`APP_SHARE_URL` en `wrangler.toml`, `GET /config`); vacío = `instalar.html`. Solo enlaces de Play de `com.siredwardsquiz` (misma lista en cliente y Worker). No se inventan URL. No afecta a invitaciones de amistad, Duelos ni Retos; la instalación PWA sigue disponible.
 - Renumeración pública: `src/utils/version-scheme.js` traduce una vez la clave de «novedades vistas» antigua (`siredwards_quiz_v1_3_update_seen`, p. ej. "2.0" → "0.9") y deja la marca `siredwards_quiz_v1_3_update_seen_scheme`. Las claves de almacenamiento conservan sus nombres históricos.
 - Tipografías (Inter, Playfair Display) alojadas en `assets/fonts/` y `styles/fonts.css`: no volver a depender de Google Fonts (sin conexión no cargan).
 - Nunca perder datos de usuarios existentes: la clave local `siredwards_quiz_v1_0_data` no se cambia.
@@ -77,3 +78,10 @@ Igual con `src/utils/sync-merge.js`: debe ser el mismo texto que `src/sync-merge
   (las libres, compactas, «Esperando jugador…»; las ocupan aceptados e invitados), «Invitar amigos» como desplegable bajo el botón sin cambiar de nombre y «Cancelar sala» secundario rojizo.
   En la fase de «Listos» no hay plazas libres. La demostración del tutorial no se ha cambiado. Estilos acotados a `.seq-inv-multi`.
 - Tutorial de Duelos: ocho viñetas fijas y despedida (textos en `src/data/duel-tour-steps.js`, no se cambian sin consultar; sin X en las tarjetas: solo «Salir del tutorial» fuera de ellas al repetirlo; el ELO solo cuenta los 1 contra 1), clave propia `siredwards_quiz_duel_tour_seen`; nunca escribe en el Worker ni toca `K_HELP`, `K_INTRO` ni `K_UNLOCKED`.
+
+## Google Cloud (sección 17 de sus condiciones; vale también para backend y Android)
+
+- Sin acceso de agentes de IA ni de navegador automatizado a Google Cloud Console: las operaciones administrativas las hago yo a mano, con tus indicaciones.
+- No conectes MCP, CLI ni APIs de administración de Google Cloud sin mi autorización expresa y revisión previa de las condiciones.
+- No guardes información técnica restringida obtenida de Google Cloud en repositorios, documentación, memorias ni historiales.
+- Sí se permite consultar documentación pública oficial y mantener la autenticación con Google actual.
