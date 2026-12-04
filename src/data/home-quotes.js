@@ -4,7 +4,7 @@
 // todas y vuelven a empezar. Sentencias breves sobre aprender y la mente, con un remate seco o cálido. Sin exclamaciones,
 // sin emojis, sin género y sin cifras que se queden viejas. Comillas españolas « ». Cada una cabe en dos líneas en el móvil.
 const HOME_QUOTES = [
-  '«La mente necesita ejercicio. La tuya agradecería empezar por el calentamiento.»',
+  '«La mente necesita ejercicio. Empecemos antes de que encuentre una excusa.»',
   '«Se aprende más de un error que de diez aciertos. De ahí tu enorme potencial.»',
   '«Lo difícil de hoy es lo fácil de mañana. Siempre que mañana vuelvas.»',
   '«El talento te abre la puerta. Lo que digas al entrar corre de tu cuenta.»',
@@ -12,5 +12,5 @@ const HOME_QUOTES = [
   '«No se trata de saberlo todo. Se trata de saber qué falta.»',
   '«Un día sin aprender nada es un día perdido. Hoy aún estás a tiempo.»',
   '«Quien no duda de lo que sabe nunca descubre lo que ignora.»',
-  '«La curiosidad despierta el ingenio. El tuyo sigue esperando a que suene el despertador.»'
+  '«La curiosidad despierta el ingenio. No conviene dejarlo dormir demasiado.»'
 ];

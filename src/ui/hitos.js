@@ -17,7 +17,7 @@
       at: {
         10: { img: 'barbilla', phrases: [
           'Diez. Esto podría acabar bien. La perspectiva me inquieta.',
-          'Diez preguntas y ni una ambulancia. Seguiré mirando.',
+          'Diez preguntas. Aún no he tenido que redactar el epitafio. Seguiré mirando.',
           'Diez. Aún caminas como si conocieras el terreno.',
           'Diez. La confianza inicial suele agotarse antes que el camino.',
           'Diez preguntas superadas. El equipaje aún parece ligero.',
@@ -27,7 +27,7 @@
         20: { img: 'monoculo', phrases: [
           'Veinte. Esto empieza a parecer talento. O una casualidad extraordinaria.',
           'Veinte preguntas. El cansancio ya conoce tu nombre. Qué indiscreción.',
-          'Media travesía. Tu obstinación empieza a merecer un estudio clínico.',
+          'Media travesía. Tu obstinación empieza a parecer una estrategia.',
           'Veinte. Ya no avanzas con elegancia, pero avanzas.',
           'La mitad. Hasta las malas decisiones necesitan descansar. Tú, al parecer, no.',
           'Veinte. Si llegas a cuarenta, fingiré que siempre confié en ti.',
@@ -58,7 +58,7 @@
         ] },
         20: { img: 'manos', phrases: [
           'Veinte. Un solo error y todo esto habrá sido un precioso ensayo.',
-          'Veinte. Cinco respuestas separan el criterio del ridículo.',
+          'Veinte. Cinco respuestas separan una buena actuación de una hazaña.',
           'Veinte. El desenlace se acerca con una discreción admirable.',
           'Veinte respuestas. Ahora, hasta una coma puede resultar decisiva.',
           'Veinte. La intuición es un testigo poco fiable bajo juramento.',

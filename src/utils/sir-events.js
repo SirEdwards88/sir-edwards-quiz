@@ -82,7 +82,7 @@ const SEQSirEvents = (function () {
       '«Quince. ¿Piensas dejarme sin críticas hoy?»',
       '«Quince. Muy bien. Ahora intenta no convertirlo en una casualidad.»'],
     20: ['«Veinte. He levantado la vista del periódico. Quedas advertido.»',
-      '«Excelente racha. No la estropees ahora: te lo digo por tu bien, que es lo que menos me suele importar.»',
+      '«Excelente racha. Veinte aciertos merecen un reconocimiento. Procuraré que sea discreto.»',
       '«Esto empieza a rozar la distinción. Estás a un fallo de volver al barro.»',
       '«No quiero presionarte, pero ya sabes lo que cuesta caer desde veinte.»',
       '«Veinte sin fallar. Empiezo a medir mis palabras.»',
@@ -142,7 +142,7 @@ const SEQSirEvents = (function () {
       '«El reloj insiste en avanzar. Siempre tan poco considerado con los momentos delicados.»',
       '«Se me ha torcido el ala del sombrero. O quizá sea la jornada; cuesta distinguirlo.»',
       '«Te serviría la respuesta en bandeja, pero el reglamento desaprueba mis métodos.»',
-      '«He servido cenas bastante más tensas. Aunque ninguna tenía cuatro opciones por plato.»'],
+      '«He asistido a debates bastante más tensos. Aunque ninguno ofrecía cuatro respuestas posibles.»'],
     // Solo en el 2.º fallo seguido y si el rescate (src/utils/fail-rescue.js) va a dar una pregunta fácil: lo insinúa sin consuelo explícito.
     rescue: ['«Dos seguidas. Por esta vez, la siguiente la he elegido yo. No te acostumbres.»',
       '«He revisado el orden de las preguntas. Digamos que la próxima es de cortesía.»',
@@ -164,21 +164,21 @@ const SEQSirEvents = (function () {
     '«Récord personal: {n}. Que conste que yo ya lo sospechaba. Mentira.»'
   ];
   var COMEBACK = [
-    '«De vuelta. Confiaba en que la ausencia hubiera sido de estudio. Veo que no.»', '«Así que sigues por aquí. Qué detalle avisar.»',
-    '«Ha pasado tiempo. Las preguntas no han cambiado. Tú, con suerte, sí.»', 
+    '«De vuelta. Confiaba en que la ausencia hubiera sido de estudio. Tendremos ocasión de comprobarlo.»', '«Así que sigues por aquí. Qué detalle avisar.»',
+    '«Veo que has regresado. Confío en que la ausencia haya sido intelectualmente provechosa.»', 
     '«Mi silla favorita cogía polvo. Qué oportuno tu regreso.»', '«Días sin verte. Los he empleado en dudar de ti. Con método.»',
     '«Regresas como los buenos reproches: tarde y sin avisar.»'
   ];
   var WEAK = [
     '«{cat}. Tu talón de Aquiles. Has acertado. Lo admito, con reservas.»', '«Has acertado en {cat}. Precisamente en esa. Casi parece que has estudiado.»',
-    '«{cat} suele ser tu punto flaco. Hoy se ha portado. Interesante.»', '«Has acertado en {cat}. Un accidente afortunado, y ni siquiera se repetirá.»',
+    '«{cat} suele ser tu punto flaco. Hoy se ha portado. Interesante.»', '«Has acertado en {cat}. Una noticia que mi expediente no tenía prevista.»',
     '«{cat}: has acertado. No cambiaré aún mi opinión, pero dejaré de subrayarla.»',
     '«La categoría {cat} te debe una disculpa. Tú todavía me debes varias.»'
   ];
   var DAY = [
     '«Buenos días. Veamos qué estás tramando.»',
     '«Una mañana prometedora. Procuraré no atribuirte mérito antes de tiempo.»',
-    '«A estas horas y ya respondiendo preguntas. Admirable, o patológico; aún no lo decido.»',
+    '«A estas horas y ya respondiendo preguntas. Una afición admirablemente excéntrica.»',
     '«El día acaba de empezar. No me estropees la mañana tan pronto.»',
     '«Cultura antes del desayuno. Sin café no pienses mucho, que se nota.»',
     '«He madrugado yo y has madrugado tú. Sospecho que ninguno de los dos tenía mejor plan.»',
@@ -197,7 +197,7 @@ const SEQSirEvents = (function () {
     '«¿Todavía jugando? Admirable falta de prudencia.»',
     '«Veo que la noche te ha dado conocimientos. O confianza.»',
     '«Una partida nocturna. Excelente decisión cuestionable.»',
-    '«Pasada la medianoche, la mente rinde menos. La tuya, probablemente, ya rendía poco.»',
+    '«Pasada la medianoche, hasta las buenas ideas merecen una segunda comprobación.»',
     '«La noche es joven. Tu criterio, quizá menos.»',
     '«Mañana habrá que madrugar. Pero eso será problema de tu yo futuro.»',
     '«Otra pregunta antes de dormir. Naturalmente.»',

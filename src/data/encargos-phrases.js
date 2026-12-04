@@ -57,7 +57,7 @@ const ENCARGOS_PHRASES = {
     'Los cuatro. Magnífico. Por fin puedo fingir que estaba orgulloso de ti.',
     'Semana saldada. Por una vez, las cuentas cuadran sin intervención mía.',
     'Los cuatro completados. Un fenómeno raro; convendría disecarlo antes de que escape.',
-    'Todo hecho. Debo reconocerlo: has sido sorprendentemente útil.',
+    'Todo hecho. Debo reconocerlo: una semana notablemente bien resuelta.',
     'Cuatro de cuatro. Excelente. Ahora intenta no esperar un aplauso.',
     'Encargos completados. Sin nada que reprocharte, me quedo sin oficio.',
     'Cuatro de cuatro. Mi opinión sobre ti acaba de subir un peldaño. Uno.',

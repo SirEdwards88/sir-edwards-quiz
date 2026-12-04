@@ -13,7 +13,7 @@ const NAMED_PHRASES = {
   end_desastre: [
     'Derrota, {nombre}. Puedes culpar al azar; ya está acostumbrado.',
     '{nombre}, el resultado ha sido concluyente. No en el sentido que habrías preferido.',
-    'Mal día, {nombre}. Mañana las preguntas serán las mismas. Confío en que tú no.'
+    'Mal día, {nombre}. Confío en que el próximo resultado sea menos fácil de archivar.'
   ],
   survival_win: [
     'Cuarenta preguntas, {nombre}. Has llegado al final y el expediente lo agradece.',
@@ -21,7 +21,7 @@ const NAMED_PHRASES = {
   ],
   sudden_win: [
     'Modo extremo, {nombre}. Una sola oportunidad y ninguna necesidad de repetirla.',
-    'Sin red y sin tropiezos, {nombre}. Por un momento, resulta razonable tomarte en serio.',
+    'Sin red y sin tropiezos, {nombre}. Resulta incómodo tener que concederte tanto mérito.',
     'Una sola vida, {nombre}, y ni un rasguño. Empiezo a sospechar que has ensayado.',
     'Muerte Súbita superada, {nombre}. La muerte, de momento, tendrá que esperar su turno.'
   ],
@@ -38,7 +38,7 @@ const NAMED_PHRASES = {
   comeback: [
     '«Vaya, {nombre}. Había empezado a archivar tu expediente.»',
     '«{nombre}. Ha pasado tiempo. No preguntaré dónde estabas. Lo adivino.»',
-    '«Así que has vuelto, {nombre}. Había empezado a disfrutar de la tranquilidad; qué inoportuno.»'
+    '«Así que has vuelto, {nombre}. Mi tranquilidad tendrá que esperar; qué oportuno.»'
   ],
   day: [
     '«Buenos días, {nombre}. Hoy tu cerebro ha llegado a tiempo.»',
@@ -50,7 +50,7 @@ const NAMED_PHRASES = {
     '«Veinte, {nombre}. Mi escepticismo empieza a quedarse sin argumentos.»',
     '«Veinte, {nombre}. Desde aquí, cada acierto es una obligación.»'
   ],
-  night_early: ['«La noche avanza, {nombre}. Tu criterio sigue bajo evaluación.»', '«Medianoche, {nombre}. Veamos qué clase de criterio trae esta hora.»', '«Entrada la noche, {nombre}. La prudencia se ha ido a dormir; tú, por lo visto, no.»', '«Otra partida a estas horas, {nombre}. Admiro la perseverancia; la cordura, menos.»'],
+  night_early: ['«La noche avanza, {nombre}. Tu criterio sigue bajo evaluación.»', '«Medianoche, {nombre}. Veamos qué clase de criterio trae esta hora.»', '«Entrada la noche, {nombre}. La prudencia se ha ido a dormir; tú, por lo visto, no.»', '«Otra partida a estas horas, {nombre}. Admiro la perseverancia; el horario, menos.»'],
   night_late: ['«Madrugada, {nombre}. El sueño ha perdido otra votación.»', '«A estas horas, {nombre}, hasta tus aciertos parecen tener una coartada.»', '«Madrugada, {nombre}. A estas horas, hasta acertar tiene cierto mérito.»', '«Las tantas, {nombre}. Si esto es insomnio, al menos es instructivo.»'],
   streak_30: [
     '«Treinta, {nombre}. Ya no puedo fingir que esto es casualidad.»',

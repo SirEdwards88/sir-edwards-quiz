@@ -36,7 +36,7 @@ const ENCARGOS_INTRO = {
       'Un debut que conviene no enseñar a nadie.'
     ],
     victoria: [
-      'Has ganado. Tomo nota de tu crueldad.',
+      'Has ganado. Tomo nota. La modestia, por ahora, queda bajo observación.',
       'Has ganado. Te ruego que no lo celebres delante del vencido.',
       'Victoria. No quisiera que confundieras un buen estreno con una tradición.',
       'Has ganado. Diré que fue mérito tuyo y no descuido ajeno.',
@@ -108,7 +108,7 @@ const ENCARGOS_INTRO = {
         'Vaya. Has vuelto. Empezaba a imaginarte en otro continente.',
         'Semanas sin noticias tuyas. Empezaba a acostumbrarme al silencio.',
         'Tu expediente ha acumulado polvo. He estado a punto de catalogarlo como antigüedad.',
-        'Qué ausencia tan notable. Es lo más notable que has hecho últimamente.',
+        'Qué ausencia tan notable. El expediente estaba empezando a acumular polvo.',
         'Cuánto tiempo. No he contado las semanas. Bueno, sí las he contado.',
         'Reaparece quien ya figuraba en mi archivo de casos perdidos.'
       ]
@@ -117,7 +117,7 @@ const ENCARGOS_INTRO = {
     comment: {
       aprobacion: [
         'Esta semana volveré a comprobarlo. Soy un hombre de costumbres inquisitivas.',
-        'Impecable. Respetarte me resulta laborioso.',
+        'Impecable. Felicitarte me resulta laborioso, pero haré una excepción.',
         'Veamos si fue disciplina o simple suerte.',
         'Lo hiciste a propósito, ¿verdad? Detesto esa clase de ambición.',
         'Me cuesta encontrarte defectos. Dame tiempo; suelo lograrlo.',
@@ -125,7 +125,7 @@ const ENCARGOS_INTRO = {
         'No esperes aplausos. El mejor elogio que doy es seguir vigilándote.'
       ],
       reproche: [
-        'Digamos que esta semana tendrás ocasión de mejorar mi opinión. Más abajo ya no puede estar.',
+        'Una semana nueva. Hasta mi opinión sobre la anterior merece pasar página.',
         'Yo no olvido nada. Es mi principal defecto y mi única virtud.',
         'No me sorprende. Tampoco me ha hecho gracia.',
         'Otra semana, otra oportunidad. Sería agradable que esta tuviera un desenlace distinto.',
@@ -148,9 +148,9 @@ const ENCARGOS_INTRO = {
         'Los encargos de las semanas perdidas han caducado, como las promesas de volver pronto.',
         'No te preguntaré dónde estabas. La agenda, por fortuna, no exige explicaciones.',
         'Borrón y cuenta nueva. El borrón es mío; la cuenta, naturalmente, tuya.',
-        'Considera esto una segunda oportunidad. Las terceras no existen.',
+        'Considera esto una nueva oportunidad. El calendario, por suerte, sabe pasar página.',
         'Ni un reproche. Hoy. Guárdalo como se guarda un eclipse.',
-        'De vuelta, entonces. La casa recupera a su visitante menos fiable.'
+        'De vuelta, entonces. Mi archivo recupera una de sus historias pendientes.'
       ]
     },
     // 3) Cierre, común a las tres variantes: la semana que empieza.
@@ -159,7 +159,7 @@ const ENCARGOS_INTRO = {
       'Cada semana, todos prometen ser mejores. Veamos cuánto dura contigo.',
       'Tres encargos y un Gran Encargo. La semana no se administrará sola.',
       'Ha llegado tu nueva tanda de obligaciones. De nada.',
-      'Tengo trabajo para ti, y tú, por desgracia, tiempo libre.',
+      'Tengo cuatro encargos para ti. Tu agenda y mi paciencia tendrán que negociar.',
       'Tus encargos están preparados. He dejado las excusas fuera, para ahorrar espacio.',
       'Siete días por delante. Hay quien los aprovecha; hay quien los comenta.',
       'La semana empieza limpia. Tú decides cuánto tardas en mancharla.',
