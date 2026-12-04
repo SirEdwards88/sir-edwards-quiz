@@ -14,6 +14,7 @@
 // 31 de octubre de 2026 (4): retirada 478 (Qin Shi Huang: difícil de teclear y recordar); entra 751 (Carlomagno), también en Lucidez Mental.
 // 31 de octubre de 2026 (5): retirada 676 (El Principito: autor difícil de recordar); entra 752 (La Ilíada).
 // 31 de octubre de 2026 (6): retirada 219 (La flauta mágica: distractores austríacos casi indistinguibles); entra 753 (significado de «piano», también en Lucidez Mental).
+// 4 de diciembre de 2026: retiradas 747 (rayo y trueno; duplicaba la 508) y 538 (ecolocalización; redundante con la 686); entran 754-760.
 // Los IDs no se reutilizan nunca. El backend tiene copia generada (scripts/gen-questions.mjs y gen-lucidez.mjs).
 
 const RETIRED_TEST_QUESTIONS = [
@@ -54,7 +55,9 @@ const RETIRED_TEST_QUESTIONS = [
   {"n": 87, "q": "¿Qué mar separa la península arábiga de África?", "options": ["El mar Mediterráneo", "El mar Arábigo", "El mar Caspio", "El mar Rojo"], "a": "El mar Rojo", "cat": "geografia", "dif": "medio", "sabias": "Su nombre se atribuye a las floraciones estacionales de algas rojizas."},
   {"n": 478, "q": "¿Quién unificó China en 221 a. C. y se proclamó su primer emperador?", "options": ["Confucio", "Qin Shi Huang", "Han Wudi", "Gengis Kan"], "a": "Qin Shi Huang", "cat": "historia", "dif": "dificil", "sabias": "h. 259–210 a. C. Rey de Qin desde los 13 años, unificó China y, ya emperador, impuso una misma escritura, medidas y moneda. Su tumba en el monte Li guarda el Ejército de Terracota."},
   {"n": 676, "q": "¿Quién escribió «El Principito»?", "options": ["Antoine de Saint-Exupéry", "Jules Verne", "Victor Hugo", "Albert Camus"], "a": "Antoine de Saint-Exupéry", "cat": "arte_literatura", "dif": "facil", "sabias": "Antoine de Saint-Exupéry (1900–1944), escritor y aviador francés. Desapareció en 1944 en un vuelo de reconocimiento sobre el Mediterráneo."},
-  {"n": 219, "q": "¿Quién compuso «La flauta mágica»?", "options": ["Joseph Haydn", "Franz Schubert", "Wolfgang Amadeus Mozart", "Anton Bruckner"], "a": "Wolfgang Amadeus Mozart", "cat": "arte_literatura", "dif": "medio", "sabias": "Wolfgang Amadeus Mozart (1756–1791), compositor austriaco y niño prodigio. A los seis años tocó ante la emperatriz María Teresa; murió a los 35 con más de 600 obras."}
+  {"n": 219, "q": "¿Quién compuso «La flauta mágica»?", "options": ["Joseph Haydn", "Franz Schubert", "Wolfgang Amadeus Mozart", "Anton Bruckner"], "a": "Wolfgang Amadeus Mozart", "cat": "arte_literatura", "dif": "medio", "sabias": "Wolfgang Amadeus Mozart (1756–1791), compositor austriaco y niño prodigio. A los seis años tocó ante la emperatriz María Teresa; murió a los 35 con más de 600 obras."},
+  {"n": 747, "q": "¿Por qué en una tormenta vemos el rayo antes de oír el trueno?", "options": ["El sonido se frena al atravesar las nubes", "El trueno se produce un rato después del rayo", "El ojo reacciona más rápido que el oído", "La luz viaja mucho más rápido que el sonido"], "a": "La luz viaja mucho más rápido que el sonido", "cat": "ciencia", "dif": "medio", "sabias": "Cada 3 segundos entre rayo y trueno son, más o menos, un kilómetro de distancia."},
+  {"n": 538, "q": "¿Para qué emite sonidos muy agudos un murciélago insectívoro al volar?", "options": ["Para comunicarse con otros a larga distancia", "Para aturdir a los insectos con vibraciones", "Para localizar presas y obstáculos por el eco", "Para marcar su territorio sobre los árboles"], "a": "Para localizar presas y obstáculos por el eco", "cat": "ciencia", "dif": "medio", "sabias": "Sus chillidos superan los 100 decibelios, pero son ultrasonidos que el oído humano no percibe."}
 ];
 
 const RETIRED_QUESTIONS = [

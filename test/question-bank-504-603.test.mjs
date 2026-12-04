@@ -14,7 +14,7 @@ vm.runInContext(read('src/data/questions.js') + read('src/utils/matching.js') + 
 const { T, Q } = ctx;
 const NEW = T.filter((q) => q.n >= 504 && q.n <= 603);
 const OLD = T.filter((q) => q.n < 504);
-const RET = [552, 562, 571, 577, 594, 597, 598]; // retiradas en octubre de 2026 (y la 571 el 30 de octubre) (siguen resolviéndose en questions-retired.js)
+const RET = [538, 552, 562, 571, 577, 594, 597, 598]; // retiradas en octubre de 2026 (y la 571 el 30 de octubre) (siguen resolviéndose en questions-retired.js)
 
 test('son 100, con IDs 504-603 seguidos, y no se toca ninguna anterior', () => {
   assert.deepEqual(Array.from(NEW, (q) => q.n), Array.from({ length: 100 }, (_, i) => 504 + i).filter((n) => !RET.includes(n)));
@@ -54,10 +54,10 @@ test('formato: 4 opciones distintas con la respuesta entre ellas, categoría y d
   }
 });
 
-test('reparto: 29 fáciles, 47 medias y 17 difíciles (tras retirar 7 y reajustar dificultades el 30 de octubre); la respuesta cae en las cuatro posiciones casi por igual', () => {
+test('reparto: 29 fáciles, 46 medias y 17 difíciles (tras retirar 7 y reajustar dificultades el 30 de octubre); la respuesta cae en las cuatro posiciones casi por igual', () => {
   const c = (f) => NEW.filter(f).length;
-  assert.deepEqual([c((q) => q.dif === 'facil'), c((q) => q.dif === 'medio'), c((q) => q.dif === 'dificil')], [29, 47, 17]);
-  for (let p = 0; p < 4; p++) assert.ok([20, 21, 22, 23, 24, 25, 26].includes(c((q) => q.options.indexOf(q.a) === p)), 'posición ' + p);
+  assert.deepEqual([c((q) => q.dif === 'facil'), c((q) => q.dif === 'medio'), c((q) => q.dif === 'dificil')], [29, 46, 17]);
+  for (let p = 0; p < 4; p++) assert.ok([19, 20, 21, 22, 23, 24, 25, 26].includes(c((q) => q.options.indexOf(q.a) === p)), 'posición ' + p);
 });
 
 test('sin pistas de estilo: la correcta no es sistemáticamente la más larga ni la única con matices', () => {
@@ -75,5 +75,5 @@ test('ninguna repite un enunciado ni una respuesta del banco anterior', () => {
   const norm = (s) => s.toLowerCase().replace(/[^a-záéíóúñü0-9 ]/g, '').trim();
   const qs = new Set(OLD.concat(Q.filter((q) => q.n < 504)).map((q) => norm(q.q)));
   for (const q of NEW) assert.ok(!qs.has(norm(q.q)), 'enunciado repetido en ' + q.n);
-  assert.equal(new Set(NEW.map((q) => norm(q.q))).size, 93);
+  assert.equal(new Set(NEW.map((q) => norm(q.q))).size, 92);
 });

@@ -20,7 +20,7 @@ const store = (init = {}) => { const d = { ...init }; return { d, getItem: (k) =
 
 test('las ocho entradas: nueva numeración, fechas y descripciones originales, orden cronológico, sin 0.7/0.8', () => {
   assert.deepEqual(entries.map((e) => e.v + ' ' + e.date), ['0.1 01/09/2026', '0.2 08/09/2026', '0.3 20/09/2026', '0.4 29/09/2026', '0.5 07/10/2026', '0.6 14/10/2026', '0.9 29/10/2026', '1.0 03/12/2026']);
-  assert.deepEqual(entries.map((e) => e.items.length), [2, 2, 2, 4, 4, 3, 5, 4]);
+  assert.deepEqual(entries.map((e) => e.items.length), [2, 2, 2, 4, 4, 3, 5, 3]);
   assert.equal(entries[0].items[0], '320 preguntas, 6 categorías y 7 modos de juego.');
   assert.equal(entries[3].items[0], 'Amigos y duelos online.');
   assert.equal(entries[6].items[4], 'Nuevo botón para iniciar otra partida directamente al terminar.');
