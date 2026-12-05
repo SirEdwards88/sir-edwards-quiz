@@ -23,8 +23,8 @@
   };
   var STAKE_ORDER = ['cuerdo', 'osado', 'insensato'];
   var MODES = {
-    classic: { nombre: 'Duelo clásico', desc: '20 preguntas · hasta 20 s cada una' },
-    stakes: { nombre: 'Duelo por apuestas', desc: '12 rondas · apuesta en secreto antes de cada pregunta' }
+    classic: { nombre: 'Duelo clásico', desc: '20 preguntas · hasta 20 s por pregunta.' },
+    stakes: { nombre: 'Duelo por apuestas', desc: '12 rondas · arriesga puntos en secreto antes de cada pregunta.' }
   };
   var RANK_IDS = { plebeyo_ilustrado: 1, caballero_del_dato: 1, erudito_de_salon: 1, lord_sabelotodo: 1, sir_edwards: 1 };
   // Cada icono es un archivo propio: assets/duelos/<grupo>/<id>.webp

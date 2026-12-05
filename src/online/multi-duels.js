@@ -365,8 +365,8 @@
     } else if (x.estado === 'pendiente') sub = 'Reto todos contra todos · esperando respuestas';
     else if (x.estado === 'aceptado') sub = x.yo && x.yo.terminado ? 'Reto todos contra todos · esperando a los demás' : '¡Te toca jugar!';
     else if (x.estado === 'completado' && x.resultado) sub = 'Todos contra todos · ' + ordinal(x.resultado.mi_posicion) + ' de ' + num(x.resultado.n_jugadores) + ' · ' + num(x.resultado.mi_puntuacion) + (num(x.resultado.mi_puntuacion) === 1 ? ' acierto' : ' aciertos');
-    else if (x.estado === 'cancelado') sub = 'Reto todos contra todos · cancelado';
-    else if (x.estado === 'expirado') sub = 'Reto todos contra todos · caducado';
+    else if (x.estado === 'cancelado') sub = 'Reto todos contra todos · Cancelado';
+    else if (x.estado === 'expirado') sub = 'Reto todos contra todos · Caducado';
     if (x.modo && x.estado !== 'completado') sub = H.retoModeName(x) + ' · ' + sub;
     return '<div class="history-item seq-d-row seq-pl-row" onclick="SEQDuels.open(\'mreto\',\'' + id + '\')">' + H.who(who, esc(sub)) + (btns ? '<div class="seq-pl-act seq-pl-act-full">' + btns + '</div>' : '') + '</div>';
   }
@@ -385,8 +385,8 @@
     else if (x.estado === 'aceptado') sub = 'Todos contra todos · sala de espera';
     else if (x.estado === 'en_curso') sub = 'Todos contra todos · en juego';
     else if (x.estado === 'completado' && x.resultado) sub = 'Todos contra todos · ' + ordinal(x.resultado.mi_posicion) + ' de ' + num(x.resultado.n_jugadores) + ' · ' + num(x.resultado.mi_puntuacion) + (x.modo === 'stakes' ? (num(x.resultado.mi_puntuacion) === 1 ? ' punto' : ' puntos') : (num(x.resultado.mi_puntuacion) === 1 ? ' acierto' : ' aciertos'));
-    else if (x.estado === 'cancelado') sub = 'Todos contra todos · cancelado';
-    else if (x.estado === 'expirado') sub = 'Todos contra todos · caducado';
+    else if (x.estado === 'cancelado') sub = 'Todos contra todos · Cancelado';
+    else if (x.estado === 'expirado') sub = 'Todos contra todos · Caducado';
     return '<div class="history-item seq-d-row seq-pl-row" onclick="SEQDuels.open(\'multi\',\'' + id + '\')">' + H.who({ name: name.name, avatar: name.avatar, id: name.id }, esc(sub)) + (btns ? '<div class="seq-pl-act seq-pl-act-full">' + btns + '</div>' : '') + '</div>';
   }
 

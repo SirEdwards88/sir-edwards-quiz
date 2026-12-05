@@ -3100,13 +3100,6 @@ body.in-game .actions .btn-primary{
     margin-bottom:0!important;
   }
 
-  /* Cálculo Mental: prioriza jerarquía visual y evita un bloque de texto denso */
-  #mode-desc-mental-calc{
-    font-size:11px!important;
-    line-height:1.4!important;
-    letter-spacing:-.05px;
-  }
-
   #mode-desc-mental-calc br{
     display:block;
     content:"";
@@ -4777,6 +4770,15 @@ body.keyboard-open .feedback{margin-top:6px!important;padding:9px!important;font
    .locked). Sin JS nuevo. */
 .mode-card .mode-status-open { display: none; }
 .mode-card:not(.locked) .mode-status-open { display: block; }
+/* «DISPONIBLE» siempre al pie: en una fila las tarjetas miden lo mismo aunque la descripción no. */
+.modes-grid .mode-card:not(.locked):has(> .mode-status-open) { display: flex; flex-direction: column; }
+.modes-grid .mode-card:not(.locked) > .mode-status-open { margin-top: auto !important; }
+.modes-grid .mode-card:not(.locked):has(> .mode-status-open) > h3 + p { margin-bottom: 14px !important; }
+@media (max-width:600px) {
+  /* En flex los márgenes no se funden: se conserva el hueco título–descripción y el de «DISPONIBLE». */
+  .modes-grid .mode-card:not(.locked):has(> .mode-status-open) > h3 { margin-bottom: 0 !important; }
+  .modes-grid .mode-card:not(.locked):has(> .mode-status-open) > h3 + p { margin-bottom: 8px !important; }
+}
 
 /* Accesibilidad/coherencia: mismo estado :focus-visible que ya usan
    las tarjetas de Duelo, por si en el futuro las tarjetas reciben

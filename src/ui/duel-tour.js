@@ -117,8 +117,8 @@ window.SEQDuelTour = (function () {
   var DEMOS = {
     modos: function () {
       return '<div class="dtour-h">Duelo online</div><div class="dtour-opts">' +
-        opt('clasico', 'assets/duelos/modos/classic.webp', 'Clásico', 'Veinte preguntas contra el reloj.') +
-        opt('apuestas', 'assets/duelos/modos/stakes.webp', 'Apuestas', 'Tú eliges cuánto arriesgas.') + '</div>';
+        opt('clasico', 'assets/duelos/modos/classic.webp', 'Duelo clásico', '20 preguntas · hasta 20 s por pregunta.') +
+        opt('apuestas', 'assets/duelos/modos/stakes.webp', 'Duelo por apuestas', '12 rondas · arriesga puntos en secreto antes de cada pregunta.') + '</div>';
     },
     rivales: function () {
       return '<div class="dtour-opts">' +
@@ -131,11 +131,11 @@ window.SEQDuelTour = (function () {
         opt('amigo', 'ico:amigos', 'Invitar a un amigo', 'Selecciona un amigo disponible.') + '</div>';
     },
     // Tarjetas del menú de Duelos (Amigos, Retos, Rankings): mismas imágenes, títulos y descripciones que las reales, con su color propio.
-    amigos: function () { return '<div class="dtour-opts">' + opt('amigos', 'assets/modes/amigos.webp', 'Amigos', 'Añade amigos y rétalos desde tu lista.', 'amigos') + '</div>'; },
-    retos: function () { return '<div class="dtour-opts">' + opt('retos', 'assets/modes/retos.webp', 'Retos', 'Elige el modo y reta a un amigo. Cada uno juega cuando pueda.', 'retos') + '</div>'; },
+    amigos: function () { return '<div class="dtour-opts">' + opt('amigos', 'assets/modes/amigos.webp', 'Amigos', 'Añade amigos, consulta sus perfiles y rétalos desde tu lista.', 'amigos') + '</div>'; },
+    retos: function () { return '<div class="dtour-opts">' + opt('retos', 'assets/modes/retos.webp', 'Retos', 'Elige el modo y reta a tus amigos. Cada uno juega cuando pueda.', 'retos') + '</div>'; },
     rank: function () { return '<div class="dtour-opts">' + opt('rank', 'assets/modes/ranking.webp', 'Rankings', 'PvP, Contrarreloj y Cálculo. Entre amigos o global.', 'rank') + '</div>'; },
     sala: function () {
-      return '<div class="dtour-room"><div class="dtour-h">Esperando jugadores</div>' +
+      return '<div class="dtour-room"><div class="dtour-h">Sala de espera</div>' +
         '<div class="dtour-meta"><span class="dtour-pill">Clásico · Todos contra todos</span><span class="dtour-time">Caduca en 8:42</span></div>' +
         '<div class="dtour-count">3/4 jugadores</div>' +
         '<div class="dtour-rows" data-t="participantes">' + row('Edu', 'Anfitrión', true) + row('Clara', 'Ha aceptado') + row('Dani', 'Ha aceptado') + '</div>' +

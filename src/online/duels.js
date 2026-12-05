@@ -256,9 +256,9 @@
     if (liveM) live = liveM;
     var h = live ? '<div class="mode-card seq-d-card seq-d-live" role="button" tabindex="0" onclick="SEQDuels.open(\'' + (live.tipo === 'duelo_multi' ? 'multi' : 'duel') + '\',\'' + safeId(live.id) + '\')"><div class="duel-action-text"><h3>Un duelo te espera</h3><p>Sir Edwards no tiene todo el día. Vuelve antes de que te declaren desertor.</p><p class="mode-subtitle seq-d-pending">● VOLVER AL DUELO</p></div></div>' : '';
     h += navigator.onLine === false ? emptyImg('sin-conexion') + '<p class="stats-section-sub seq-d-offline">' + ico('nube') + 'Sin conexión: los duelos y los retos necesitan Internet.</p>' : '';
-    if (f.classic_duel) h += hubCard('duel', '<img class="mode-img" src="assets/modes/duelo-online.webp" alt="" draggable="false">', 'Duelo online', 'Veinte preguntas, o apuestas en secreto. Tú eliges cuánto arriesgas.', "SEQDuels.open('duels')", pending(du, 'PENDIENTE', 'PENDIENTES'));
-    if (f.async_challenges) h += hubCard('retos', '<img class="mode-img" src="assets/modes/retos.webp" alt="" draggable="false">', 'Retos', 'Elige el modo y reta a un amigo. Cada uno juega cuando pueda.', "SEQDuels.open('retos')", pending(re, 'PENDIENTE', 'PENDIENTES'));
-    h += hubCard('amigos', '<img class="mode-img" src="assets/modes/amigos.webp" alt="" draggable="false">', 'Amigos', 'Añade amigos y rétalos desde tu lista.', "SEQDuels.open('friends')", pending(fr, 'SOLICITUD', 'SOLICITUDES'));
+    if (f.classic_duel) h += hubCard('duel', '<img class="mode-img" src="assets/modes/duelo-online.webp" alt="" draggable="false">', 'Duelo online', 'Compite en directo. Elige entre el duelo clásico o las apuestas en secreto.', "SEQDuels.open('duels')", pending(du, 'PENDIENTE', 'PENDIENTES'));
+    if (f.async_challenges) h += hubCard('retos', '<img class="mode-img" src="assets/modes/retos.webp" alt="" draggable="false">', 'Retos', 'Elige el modo y reta a tus amigos. Cada uno juega cuando pueda.', "SEQDuels.open('retos')", pending(re, 'PENDIENTE', 'PENDIENTES'));
+    h += hubCard('amigos', '<img class="mode-img" src="assets/modes/amigos.webp" alt="" draggable="false">', 'Amigos', 'Añade amigos, consulta sus perfiles y rétalos desde tu lista.', "SEQDuels.open('friends')", pending(fr, 'SOLICITUD', 'SOLICITUDES'));
     // 2.1: Rankings (PvP, Cálculo Mental y Contrarreloj; entre amigos o global). Pantalla propia, en src/online/duels-v21.js.
     h += hubCard('rank', '<img class="mode-img" src="assets/modes/ranking.webp" alt="" draggable="false">', 'Rankings', 'PvP, Contrarreloj y Cálculo. Entre amigos o global.', "SEQDuels.open('rankings')", '');
     if (window.SEQModeration) h = window.SEQModeration.noticeHtml() + h; // A3.2c: cuenta restringida o suspendida
@@ -825,7 +825,7 @@
   }
   function renderList(kind) {
     var list = kind === 'duel' ? S.lists.duels : S.lists.retos;
-    var h = kind === 'duel' ? header('Duelo online', 'En directo contra un amigo', back) : header('Retos', 'Cada uno juega cuando puede', back);
+    var h = kind === 'duel' ? header('Duelo online', 'Compite en tiempo real', back) : header('Retos', 'Cada uno juega cuando puede', back);
     if (kind === 'duel' && window.SEQDuels21) h += SEQDuels21.modeButtons();
     else h += '<button class="btn btn-primary" style="width:100%;margin:10px 0;" onclick="SEQDuels.pick(\'' + kind + '\')">' + (kind === 'duel' ? ico('duelo') + 'Retar a un amigo ahora' : ico('retos') + 'Crear reto') + '</button>';
     if (!list) return h + '<p class="stats-section-sub">Cargando…</p>';
