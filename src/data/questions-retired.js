@@ -61,7 +61,7 @@ const RETIRED_TEST_QUESTIONS = [
 ];
 
 const RETIRED_QUESTIONS = [
-  {"n": 90, "q": "¿Qué canal artificial conecta el mar Mediterráneo con el mar Rojo?", "a": "El canal de Suez", "cat": "geografia", "dif": "medio", "sabias": "Se inauguró en 1869 y evitó que los barcos entre Europa y Asia tuvieran que rodear África por el cabo de Buena Esperanza."},
+  {"n": 90, "q": "¿Qué canal artificial conecta el mar Mediterráneo con el mar Rojo?", "a": "El canal de Suez", "alias": ["Suez"], "cat": "geografia", "dif": "medio", "sabias": "Se inauguró en 1869 y evitó que los barcos entre Europa y Asia tuvieran que rodear África por el cabo de Buena Esperanza."},
   {"n": 91, "q": "¿Cuál es el país sin litoral más grande del mundo por superficie?", "a": "Kazajistán", "cat": "geografia", "dif": "medio"},
   {"n": 197, "q": "¿Qué escritor ruso escribió Guerra y paz?", "a": "León Tolstói", "cat": "arte_literatura", "dif": "medio"},
   {"n": 393, "q": "¿Qué tipo de enlaces químicos se forman cuando los átomos comparten pares de electrones de su capa externa?", "a": "Enlaces covalentes", "cat": "ciencia", "dif": "medio", "sabias": "El agua es el ejemplo clásico; en cambio, la sal común se une por enlaces iónicos, que transfieren electrones.", "lz": "B"},

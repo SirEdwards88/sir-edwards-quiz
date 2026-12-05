@@ -1,7 +1,7 @@
 {
   "literal": {
     "src/utils/matching.js": "095f6b8efd6ad320",
-    "src/utils/answer-alias.js": "122b56f982a750c3",
+    "src/utils/answer-alias.js": "5810cee601c4976f",
     "src/utils/lucidez-select.js": "ce3c0ba3eb2f9974",
     "src/utils/mental-calc.js": "eba038f76a434779",
     "src/utils/sync-merge.js": "503a2f873837cd5b"
@@ -10,9 +10,9 @@
     "src/utils/sudden-progression.js": "d2586129d1166d82"
   },
   "data": {
-    "src/data/questions.js": "5fc9b20aeeb9a373",
-    "src/data/questions-retired.js": "ba638b7b8cb248a8",
-    "src/data/lucidez.js": "832d228ea210b462",
+    "src/data/questions.js": "0dc458dbc61af5db",
+    "src/data/questions-retired.js": "a14acad77331095c",
+    "src/data/lucidez.js": "a21e8c626b097a4c",
     "src/data/medals.js": "0916582f6f4a3dca",
     "src/data/avatars.js": "c5964a62ff0568ed"
   }

@@ -35,7 +35,9 @@ test('casos concretos: La Niña, Fisión, O+, difracción, expresionismo, ISSN, 
 
 test('una palabra del enunciado no es una respuesta', () => {
   assert.equal(M('tratado', { n: 0, q: '¿Qué tratado de 1494 repartió el mundo?', a: 'El Tratado de Tordesillas' }), false);
-  assert.equal(M('Tordesillas', { n: 0, q: '¿Qué tratado de 1494 repartió el mundo?', a: 'El Tratado de Tordesillas' }), true);
+  // 2.6: una parte solo vale si está declarada como alias.
+  assert.equal(M('Tordesillas', { n: 0, q: '¿Qué tratado de 1494 repartió el mundo?', a: 'El Tratado de Tordesillas' }), false);
+  assert.equal(M('Tordesillas', { n: 0, q: '¿Qué tratado de 1494 repartió el mundo?', a: 'El Tratado de Tordesillas', alias: ['Tordesillas'] }), true);
 });
 
 test('Enigma Final: formas naturales válidas y partes sueltas no', () => {
