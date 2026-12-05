@@ -124,7 +124,7 @@
     lastResultShareData = { modeName: 'Cálculo de Fondo', scoreStr: g.correct + '/' + totalQ, accuracy: accuracy, streak: g.bestStreak || 0 };
     var shareBtn = document.getElementById('res-share-btn');
     if (shareBtn) { shareBtn.innerHTML = seqIco('compartir') + 'Compartir resultado'; shareBtn.style.display = ''; }
-    var backBtn = document.getElementById('res-back-btn'); if (backBtn) backBtn.textContent = 'Volver al Menú principal';
+    var backBtn = document.getElementById('res-back-btn'); if (backBtn) backBtn.textContent = 'Volver a modos';
 
     document.getElementById('game-play-area').style.display = 'none';
     document.getElementById('results-card').style.display = 'block';

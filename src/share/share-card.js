@@ -107,7 +107,8 @@
       m.mode = m.variant;
       m.outcome = o.result === 'win' || o.result === 'loss' ? o.result : 'draw';
       m.title = outcomeTitle(m.outcome);
-      m.pill = (m.variant === 'reto' ? 'RETO' : 'DUELO ONLINE') + (o.modeLabel ? ' · ' + String(o.modeLabel).toUpperCase() : '');
+      // Reto: «RETO · <modo>». Duelo: «DUELO CLÁSICO» o «DUELO POR APUESTAS», igual que en la sala de varios jugadores.
+      m.pill = m.variant === 'reto' ? 'RETO' + (o.modeLabel ? ' · ' + String(o.modeLabel).toUpperCase() : '') : 'DUELO ' + String(o.modeLabel || 'online').toUpperCase();
       m.character = m.outcome === 'win' ? 'victory' : m.outcome === 'loss' ? 'defeat' : 'draw';
       m.versus = { me: clampInt(o.myScore), them: clampInt(o.opponentScore),
                    rival: o.rival && o.rival.name ? { name: String(o.rival.name), avatar: o.rival.avatar } : null };
@@ -541,7 +542,7 @@
         : d.online.result === 'loss' ? 'Derrota. Sir Edwards prefiere mirar hacia otro lado.'
         : 'Empate en cabeza. Nadie se salva.';
     } else if (d.online) {
-      head = 'Sir Edwards Quiz · ' + (d.online.kind === 'reto' ? 'Reto' : 'Duelo online') + ': ' + clampInt(d.online.me) + ' a ' + clampInt(d.online.them) + '.';
+      head = 'Sir Edwards Quiz · ' + (d.online.kind === 'reto' ? 'Reto' : 'Duelo ' + (d.online.modeLabel || 'online')) + ': ' + clampInt(d.online.me) + ' a ' + clampInt(d.online.them) + '.';
       remark = d.online.result === 'win' ? 'Victoria. Sir Edwards asiente con discreción.'
         : d.online.result === 'loss' ? 'Derrota. Sir Edwards prefiere mirar hacia otro lado.'
         : 'Empate. Nadie gana, nadie se salva.';

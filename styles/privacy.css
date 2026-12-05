@@ -41,7 +41,7 @@
 #terms-modal-intro p { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--text); }
 #terms-modal-more { align-self: center; margin: 12px 0 6px; padding: 6px 0; font-size: 14px; font-weight: 700; color: var(--text); }
 .privacy-link { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-#privacy-modal a.privacy-link { display: inline-block; padding: 4px 0; font-weight: 700; }
+#privacy-modal a.privacy-link { display: inline-block; padding: 8px 0; font-weight: 700; }
 /* Casilla de términos de la ventana del nombre (solo cuando faltan): misma fila que en el diálogo de Términos. */
 #name-modal .name-terms { margin: 0 0 12px; }
 #name-modal .name-terms[hidden] { display: none; }

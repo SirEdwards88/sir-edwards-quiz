@@ -1,4 +1,4 @@
-// SirEdwards Quiz — «Continuar» tras «← Menú principal» con los relojes en pausa de verdad.
+// SirEdwards Quiz — «Continuar» tras «← Volver a modos» con los relojes en pausa de verdad.
 //
 // Problema que corrige: exitGameToMenu() pausa los relojes (Contrarreloj, Cálculo Turbo, Cálculo de Fondo, y los de
 // Fase III y enigma final de Lucidez), pero al pulsar «Continuar» en la misma sesión la partida seguía en memoria,

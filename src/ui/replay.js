@@ -1,6 +1,6 @@
 // SirEdwards Quiz 2.5 — «Jugar de nuevo»: botón principal al final de las partidas en solitario.
 // Relanza el MISMO modo con los mismos puntos de entrada que la pantalla de Jugar (así respetan candados, partida guardada,
-// Repaso por tandas, etc.). «Volver al Menú principal» y «Compartir resultado» quedan como acciones secundarias.
+// Repaso por tandas, etc.). «Volver a modos» y «Compartir resultado» quedan como acciones secundarias.
 // No sale en Duelos y Retos (tienen su «Revancha») ni en Repaso cuando ya no quedan fallos pendientes. En Lucidez Mental vuelve a
 // abrir el modo con su misma puerta (openLucidezMentalMode: pide los Fragmentos y respeta la partida guardada). Vigila #results-card para ponerse al día cada vez que aparece, sin tocar los puntos
 // de la lógica que la muestran. Script clásico; usa por nombre en tiempo de ejecución currentGame, store y las funciones de inicio.

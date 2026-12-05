@@ -46,6 +46,7 @@ Backend aparte (Cloudflare Worker + D1), que NO vive en este repositorio.
 - **Inter cursiva 600**: frases y comentarios de Sir Edwards (el segundo paso de la Bienvenida usa texto recto a propósito).
 - Excepciones artísticas que no se «corrigen»: aviso `.timetrial-change` (+3s/-3s) y sello `.sir-int-seal` en Playfair; comillas decorativas de la frase final en Georgia; imagen para compartir (`src/share/share-card.js`), composición propia.
 - Playfair solo trae pesos 600–800 y ninguna cursiva real: no usarla en cursiva. Sin Georgia ni otras familias para texto nuevo (en Android no existe).
+- Excepción aprobada (05/12): en la ventana de Novedades, los textos de cada novedad y el subtítulo en cursiva van a peso 500 (título y botón, en negrita). No extenderlo al resto. Cualquier `span` nuevo dentro de un título en Playfair necesita `font: inherit` (la regla `*` impone Inter).
 
 ## Backend acoplado a esta PWA
 El Worker (fuera de este repo) tiene su propia copia del banco de preguntas (corrige Duelo/Retos), de la lista de logros y de la de avatares,
@@ -63,6 +64,7 @@ Igual con `src/utils/sync-merge.js`: debe ser el mismo texto que `src/sync-merge
 - El lema público «Test de Lucidez Mental» (título, descripción, vistas previas, cabecera y `manifest.json`) es el título expreso del juego: es una excepción deliberada a la regla de no nombrar el modo secreto. No se cambia.
 - «Compartir resultado» es una acción secundaria y discreta.
 - Historial de versiones breve y en orden.
+- Encargos: quien aún no puede jugar duelos o no tiene modos suficientes recibe sustitutos (`store.encargos.s`); se cobran con la clave del hueco original, así que el Worker no cambia. Una semana ya empezada se respeta.
 - Bienvenida (primera vez, tras la cuenta) y aviso de novedades (al actualizar, lee la entrada del historial de la versión):
   la Bienvenida y el encabezado del aviso mantienen el tono de Sir Edwards, elegante y sarcástico («Vaya, un nuevo aspirante.», «Tus excusas, no.»,
   «Mientras no mirabas, Sir Edwards ha estado ocupado:»). El historial de versiones, en cambio, es breve y neutro (sin coletillas): la versión pública vigente es la 1.0 (las antiguas 1.0…2.0 se renumeraron a 0.1…0.9; no hay 0.7 ni 0.8). Ajustes muestra solo la última entrada y pliega el resto en «Versiones anteriores (N)».
@@ -72,6 +74,7 @@ Igual con `src/utils/sync-merge.js`: debe ser el mismo texto que `src/sync-merge
 - Renumeración pública: `src/utils/version-scheme.js` traduce una vez la clave de «novedades vistas» antigua (`siredwards_quiz_v1_3_update_seen`, p. ej. "2.0" → "0.9") y deja la marca `siredwards_quiz_v1_3_update_seen_scheme`. Las claves de almacenamiento conservan sus nombres históricos.
 - Tipografías (Inter, Playfair Display) alojadas en `assets/fonts/` y `styles/fonts.css`: no volver a depender de Google Fonts (sin conexión no cargan).
 - Nunca perder datos de usuarios existentes: la clave local `siredwards_quiz_v1_0_data` no se cambia.
+- **Pulido visual y de usabilidad de la 1.0: cerrado definitivamente el 05/12/2026 (caché 554).** No iniciar nuevas auditorías de pantallas.
 - Invitaciones unificadas de Duelos (1.0, apagadas hasta `features.duel_invites_v2` del Worker; sin migración): en 1 contra 1, amigo y enlace son excluyentes (el Worker cambia de método en una transacción);
   en Todos contra todos se combinan en una sola sala. Cancelar pide confirmación y solo vuelve atrás si el Worker lo confirma. El Worker es la fuente de verdad (recuperar, regenerar el token); la PWA nunca guarda ni muestra la URL completa.
   Detalle y despliegue: `docs/despliegue-invitaciones-unificadas-1-0.md`. Cada bandera nueva de `features` hay que añadirla a `src/online/online.js` (descarta las que no conoce).

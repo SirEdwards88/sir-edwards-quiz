@@ -54,7 +54,7 @@ const SEQEncargosIntro = (function () {
   }
   function viewActive(id) { var v = document.getElementById(id); return !!(v && v.classList.contains('active')); }
   function onHomeNow() { return viewActive('view-home'); }
-  // «Volver al Menú principal» de la tarjeta de resultados lleva a la pantalla de modos (view-modes): ahí también vale para presentarse.
+  // «Volver a modos» de la tarjeta de resultados lleva a la pantalla de modos (view-modes): ahí también vale para presentarse.
   function onMenuNow() { return viewActive('view-home') || viewActive('view-modes'); }
   function inGameNow() { return document.body.classList.contains('in-game'); }
 

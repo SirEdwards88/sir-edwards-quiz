@@ -202,7 +202,7 @@ function sanitizeStore(s) {
   // 2.2 Encargos: formato mínimo aquí (el contenido se valida al usarlo, en src/state/encargos.js).
   s.encargosClaimed = asArray(s.encargosClaimed).filter(k => typeof k === 'string' && k.length <= 40).slice(-120);
   s.encargos = (s.encargos && typeof s.encargos === 'object' && !Array.isArray(s.encargos) && typeof s.encargos.w === 'string')
-    ? { w: s.encargos.w.slice(0, 10), p: asPlainObject(s.encargos.p) } : null;
+    ? Object.assign({ w: s.encargos.w.slice(0, 10), p: asPlainObject(s.encargos.p) }, s.encargos.s ? { s: asPlainObject(s.encargos.s) } : null) : null;
 
   s.xp = asFiniteNonNegNumber(s.xp);
   s.gamesPlayed = asFiniteNonNegNumber(s.gamesPlayed);

@@ -41,11 +41,11 @@ test('fold con varias entradas: la última visible, el resto en «Versiones ante
   for (const vs of [['0.8', '0.9'], ['0.1', '0.2', '0.3'], SEVEN, [...SEVEN, '1.0']]) {
     const { host, doc } = build(vs);
     assert.equal(F.fold(doc), true);
-    const older = host.children[0];
+    const older = host.children[host.children.length - 1];
     assert.equal(older.tag, 'details');
     assert.equal(older.children[0].text, 'Versiones anteriores (' + (vs.length - 1) + ')');
     const inside = older.children[1].children.map((e) => e.text);
-    const visible = host.children.slice(1).map((e) => e.text);
+    const visible = host.children.slice(0, -1).map((e) => e.text);
     assert.deepEqual(inside, vs.slice(0, -1).map((v) => 'v' + v));
     assert.deepEqual(visible, ['v' + vs[vs.length - 1]]);
     assert.equal(new Set([...inside, ...visible]).size, vs.length);
@@ -57,6 +57,6 @@ test('fold con varias entradas: la última visible, el resto en «Versiones ante
 test('con las siete entradas actuales: visible v0.9 y «Versiones anteriores (6)»', () => {
   const { host, doc } = build(SEVEN);
   F.fold(doc);
-  assert.equal(host.children[0].children[0].text, 'Versiones anteriores (6)');
-  assert.equal(host.children[1].text, 'v0.9');
+  assert.equal(host.children[0].text, 'v0.9', 'la actual, primero');
+  assert.equal(host.children[1].children[0].text, 'Versiones anteriores (6)');
 });

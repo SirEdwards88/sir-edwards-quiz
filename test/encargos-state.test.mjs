@@ -402,3 +402,48 @@ test('avisos: un Encargo saldado a mitad de partida no avisa hasta el final de l
   assert.ok(pend > 0, 'hubo compleciones retenidas'); assert.ok(end >= 1);
   assert.ok(before === 0);
 });
+
+// ---- huecos inaccesibles (duelos cerrados): cambia el objetivo, no la clave ni el XP ------------------------------
+function locked(initial) {
+  const ctx = makeEnv(makeLS(), initial);
+  ctx.SEQDuelIntro = { gate: () => ({ open: ctx.duelsOpen }) };
+  ctx.duelsOpen = false;
+  ctx.UNLOCKABLE_MODES = [{ check: () => false }];
+  return ctx;
+}
+const view = (ctx) => JSON.parse(run(ctx, 'JSON.stringify(encargosView())'));
+const blocked = ['presencia_arena', 'rival_digno', 'juego_apuestas', 'vuelta_completa', 'cambio_marcha'];
+
+test('con los duelos cerrados ninguna semana enseña un objetivo inaccesible y las claves siguen siendo las del hueco', () => {
+  for (let k = 0; k < 24; k++) {
+    const ctx = locked();
+    ctx.T = T0 + k * 7 * 86400000;
+    const v = view(ctx), ids = v.missions.map((m) => m.id);
+    assert.equal(new Set(ids).size, 3, 'sin repetidos');
+    for (const id of ids.concat(v.great.id)) assert.ok(!blocked.includes(id), v.week + ': ' + id);
+    const slots = missions(ctx);
+    slots.forEach((slot, i) => fill(ctx, ids[i]));
+    for (const slot of slots) assert.ok(ctx.store.encargosClaimed.includes(v.week + ':m:' + slot), 'clave del hueco ' + slot);
+    for (const key of ctx.store.encargosClaimed) assert.ok(run(ctx, `SEQEncargos.parseKey(${JSON.stringify(key)})`), 'el Worker la admite: ' + key);
+  }
+});
+
+test('el objetivo sustituido no cambia al abrir los duelos a mitad de semana, y sin avance sí se vuelve a decidir', () => {
+  const ctx = locked();
+  const before = view(ctx).missions.map((m) => m.id);
+  assert.notDeepEqual(before, missions(ctx), 'la semana de salida lleva algún hueco de duelo');
+  ctx.duelsOpen = true;
+  assert.deepEqual(view(ctx).missions.map((m) => m.id), missions(ctx), 'sin avance: manda lo que hay abierto ahora');
+  ctx.duelsOpen = false;
+  view(ctx);
+  run(ctx, 'encargosOnAnswer(true, { cat: "historia" })');
+  ctx.duelsOpen = true;
+  assert.deepEqual(view(ctx).missions.map((m) => m.id), before);
+});
+
+test('una semana empezada con la versión anterior (sin «s») se respeta', () => {
+  const ctx = locked();
+  const w = weekId(ctx);
+  ctx.store.encargos = { w, p: run(ctx, 'SEQEncargosProgress.emptyProgress()') };
+  assert.deepEqual(view(ctx).missions.map((m) => m.id), missions(ctx));
+});

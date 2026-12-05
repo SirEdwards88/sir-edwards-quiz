@@ -76,3 +76,12 @@ test('Duelo todos contra todos: la clasificación sustituye al cara a cara y la 
   assert.equal(m.unit, 'PUNTOS');
   assert.match(win.SEQShareCard.shareText({ online: { kind: 'duel', result: 'win', place: 1, ranking: [1, 2, 3] } }), /Duelo todos contra todos: 1\.º de 3/);
 });
+
+test('Duelo 1 contra 1: la etiqueta de la imagen y el texto nombran el tipo real', () => {
+  for (const [modeLabel, pill] of [['por apuestas', 'DUELO POR APUESTAS'], ['clásico', 'DUELO CLÁSICO']]) {
+    const online = { kind: 'duel', result: 'win', myScore: 9, opponentScore: 5, me: 9, them: 5, modeLabel, rival: { name: 'Bruno' } };
+    assert.equal(build({ online }).pill, pill);
+    assert.ok(win.SEQShareCard.shareText({ online }).includes('Duelo ' + modeLabel + ': 9 a 5.'));
+  }
+  assert.equal(build({ online: { kind: 'reto', result: 'win', modeLabel: 'Estándar' } }).pill, 'RETO · ESTÁNDAR');
+});

@@ -1166,6 +1166,7 @@
     }
     return h + hEnd;
   }
+  function readyMark(on) { return on ? ico('correcto') + 'listo' : ico('mediocre') + 'sin confirmar'; }
   function renderDuel() {
     var d = S.data;
     var h = gameHeader('', 'SEQDuels.leaveDuel()');
@@ -1179,7 +1180,7 @@
       return h + '<div class="duel-result-box duel-result-neutral"><div class="duel-result-title">Esperando a que ' + p.name + ' acepte…</div><p class="duel-result-hint">Caduca en <span id="seq-d-count"></span></p><button class="btn btn-secondary" style="width:100%;" onclick="SEQDuels.duelAction(\'cancel\')">Cancelar</button></div>';
     }
     if (d.estado === 'aceptado') {
-      return h + '<div class="duel-result-box duel-result-neutral"><div class="duel-result-title">Sala de espera</div><p class="duel-result-hint">Tú: ' + (d.yo.listo ? ico('correcto') + 'listo' : ico('mediocre')) + ' · ' + p.name + ': ' + (d.rival_estado.listo ? ico('correcto') + 'listo' : ico('mediocre')) + '</p><p class="duel-result-hint">Listos en <span id="seq-d-count"></span> s</p>' + (d.yo.listo ? '' : '<button class="btn btn-primary" style="width:100%;" onclick="SEQDuels.duelAction(\'ready\')">¡Listo!</button>') + '<button class="btn btn-secondary" style="width:100%;margin-top:8px;" onclick="SEQDuels.duelAction(\'cancel\')">Salir</button></div>';
+      return h + '<div class="duel-result-box duel-result-neutral"><div class="duel-result-title">Sala de espera</div><p class="duel-result-hint seq-ready-line">Tú: ' + readyMark(d.yo.listo) + '</p><p class="duel-result-hint seq-ready-line">' + p.name + ': ' + readyMark(d.rival_estado.listo) + '</p><p class="duel-result-hint">' + (d.yo.listo ? 'Estás listo. Esperando a ' + p.name + '.' : 'Pulsa «¡Listo!» para confirmar que vas a jugar.') + '</p><p class="duel-result-hint">Quedan <span id="seq-d-count"></span> s. Si no estáis listos los dos, la sala se cierra.</p>' + (d.yo.listo ? '' : '<button class="btn btn-primary" style="width:100%;" onclick="SEQDuels.duelAction(\'ready\')">¡Listo!</button>') + '<button class="btn btn-secondary" style="width:100%;margin-top:8px;" onclick="SEQDuels.duelAction(\'cancel\')">Salir</button></div>';
     }
     if (d.estado === 'en_curso') {
       var t0 = num(d.t0);
@@ -1352,9 +1353,10 @@
       var res = r.ganador === 'yo' ? 'win' : r.ganador === 'rival' ? 'loss' : 'draw';
       var rv = d.rival || {}, sess = session(), kind = S.screen === 'duel' ? 'duel' : 'reto';
       var me = num(r.mi_puntuacion), them = num(r.puntuacion_rival);
-      var text = SEQShareCard.shareText({ online: { kind: kind, result: res, me: me, them: them } });
+      var modeLabel = kind === 'reto' ? retoModeName(d) : d.modo === 'stakes' ? 'por apuestas' : 'clásico';
+      var text = SEQShareCard.shareText({ online: { kind: kind, result: res, me: me, them: them, modeLabel: modeLabel } });
       var input = {
-        online: { kind: kind, result: res, myScore: me, opponentScore: them, modeLabel: kind === 'reto' ? retoModeName(d) : '',
+        online: { kind: kind, result: res, myScore: me, opponentScore: them, modeLabel: modeLabel,
                   rival: { name: rv.display_name || 'Jugador', avatar: rv.avatar }, phrase: resultPhrase(d, r) },
         player: sess ? { name: sess.display_name, avatar: sess.avatar } : null
       };

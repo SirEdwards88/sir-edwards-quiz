@@ -1,7 +1,7 @@
 // SirEdwards Quiz — Encargos (2.2): estado semanal, reparto de recompensas y avisos. Script clásico.
 //
 // Datos en el store (la clave local `siredwards_quiz_v1_0_data` no cambia; solo se añaden dos campos):
-//   store.encargos        = { w: 'YYYY-Www', p: <progreso de esa semana> }   (se reinicia al cambiar de semana)
+//   store.encargos        = { w: 'YYYY-Www', p: <progreso de esa semana>, s: { <hueco>: <sustituto> } }   (se reinicia al cambiar de semana)
 //   store.encargosClaimed = ['<semana>:m:<id>', '<semana>:b', '<semana>:g:<id>', …]  claves ya cobradas (sincronizadas)
 //
 // Garantías:
@@ -33,6 +33,56 @@ function encargosCleanClaimed(list) {
   return out.slice(-ENCARGOS_CLAIMED_MAX);
 }
 
+// ---- huecos aún inaccesibles -------------------------------------------------------------------------------------
+// La rotación (encargos-core.js, la misma que valida el Worker) no sabe qué tiene abierto cada jugador. Cuando un hueco de
+// la semana pide algo que todavía no puede hacer (duelos cerrados, o cuatro modos sin tenerlos), cambia SOLO el objetivo:
+// la clave de cobro y el XP siguen siendo los del hueco. `s` se decide mientras la semana no tiene avance y después no se
+// toca. Las semanas empezadas con una versión anterior no llevan `s` y se respetan tal cual.
+function encargosAccess() {
+  let duels = true, modes = 99;
+  try { if (typeof SEQDuelIntro !== 'undefined' && SEQDuelIntro.gate) duels = !!SEQDuelIntro.gate(store).open; } catch (e) {}
+  try { if (typeof UNLOCKABLE_MODES !== 'undefined') modes = 1 + UNLOCKABLE_MODES.filter(function (m) { return m.check(store); }).length; } catch (e) {}
+  return { duels: duels, modes: modes };
+}
+function encargosReachable(id, access) {
+  const m = SEQEncargos.NORMAL_BY_ID[id];
+  if (m) return access.duels || (m.cat !== 'duelos' && m.cat !== 'apuestas');
+  if (id === 'vuelta_completa') return access.duels;
+  if (id === 'cambio_marcha') return access.modes >= 4;
+  return true;
+}
+function encargosSubstitutes(week, access) {
+  const C = SEQEncargos, idx = C.weekIndexOfId(week), slots = C.missionsForWeek(idx), out = {};
+  const shown = slots.slice();
+  slots.forEach(function (slot, i) {
+    if (encargosReachable(slot, access) || encargosIsClaimed(C.keyMission(week, slot))) return;
+    let best = null, bestScore = Infinity;
+    for (let n = 0; n < C.NORMALES.length; n++) {
+      const id = C.NORMALES[(n + idx + i) % C.NORMALES.length].id;
+      if (slots.indexOf(id) !== -1 || shown.indexOf(id) !== -1 || !encargosReachable(id, access)) continue;
+      const trio = shown.slice(); trio[i] = id;
+      const score = C.tripleScore(trio);
+      if (score < bestScore) { best = id; bestScore = score; }
+    }
+    if (best) { shown[i] = best; out[slot] = best; }
+  });
+  const great = C.greatForWeek(idx);
+  if (!encargosReachable(great, access) && !encargosIsClaimed(C.keyGreat(week, great))) {
+    const pool = C.GRANDES.map(function (g) { return g.id; }).filter(function (id) { return id !== great && encargosReachable(id, access); });
+    if (pool.length) out[great] = pool[idx % pool.length];
+  }
+  return out;
+}
+function encargosUntouched(p) { return !(p.ok || p.games || p.duels || p.st || p.sb); }
+// Objetivo que se enseña y se evalúa en el hueco `slot`.
+function encargosShownId(e, slot) {
+  const C = SEQEncargos, id = e.s && e.s[slot];
+  if (!id) return slot;
+  const sameKind = C.NORMAL_BY_ID[slot] ? C.NORMAL_BY_ID[id] : C.GREAT_BY_ID[id];
+  return sameKind ? id : slot;
+}
+function encargosNewWeek(week) { return { w: week, p: SEQEncargosProgress.emptyProgress(), s: {} }; }
+
 // Une lo que haya guardado (otra pestaña) con lo que hay en memoria. Devuelve true si aparecieron claves nuevas.
 function encargosAbsorbStorage() {
   let stored = null;
@@ -52,8 +102,12 @@ function encargosAbsorbStorage() {
   const se = stored.encargos;
   if (se && typeof se === 'object' && typeof se.w === 'string') {
     const cur = store.encargos && store.encargos.w;
-    if (!cur || se.w > cur) store.encargos = { w: se.w, p: SEQEncargosProgress.normalize(se.p) };
-    else if (se.w === cur) store.encargos.p = SEQEncargosProgress.merge(store.encargos.p, se.p);
+    if (!cur || se.w > cur) { store.encargos = { w: se.w, p: SEQEncargosProgress.normalize(se.p) }; if (se.s) store.encargos.s = se.s; }
+    else if (se.w === cur) {
+      // La pestaña que ya tiene avance manda sobre qué objetivos se están jugando.
+      if (se.s && encargosUntouched(SEQEncargosProgress.normalize(store.encargos.p)) && !encargosUntouched(SEQEncargosProgress.normalize(se.p))) store.encargos.s = se.s;
+      store.encargos.p = SEQEncargosProgress.merge(store.encargos.p, se.p);
+    }
   }
   return newKeys;
 }
@@ -64,14 +118,16 @@ function encargosEnsureWeek(nowMs) {
   const week = SEQEncargos.weekIdOf(SEQEncargos.weekIndexAt(nowMs == null ? encargosNowMs() : nowMs));
   const e = store.encargos;
   if (!e || typeof e !== 'object' || typeof e.w !== 'string' || SEQEncargos.weekIndexOfId(e.w) === null) {
-    store.encargos = { w: week, p: SEQEncargosProgress.emptyProgress() };
+    store.encargos = encargosNewWeek(week);
   } else if (e.w < week) {
-    store.encargos = { w: week, p: SEQEncargosProgress.emptyProgress() };
+    store.encargos = encargosNewWeek(week);
     encargosGameSnap = null;
   } else {
     e.p = SEQEncargosProgress.normalize(e.p); // si el reloj retrocede (e.w > week) se sigue con la semana guardada
   }
-  return store.encargos;
+  const cur = store.encargos;
+  if (cur.s && encargosUntouched(cur.p)) cur.s = encargosSubstitutes(cur.w, encargosAccess());
+  return cur;
 }
 
 function encargosActiveIds(week) {
@@ -100,15 +156,17 @@ function encargosSettle() {
   const events = [];
   const P = SEQEncargosProgress, C = SEQEncargos;
   act.normals.forEach(function (id) {
-    if (!P.evaluate(id, e.p).done) return;
+    const shown = encargosShownId(e, id);
+    if (!P.evaluate(shown, e.p).done) return;
     const key = C.keyMission(e.w, id);
-    if (encargosClaim(key, C.XP_MISSION) !== -1) events.push({ kind: 'm', id: id, xp: C.XP_MISSION, title: C.NORMAL_BY_ID[id].titulo });
+    if (encargosClaim(key, C.XP_MISSION) !== -1) events.push({ kind: 'm', id: id, xp: C.XP_MISSION, title: C.NORMAL_BY_ID[shown].titulo });
   });
   if (act.normals.every(function (id) { return encargosIsClaimed(C.keyMission(e.w, id)); })) {
     if (encargosClaim(C.keyBonus(e.w), C.XP_BONUS) !== -1) events.push({ kind: 'b', id: null, xp: C.XP_BONUS, title: 'Encargos semanales' });
   }
-  if (P.evaluate(act.great, e.p).done) {
-    if (encargosClaim(C.keyGreat(e.w, act.great), C.XP_GREAT) !== -1) events.push({ kind: 'g', id: act.great, xp: C.XP_GREAT, title: C.GREAT_BY_ID[act.great].titulo });
+  const great = encargosShownId(e, act.great);
+  if (P.evaluate(great, e.p).done) {
+    if (encargosClaim(C.keyGreat(e.w, act.great), C.XP_GREAT) !== -1) events.push({ kind: 'g', id: act.great, xp: C.XP_GREAT, title: C.GREAT_BY_ID[great].titulo });
   }
   return events;
 }
@@ -143,7 +201,7 @@ function encargosToastEvents(events) {
 // Avance actual de las misiones activas: { id: cur }.
 function encargosSnapshot() {
   const e = encargosEnsureWeek(), act = encargosActiveIds(e.w), s = {};
-  act.normals.concat([act.great]).forEach(function (id) { s[id] = SEQEncargosProgress.evaluate(id, e.p).cur; });
+  act.normals.concat([act.great]).forEach(function (id) { s[id] = SEQEncargosProgress.evaluate(encargosShownId(e, id), e.p).cur; });
   return s;
 }
 
@@ -209,8 +267,8 @@ function encargosFinishToast(hadCompletion) {
   const e = encargosEnsureWeek(), act = encargosActiveIds(e.w), P = SEQEncargosProgress, C = SEQEncargos;
   let best = null;
   act.normals.concat([act.great]).forEach(function (id) {
-    const r = P.evaluate(id, e.p);
-    if (r.cur > (before[id] || 0) && !r.done && (!best || r.frac > best.r.frac)) best = { id: id, r: r };
+    const r = P.evaluate(encargosShownId(e, id), e.p);
+    if (r.cur > (before[id] || 0) && !r.done && (!best || r.frac > best.r.frac)) best = { id: encargosShownId(e, id), r: r };
   });
   if (!best) return;
   const m = C.NORMAL_BY_ID[best.id] || C.GREAT_BY_ID[best.id];
@@ -223,11 +281,11 @@ function encargosView(nowMs) {
   const e = encargosEnsureWeek(nowMs), act = encargosActiveIds(e.w), P = SEQEncargosProgress, C = SEQEncargos;
   const idx = C.weekIndexOfId(e.w);
   const missions = act.normals.map(function (id) {
-    const m = C.NORMAL_BY_ID[id], r = P.evaluate(id, e.p);
-    return { id: id, titulo: m.titulo, desc: m.desc, r: r, claimed: encargosIsClaimed(C.keyMission(e.w, id)), xp: C.XP_MISSION };
+    const shown = encargosShownId(e, id), m = C.NORMAL_BY_ID[shown], r = P.evaluate(shown, e.p);
+    return { id: shown, titulo: m.titulo, desc: m.desc, r: r, claimed: encargosIsClaimed(C.keyMission(e.w, id)), xp: C.XP_MISSION };
   });
-  const gm = C.GREAT_BY_ID[act.great];
-  const great = { id: gm.id, titulo: gm.titulo, desc: gm.desc, r: P.evaluate(gm.id, e.p), claimed: encargosIsClaimed(C.keyGreat(e.w, gm.id)), xp: C.XP_GREAT };
+  const gm = C.GREAT_BY_ID[encargosShownId(e, act.great)];
+  const great = { id: gm.id, titulo: gm.titulo, desc: gm.desc, r: P.evaluate(gm.id, e.p), claimed: encargosIsClaimed(C.keyGreat(e.w, act.great)), xp: C.XP_GREAT };
   const doneCount = missions.filter(function (m) { return m.claimed; }).length;
   const bonusClaimed = encargosIsClaimed(C.keyBonus(e.w));
   let xpAvailable = 0;

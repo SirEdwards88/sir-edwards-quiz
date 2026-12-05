@@ -4,8 +4,9 @@
 //   pulsar «atrás», el navegador la consume y aquí se decide qué hacer (decide) y se vuelve a poner si sigue haciendo falta.
 // · «Atrás» vuelve a la pantalla anterior (Modos → Estadísticas → atrás → Modos → atrás → Inicio), no siempre a Inicio.
 // · En Inicio y sin ventanas, no hay entrada extra: «atrás» sale de la app como siempre.
-// · En PARTIDA individual hace lo mismo que su botón «← Menú principal» (exitGameToMenu: pausa, guarda y se puede continuar); en su
-//   tarjeta de resultados, lo mismo que «Volver al Menú principal». Durante una transición a pantalla completa de Lucidez no hace
+// · En Jugar con la dificultad o el tipo de cálculo abiertos, cierra ese submenú (como la flecha «←»).
+// · En PARTIDA individual hace lo mismo que su botón «← Volver a modos» (exitGameToMenu: pausa, guarda y se puede continuar); en su
+//   tarjeta de resultados, lo mismo que «Volver a modos». Durante una transición a pantalla completa de Lucidez no hace
 //   nada (ahí tampoco se puede pulsar el botón) y, con un hito de Sir Edwards delante, primero lo cierra.
 // · Duelos y Retos se juegan en la pantalla de Duelos: allí «atrás» sigue como siempre (sube un nivel).
 // · Una ventana con data-modal-esc se cierra (igual que con Escape); las que obligan a decidir (cuenta, bienvenida, nombre,
@@ -18,8 +19,8 @@
 
   // s = { blocking: ¿ventana abierta que obliga a decidir?, esc: ¿ventana abierta que se puede cerrar?, inGame, onHome,
   //       view: id de la pantalla activa (sin «view-»), hasDuelBack: ¿hay función para subir un nivel en Duelo?,
-  //       y en partida: duelGame, transition (overlay de Lucidez), hito (aviso de Sir Edwards), results (tarjeta final) }
-  // → 'none' | 'escape' | 'hito' | 'exit' | 'results' | 'duel' | 'home'
+  //       subMenu (dificultad o tipo de cálculo abierto en Jugar), y en partida: duelGame, transition (overlay de Lucidez), hito (aviso de Sir Edwards), results (tarjeta final) }
+  // → 'none' | 'escape' | 'hito' | 'exit' | 'results' | 'duel' | 'submenu' | 'home'
   function decide(s) {
     if (s.blocking) return 'none';
     if (s.esc) return 'escape';
@@ -29,6 +30,7 @@
       return s.results ? 'results' : 'exit';
     }
     if (s.onHome) return 'none';
+    if (s.view === 'modes' && s.subMenu) return 'submenu';
     if (s.view === 'duelo' && s.hasDuelBack) return 'duel';
     return 'home';
   }
@@ -58,10 +60,11 @@
   }
   function duelGame() { try { return !!currentGame.isDuel; } catch (e) { return false; } }
   function resultsShown() { var c = $('results-card'); return !!c && c.style.display === 'block'; }
+  function subMenu() { var m = $('menu-difficulty-modes'); return !!m && m.style.display === 'block'; }
   function state() {
     var o = overlays();
     return { blocking: o.blocking, esc: o.esc, inGame: document.body.classList.contains('in-game'), onHome: onHome(),
-      view: activeView(), hasDuelBack: typeof root.duelTopbarBack === 'function',
+      view: activeView(), subMenu: subMenu(), hasDuelBack: typeof root.duelTopbarBack === 'function',
       duelGame: duelGame(), transition: !!document.querySelector('.lucidez-story-overlay.show'),
       hito: !!document.querySelector('.sir-hito:not(.is-leaving)'), results: resultsShown() };
   }
@@ -88,6 +91,7 @@
     try {
       if (a === 'escape') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
       else if (a === 'duel') root.duelTopbarBack();
+      else if (a === 'submenu') root.closeDifficultyMenu();
       else if (a === 'hito') root.SEQHitos.close();
       else if (a === 'exit' || a === 'results') {
         // Los mismos caminos que los botones de la pantalla. En resultados NUNCA exitGameToMenu(): volvería a guardar la partida.

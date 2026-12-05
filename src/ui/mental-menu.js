@@ -1,6 +1,6 @@
 // SirEdwards Quiz — Cálculo (2.3): una sola tarjeta en «Modos de juego»; al entrar se elige Turbo o Fondo,
 // igual que las dificultades de Supervivencia. Reutiliza el submenú #menu-difficulty-modes de index.html
-// (su cabecera, su botón «← Volver» y su estilo) con una rejilla propia (#diff-grid-mental).
+// (su cabecera y su estilo) con una rejilla propia (#diff-grid-mental).
 // Script clásico (scope global). Las partidas las arrancan startMentalCalcMode (Turbo) y SEQMentalClassicUI (Fondo).
 (function () {
   'use strict';

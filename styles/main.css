@@ -2364,8 +2364,8 @@ button.btn { border: 0; border-radius: var(--radius-sm); padding: 13px 18px; fon
 .settings-changelog-entry-version { font-size: 13px; font-weight: 800; color: var(--text); }
 .settings-changelog-entry-date { font-size: 12px; color: var(--sub); }
 /* 2.5: historial plegable. Botón redondeado centrado, 13 px en negrita, borde suave y sin la flecha por defecto. */
-.settings-changelog-older { margin-bottom: 16px; }
-.settings-changelog-older-btn { display: block; width: fit-content; margin: 0 auto 14px; padding: 9px 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--color-surface-interactive); color: var(--text); font-size: 13px; font-weight: 800; line-height: 1.2; text-align: center; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+.settings-changelog-older { margin-top: 14px; }
+.settings-changelog-older-btn { display: block; width: fit-content; margin: 0 auto; padding: 9px 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--color-surface-interactive); color: var(--text); font-size: 13px; font-weight: 800; line-height: 1.2; text-align: center; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
 .settings-changelog-older-btn::-webkit-details-marker { display: none; }
 .settings-changelog-older-btn::marker { content: ''; }
 @media (hover:hover) and (pointer:fine){ .settings-changelog-older-btn:hover { background: var(--badge-bg); border-color: var(--color-border-accent); } }
@@ -2734,6 +2734,7 @@ margin:0 auto 12px;border-radius:50%;
   transition:background .25s ease,border-color .25s ease;
 }
 #menu-difficulty-modes .submenu-header{
+  justify-content:center;
   padding:12px 14px;
   border-radius:var(--radius-md);
   border:1px solid var(--border);
@@ -5842,13 +5843,28 @@ body.in-game { overscroll-behavior-y: none; }
 #update-modal .upd-hero { display: block; width: 70px; height: auto; margin: 0 auto 2px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); pointer-events: none; }
 #update-modal .upd-card h2 { justify-content: center; text-align: center; margin-bottom: 4px; }
 #update-modal .upd-card h2 .ui-title-img { display: none; }
-#update-modal .upd-card .update-modal-lead { text-align: center; margin: 0 0 4px !important; }
+#update-modal .upd-card .update-modal-lead { text-align: center; margin: 0 0 4px !important; font-weight: 500; }
+#update-modal .upd-card .update-recap-lead { font-weight: 500; }
 #update-modal-list.upd-cards { list-style: none; padding: 0 !important; margin: 8px 0 12px !important; display: grid; gap: 6px; }
 #update-modal-list .upd-item { position: relative; display: flex; flex-direction: column; gap: 1px; margin: 0 !important; padding: 9px 12px 9px 34px; border-radius: 12px; background: var(--badge-bg); border: 1px solid rgba(201,153,46,.45);
   animation: updIn .4s ease-out both; animation-delay: calc(var(--upd-i, 0) * 90ms + 80ms); }
 #update-modal-list .upd-item::before { content: ""; position: absolute; left: 14px; top: 15px; width: 9px; height: 9px; transform: rotate(45deg); background: linear-gradient(135deg, #f3d57a, #c9992e); box-shadow: 0 0 6px rgba(201,153,46,.55); }
-#update-modal-list .upd-h { font-size: 15px; line-height: 1.28; font-weight: 800; color: var(--text); }
+#update-modal-list .upd-h { font-size: 15px; line-height: 1.28; font-weight: 500; color: var(--text); }
 #update-modal-list .upd-t { font-size: 13px; line-height: 1.32; color: var(--sub); }
 @keyframes updIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #update-modal-list .upd-item { animation: none; } }
 @media (max-height: 640px) { #update-modal .upd-hero { width: 52px; } }
+
+/* Un dato y su unidad no se separan («59s · 0 pts»). */
+.se-nowrap { white-space: nowrap; }
+
+/* Áreas de pulsación: se amplía la zona táctil hasta ~44 px sin cambiar el tamaño visible (como en «←» y «?»). */
+.submenu-header .btn-secondary, .game-exit-btn, .results-actions .btn-share, #seq-duel-root .btn-share, .settings-changelog-older-btn,
+.seq-manage > summary, .seq-blocked > summary, .seq-manage .seq-id, .gate-fine .privacy-link, #privacy-modal a.privacy-link,
+#name-modal .name-terms .privacy-link, #name-logout { position: relative; }
+.submenu-header .btn-secondary::after, .game-exit-btn::after, .results-actions .btn-share::after, #seq-duel-root .btn-share::after,
+.settings-changelog-older-btn::after, .seq-manage > summary::after, .seq-blocked > summary::after, .seq-manage .seq-id::after,
+.gate-fine .privacy-link::after, #privacy-modal a.privacy-link::after, #name-modal .name-terms .privacy-link::after,
+#name-logout::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 100%; min-height: 44px; transform: translateY(-50%); }
+#name-modal .name-terms .seq-terms-row { min-height: 44px; }
+.section-help-btn::after { inset: -6px; }

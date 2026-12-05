@@ -31,6 +31,15 @@ test('atrás: cierra la ventana abierta antes de cambiar de pantalla; las que ob
   assert.equal(decide({ ...base, blocking: true, esc: true }), 'none');
 });
 
+test('atrás con la dificultad o el cálculo abiertos vuelve a los modos, como la flecha de Jugar (un solo botón)', () => {
+  assert.equal(decide({ ...base, view: 'modes', subMenu: true }), 'submenu');
+  assert.equal(decide({ ...base, view: 'settings', subMenu: true }), 'home', 'solo en Jugar');
+  assert.equal(decide({ ...base, view: 'modes', subMenu: true, esc: true }), 'escape', 'antes, la ventana abierta');
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('id="modes-back-btn" onclick="modesBack()"'));
+  assert.ok(!html.includes('onclick="closeDifficultyMenu()"'), 'sin segundo botón «← Volver» en el submenú');
+});
+
 test('atrás en partida usa los mismos caminos que los botones', () => {
   assert.ok(src.includes("'exitGameToMenu' : 'handleResultsBackButton'"));
 });

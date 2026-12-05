@@ -225,7 +225,7 @@
     if (d.estado === 'aceptado') {
       s.shown = null;
       if (mine.estado !== 'aceptado') return h + '<div class="duel-result-box duel-result-neutral"><div class="duel-result-title">Ya no estás en esta sala</div><button class="btn btn-secondary" style="width:100%;" onclick="SEQDuels.open(\'duels\')">Volver a Duelos</button></div>';
-      return h + '<div class="duel-result-box duel-result-neutral seq-inv-multi"><div class="duel-result-title">Sala de espera</div><p class="duel-result-hint">Listos en <span id="seq-d-count"></span> s</p>' + playersList(d) +
+      return h + '<div class="duel-result-box duel-result-neutral seq-inv-multi"><div class="duel-result-title">Sala de espera</div><p class="duel-result-hint">' + (mine.listo ? 'Estás listo. Esperando a los demás.' : 'Pulsa «¡Listo!» para confirmar que vas a jugar.') + '</p><p class="duel-result-hint">Quedan <span id="seq-d-count"></span> s. Al acabar, se juega si hay al menos ' + MIN_PLAYERS + ' listos.</p>' + playersList(d) +
         (mine.listo ? '' : '<button class="btn btn-primary" style="width:100%;" onclick="SEQMulti.action(\'ready\')">¡Listo!</button>') +
         (creator && mine.listo ? '<button class="btn btn-secondary" style="width:100%;margin-top:8px;" onclick="SEQMulti.action(\'start\')">Empezar ya con los listos</button>' : '') +
         (creator ? '<button class="btn btn-secondary seq-inv-cancel" style="width:100%;margin-top:8px;" onclick="' + (window.SEQInvites ? 'SEQInvites.cancelRoom()' : 'SEQMulti.action(\'cancel\')') + '">Cancelar sala</button>' : '<button class="btn btn-secondary" style="width:100%;margin-top:8px;" onclick="SEQMulti.action(\'reject\')">Salir de la sala</button>') + '</div>';

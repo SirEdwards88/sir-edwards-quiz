@@ -1211,3 +1211,16 @@ label.seq-terms-row[hidden] { display: none; }
 .seq-link-actions .btn { flex: 1 1 0; }
 .seq-link-count { margin: 2px 0; text-align: center; font-size: 15px; color: var(--sub); }
 .seq-link-count b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* «Tu perfil» en móviles estrechos: más sitio para el nombre, que solo se parte entre palabras. */
+.seq-profile-level { text-wrap: balance; }
+@media (max-width: 430px) {
+  .seq-profile-card { gap: 10px; padding: 12px; }
+  .seq-profile-card .seq-avatar-lg { width: 60px; height: 60px; }
+  .seq-profile-card .seq-name { font-size: clamp(17px, 5vw, 20px); overflow-wrap: break-word; }
+  .seq-profile-card .seq-profile-edit { width: 30px; height: 30px; }
+}
+@media (max-width: 350px) {
+  .seq-profile-card { gap: 8px; padding: 12px 10px; }
+  .seq-profile-card .seq-avatar-lg { width: 50px; height: 50px; }
+}

@@ -1,7 +1,7 @@
 // SirEdwards Quiz 2.5 — historial de versiones plegable (Ajustes).
 // El historial (de la más antigua a la más reciente) ocupaba mucho. Aquí solo se deja visible la última versión y todas las
-// anteriores se pliegan en un <details> con el botón «Versiones anteriores (N)», colocado encima de la visible; al abrirlo, las
-// antiguas aparecen entre el botón y la última, en orden cronológico. N se calcula, no se escribe a mano: al publicar una versión
+// anteriores se pliegan en un <details> con el botón «Versiones anteriores (N)», colocado debajo de la visible; al abrirlo, las
+// antiguas aparecen bajo el botón, en orden cronológico. N se calcula, no se escribe a mano: al publicar una versión
 // nueva no hay que tocar nada aquí. No toca el contenido de las entradas
 // (la etiqueta «ACTUAL» y el resumen de novedades las siguen leyendo de .settings-changelog-entry, estén donde estén).
 // Script clásico, sin dependencias. La parte pura (foldCount) se prueba en test/changelog-fold.test.mjs.
@@ -34,7 +34,7 @@
     body.className = 'settings-changelog-older-body';
     entries.slice(0, n).forEach(function (e) { body.appendChild(e); });
     older.appendChild(body);
-    host.insertBefore(older, host.firstChild);
+    host.appendChild(older);
     return true;
   }
 
