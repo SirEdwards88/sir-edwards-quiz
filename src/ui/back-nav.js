@@ -4,8 +4,10 @@
 //   pulsar «atrás», el navegador la consume y aquí se decide qué hacer (decide) y se vuelve a poner si sigue haciendo falta.
 // · «Atrás» vuelve a la pantalla anterior (Modos → Estadísticas → atrás → Modos → atrás → Inicio), no siempre a Inicio.
 // · En Inicio y sin ventanas, no hay entrada extra: «atrás» sale de la app como siempre.
-// · En PARTIDA (incluida su tarjeta de resultados, Duelos y Retos), «atrás» no hace nada: no se tira una partida por un gesto
-//   sin querer. Se sale con el botón de la propia pantalla.
+// · En PARTIDA individual hace lo mismo que su botón «← Menú principal» (exitGameToMenu: pausa, guarda y se puede continuar); en su
+//   tarjeta de resultados, lo mismo que «Volver al Menú principal». Durante una transición a pantalla completa de Lucidez no hace
+//   nada (ahí tampoco se puede pulsar el botón) y, con un hito de Sir Edwards delante, primero lo cierra.
+// · Duelos y Retos se juegan en la pantalla de Duelos: allí «atrás» sigue como siempre (sube un nivel).
 // · Una ventana con data-modal-esc se cierra (igual que con Escape); las que obligan a decidir (cuenta, bienvenida, nombre,
 //   migración) no se tocan.
 // Script clásico, sin dependencias. No cambia pantallas ni datos: envuelve switchTab (index.html) y escucha popstate.
@@ -15,12 +17,17 @@
   'use strict';
 
   // s = { blocking: ¿ventana abierta que obliga a decidir?, esc: ¿ventana abierta que se puede cerrar?, inGame, onHome,
-  //       view: id de la pantalla activa (sin «view-»), hasDuelBack: ¿hay función para subir un nivel en Duelo? }
-  // → 'none' | 'escape' | 'duel' | 'home'
+  //       view: id de la pantalla activa (sin «view-»), hasDuelBack: ¿hay función para subir un nivel en Duelo?,
+  //       y en partida: duelGame, transition (overlay de Lucidez), hito (aviso de Sir Edwards), results (tarjeta final) }
+  // → 'none' | 'escape' | 'hito' | 'exit' | 'results' | 'duel' | 'home'
   function decide(s) {
     if (s.blocking) return 'none';
     if (s.esc) return 'escape';
-    if (s.inGame) return 'none';
+    if (s.inGame) {
+      if (s.duelGame || s.transition) return 'none';
+      if (s.hito) return 'hito';
+      return s.results ? 'results' : 'exit';
+    }
     if (s.onHome) return 'none';
     if (s.view === 'duelo' && s.hasDuelBack) return 'duel';
     return 'home';
@@ -32,6 +39,7 @@
   var pending = false;   // history.go(±1) lanzado por nosotros: su popstate no es un «atrás» del jugador
   var stack = [];        // pantallas por las que se ha pasado (sin Inicio ni partida): «atrás» vuelve a la anterior, no siempre a Inicio
   var byBack = false;    // el cambio de pantalla lo provoca el propio «atrás»: no se apila
+  var holding = false;   // saliendo de la partida: la entrada extra la repone rearm(), no una nueva creada sin gesto
 
   function $(id) { return document.getElementById(id); }
   function isOpen(m) { return m.style.display !== 'none' && getComputedStyle(m).display !== 'none'; }
@@ -48,16 +56,21 @@
     var v = document.querySelector('.view.active');
     return v && v.id ? v.id.replace(/^view-/, '') : '';
   }
+  function duelGame() { try { return !!currentGame.isDuel; } catch (e) { return false; } }
+  function resultsShown() { var c = $('results-card'); return !!c && c.style.display === 'block'; }
   function state() {
     var o = overlays();
     return { blocking: o.blocking, esc: o.esc, inGame: document.body.classList.contains('in-game'), onHome: onHome(),
-      view: activeView(), hasDuelBack: typeof root.duelTopbarBack === 'function' };
+      view: activeView(), hasDuelBack: typeof root.duelTopbarBack === 'function',
+      duelGame: duelGame(), transition: !!document.querySelector('.lucidez-story-overlay.show'),
+      hito: !!document.querySelector('.sir-hito:not(.is-leaving)'), results: resultsShown() };
   }
 
   // ¿Hace falta la entrada extra? Sí si no estamos en Inicio o hay una ventana que se pueda cerrar.
   function need() { return !onHome() || overlays().esc; }
 
   function ensure() {
+    if (holding) return;
     if (pending) return;   // se espera al popstate de nuestro propio go(-1)
     var n = need();
     try {
@@ -75,6 +88,12 @@
     try {
       if (a === 'escape') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
       else if (a === 'duel') root.duelTopbarBack();
+      else if (a === 'hito') root.SEQHitos.close();
+      else if (a === 'exit' || a === 'results') {
+        // Los mismos caminos que los botones de la pantalla. En resultados NUNCA exitGameToMenu(): volvería a guardar la partida.
+        holding = true;
+        try { root[a === 'exit' ? 'exitGameToMenu' : 'handleResultsBackButton'](); } finally { holding = false; }
+      }
       else if (a === 'home' && typeof root.switchTab === 'function') {
         var t = stack.pop();
         if (!t || !$('view-' + t)) t = 'home';

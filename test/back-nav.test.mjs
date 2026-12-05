@@ -9,8 +9,15 @@ const ctx = {}; ctx.globalThis = ctx; vm.createContext(ctx); vm.runInContext(src
 const decide = ctx.SEQBackNav.decide;
 const base = { blocking: false, esc: false, inGame: false, onHome: false, view: 'stats', hasDuelBack: true };
 
-test('atrás: en partida no hace nada; en el resto de menús vuelve', () => {
-  assert.equal(decide({ ...base, inGame: true, view: 'game' }), 'none', 'partida (y su tarjeta de resultados)');
+test('atrás: en partida individual sale como su botón; en resultados, como «Volver»; en los menús vuelve', () => {
+  const game = { ...base, inGame: true, view: 'game' };
+  assert.equal(decide(game), 'exit');
+  assert.equal(decide({ ...game, results: true }), 'results', 'nunca exitGameToMenu() sobre la tarjeta final');
+  assert.equal(decide({ ...game, transition: true }), 'none', 'transición de Lucidez a pantalla completa');
+  assert.equal(decide({ ...game, transition: true, results: true }), 'none');
+  assert.equal(decide({ ...game, hito: true }), 'hito', 'primero se cierra lo que está encima');
+  assert.equal(decide({ ...game, blocking: true }), 'none', 'pregunta de Sir Edwards abierta');
+  assert.equal(decide({ ...game, duelGame: true }), 'none');
   assert.equal(decide({ ...base }), 'home');
   assert.equal(decide({ ...base, view: 'modes' }), 'home');
   assert.equal(decide({ ...base, view: 'settings' }), 'home');
@@ -22,6 +29,10 @@ test('atrás: cierra la ventana abierta antes de cambiar de pantalla; las que ob
   assert.equal(decide({ ...base, esc: true, inGame: true, view: 'game' }), 'escape', 'también cierra una ventana dentro de la partida');
   assert.equal(decide({ ...base, blocking: true }), 'none');
   assert.equal(decide({ ...base, blocking: true, esc: true }), 'none');
+});
+
+test('atrás en partida usa los mismos caminos que los botones', () => {
+  assert.ok(src.includes("'exitGameToMenu' : 'handleResultsBackButton'"));
 });
 
 test('atrás en Duelo sube un nivel con la propia flecha de Duelo', () => {

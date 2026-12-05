@@ -61,3 +61,54 @@ test('sin pausa previa, volver a la pantalla de juego no hace nada', () => {
   ctx.switchTab('game');
   assert.deepEqual(calls, []);
 });
+
+// Lo que quedaba pendiente al salir: avance automático, autocorrección a medio escribir y «Memoriza» de Lucidez.
+function pending(game, shown = {}) {
+  const calls = [];
+  const el = (id) => ({ classList: { contains: () => ctx.onGame }, style: { display: shown[id] ?? 'none' } });
+  const ctx = {
+    Date, Number, Math, console, setInterval: () => 1, clearInterval() {}, onGame: true,
+    setTimeout: (fn) => { fn(); return 1; }, clearTimeout: (t) => calls.push(['clearTimeout', t]),
+    document: { getElementById: (id) => (id === 'mental-tip-ok' ? null : el(id)) },
+    currentGame: game, mentalCalcAutoCheckTimer: 99, pendingModeFinish: null, mentalCalcTimer: 1,
+    timeTrialTimer: null, lucidezPhase3Timer: null, lucidezFinalTimer: null,
+    nextQuestion: () => calls.push(['next']), renderLucidezQuestion: (a, b) => calls.push(['lucidez', a, b]),
+  };
+  ctx.window = ctx;
+  ctx.pauseActiveGameTimers = () => {};
+  ctx.switchTab = (t) => { ctx.onGame = t === 'game'; };
+  vm.createContext(ctx);
+  vm.runInContext(read('src/ui/resume-clock.js'), ctx);
+  const leaveAndReturn = () => { ctx.pauseActiveGameTimers(); ctx.switchTab('modes'); ctx.nextQuestion(); ctx.switchTab('game'); };
+  return { ctx, calls: () => calls.filter((c) => c[0] !== 'clearTimeout'), all: calls, leaveAndReturn };
+}
+
+test('salir tras responder: el avance no corre en el menú y se hace una sola vez al volver', () => {
+  for (const mode of ['survival', 'sudden_death', 'timetrial', 'mental_calc']) {
+    const t = pending({ mode, answered: true });
+    t.leaveAndReturn();
+    assert.deepEqual(t.calls(), [['next']], mode);
+  }
+});
+
+test('sin nada pendiente, volver no avanza (botón «Siguiente», sin responder o partida ya perdida)', () => {
+  const cases = [[{ mode: 'play', answered: true }, { 'btn-next': 'inline-block' }], [{ mode: 'survival', answered: false }, {}],
+    [{ mode: 'sudden_death', answered: true, suddenDeathFailed: true }, {}], [{ mode: 'survival', answered: true }, { 'btn-next': 'inline-block' }]];
+  for (const [game, shown] of cases) {
+    const t = pending(game, shown);
+    t.leaveAndReturn();
+    assert.deepEqual(t.calls(), [], game.mode);
+  }
+});
+
+test('al salir se anula la autocorrección de Cálculo a medio escribir', () => {
+  const t = pending({ mode: 'mental_calc', answered: false });
+  t.ctx.pauseActiveGameTimers();
+  assert.deepEqual(t.all, [['clearTimeout', 99]]);
+});
+
+test('Lucidez Fase II: salir durante «Memoriza» repinta la pregunta como reanudada', () => {
+  const t = pending({ mode: 'lucidez_mental', currentIdx: 11, answered: false, revealTimeout: null });
+  t.leaveAndReturn();
+  assert.deepEqual(t.calls(), [['lucidez', false, true]]);
+});
