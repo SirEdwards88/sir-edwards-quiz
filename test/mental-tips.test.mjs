@@ -27,6 +27,9 @@ function verifyCalc(text, o) {
     if (m[2] === '÷') { assert.equal(x % y, 0, 'división intermedia inexacta: ' + m[0] + ' en ' + text); assert.equal(x / y, r, m[0] + ' en ' + text); }
     else assert.equal(m[2] === '+' ? x + y : m[2] === '×' ? x * y : x - y, r, m[0] + ' en ' + text + ' (' + (o && o.text) + ')');
   }
+  for (const j of text.matchAll(/[Dd]e (\d+) a (\d+): (\d+)/g)) { n++; assert.equal(Number(j[2]) - Number(j[1]), Number(j[3]), 'salto falso en ' + text); }
+  // «36 ÷ 4 = 9 → 900» y «48 ÷ 2 = 24 → 240»: lo que se añade detrás de un resultado intermedio solo pueden ser ceros.
+  for (const z of text.matchAll(/= (\d+) → (\d+)$/g)) assert.match(String(Number(z[2]) / Number(z[1])), /^10*$/, 'ceros mal añadidos en ' + text);
   assert.ok(n >= 1 || /→ \d+$/.test(text), 'sin ningún paso comprobable: ' + text);
   const nums = text.match(/\d+/g);
   if (o) assert.equal(Number(nums[nums.length - 1]), o.answer, text);
@@ -44,12 +47,12 @@ test('operaciones reales del generador (semillas deterministas): todos los pasos
       if (!k) continue;
       con++; fam[f][0]++; ids.add(k.id);
       verifyCalc(k.calc, o);
-      assert.ok(k.rule.length >= 20 && k.rule.length <= 110, k.rule);
+      assert.ok(k.rule.length >= 20 && k.rule.length <= 170, k.rule);
       assert.ok(k.calc.length <= 90, o.text + ' → ' + k.calc);
       assert.ok(!/\s{2,}|^\s|\s$/.test(k.rule + k.calc));
     }
   }
-  assert.ok(con / total > 0.3 && con / total < 0.75, 'proporción con truco: ' + con / total);
+  assert.ok(con / total > 0.45 && con / total < 0.75, 'proporción con truco: ' + con / total);
   // Cada familia de trucos del generador que merece truco lo recibe alguna vez.
   for (const f of ['+:compensacion', '-:compensacion', '-:completar', '×:x2', '×:x4', '×:x5', '×:x11', '×:x25', '×:cerca10', '×:cerca20', '×:factorizacion', '÷:dividir4', '÷:dividir5', '÷:factores', '÷:divisibilidad', '÷:dividir10']) assert.ok(fam[f][0] > 0, 'familia sin trucos: ' + f);
   assert.ok(ids.size >= 22, 'variedad de trucos: ' + ids.size);
@@ -77,15 +80,18 @@ test('líneas exactas de cada familia (regla + cálculo)', () => {
   assert.equal(calc(352, '-', 98), '352 − 100 = 252 → 252 + 2 = 254');
   assert.equal(id(757, '-', 397), '');            // el cálculo directo no es peor que el truco
   assert.equal(id(408, '-', 110), '');
-  assert.equal(calc(100, '-', 37), '37 + 3 = 40 → 100 − 40 = 60 → 3 + 60 = 63');
-  assert.equal(calc(500, '-', 132), '132 + 8 = 140 → 500 − 140 = 360 → 8 + 360 = 368');
+  assert.equal(calc(100, '-', 37), 'De 37 a 40: 3; de 40 a 100: 60 → 3 + 60 = 63');
+  assert.equal(calc(500, '-', 132), 'De 132 a 140: 8; de 140 a 500: 360 → 8 + 360 = 368');
   assert.equal(id(45, '×', 20), '');              // ×20 de dos cifras: directo
   assert.equal(calc(789, '×', 2), '700 × 2 = 1400; 89 × 2 = 178 → 1400 + 178 = 1578');
   assert.equal(calc(37, '×', 4), '37 × 2 = 74 → 74 × 2 = 148');
   assert.equal(calc(245, '×', 8), '245 × 2 = 490 → 490 × 2 = 980 → 980 × 2 = 1960');
   assert.equal(calc(99, '×', 5), '99 × 10 = 990 → 990 ÷ 2 = 495');
   assert.equal(calc(36, '×', 50), '36 × 100 = 3600 → 3600 ÷ 2 = 1800');
-  assert.equal(calc(48, '×', 25), '48 × 100 = 4800 → 4800 ÷ 4 = 1200');
+  assert.equal(calc(48, '×', 25), '48 ÷ 4 = 12 → 1200');
+  assert.equal(calc(23, '×', 25), '23 × 100 = 2300 → 2300 ÷ 4 = 575');
+  assert.equal(calc(48, '×', 5), '48 ÷ 2 = 24 → 240');
+  assert.equal(calc(120, '×', 300), '120 × 300 → 12 × 3 = 36 → 36000');
   assert.equal(calc(47, '×', 9), '47 × 10 = 470 → 470 − 47 = 423');
   assert.equal(calc(32, '×', 19), '32 × 20 = 640 → 640 − 32 = 608');
   assert.equal(calc(24, '×', 21), '24 × 20 = 480 → 480 + 24 = 504');
@@ -100,10 +106,10 @@ test('líneas exactas de cada familia (regla + cálculo)', () => {
   assert.equal(calc(1100, '÷', 25), '1100 × 4 = 4400 → 4400 ÷ 100 = 44');
   assert.equal(calc(1960, '÷', 40), '1960 ÷ 40 → 196 ÷ 4 = 49');
   assert.equal(calc(342, '÷', 6), '342 ÷ 2 = 171 → 171 ÷ 3 = 57');
-  assert.equal(id(819, '÷', 9), '');              // ÷9 en dos pasos no ahorra nada
+  assert.equal(calc(819, '÷', 9), '810 ÷ 9 = 90; 9 ÷ 9 = 1 → 90 + 1 = 91');   // ÷9 en dos pasos no ahorra; por partes, sí
   // La tarjeta lleva regla genérica + cálculo con los números reales.
-  assert.equal(line(48, '×', 25), 'Multiplicar por 25 es multiplicar por 100 y dividir entre 4. 48 × 100 = 4800 → 4800 ÷ 4 = 1200');
-  assert.equal(line(352, '-', 98), 'Resta el número redondo más cercano y devuelve la diferencia. 352 − 100 = 252 → 252 + 2 = 254');
+  assert.equal(line(48, '×', 25), 'Multiplica por 100 y divide entre 4. Si el número es múltiplo de 4, divide primero y añade dos ceros. 48 ÷ 4 = 12 → 1200');
+  assert.equal(line(352, '-', 98), 'Redondea el número que vas a restar. Si has restado de más, devuelve la diferencia; si has restado de menos, resta lo que falta. 352 − 100 = 252 → 252 + 2 = 254');
 });
 
 test('×11: método de las cifras con llevadas correctas (todos los de dos cifras) y ×10 + número para más cifras', () => {
@@ -167,8 +173,9 @@ test('divisiones por factores: cada paso exacto y orden más cómodo; sin truco 
   for (const b of [6, 9, 12, 14, 15, 16, 18, 24]) for (let q = 5; q <= 80; q++) {
     const a = b * q, o = op(a, '÷', b), k = T.get(o, { recent: [] });
     if (!k) continue;
-    assert.equal(k.id, 'div-factores', a + ' ÷ ' + b);
     verifyCalc(k.calc, o);
+    if (k.id === 'div-partes') { assert.ok(!T.candidates(o).some(z => z.id === 'div-factores'), 'por partes solo cuando los factores no ahorran: ' + a + ' ÷ ' + b); continue; }
+    assert.equal(k.id, 'div-factores', a + ' ÷ ' + b);
     const [p1, p2] = [...k.calc.matchAll(/÷ (\d)/g)].map(m => Number(m[1]));
     assert.equal(p1 * p2, b);
   }
@@ -186,7 +193,9 @@ test('divisores y restas: filtros de utilidad (sin truco cuando el cálculo dire
   assert.equal(id(9, '×', 9), '');
   assert.equal(id(100, '-', 7), '');
   assert.equal(id(33, '-', 32), '');
-  assert.equal(id(70, '-', 55), '');
+  assert.equal(id(70, '-', 65), '');              // un solo salto: no hay nada que explicar
+  assert.equal(id(1000, '-', 998), '');
+  assert.equal(id(47, '-', 42), '');              // sin llevada: directo
   assert.equal(id(100, '-', 40), '');            // 100 − 40: nada que explicar
   assert.equal(id(100, '×', 100), '');
   assert.equal(id(48, '×', 100), '');            // ×100: añadir ceros no es un truco
@@ -256,7 +265,7 @@ test('entradas raras: ceros, unos, nulos, números enormes y respuestas que no c
 
 test('la tarjeta: rótulo «TRUCO MENTAL», regla y cálculo, escapados', () => {
   const h = T.html(op(48, '×', 25));
-  assert.match(h, /^<div class="mental-tip"><span class="mt-label">TRUCO MENTAL<\/span><span class="mt-rule">Multiplicar por 25 es multiplicar por 100 y dividir entre 4\.<\/span><span class="mt-calc">48 × 100 = 4800 → 4800 ÷ 4 = 1200<\/span><\/div>$/);
+  assert.equal(h, '<div class="mental-tip"><span class="mt-label">TRUCO MENTAL</span><span class="mt-rule">' + T.TRICKS['mul-25'].rule + '</span><span class="mt-calc">48 ÷ 4 = 12 → 1200</span></div>');
   assert.ok(!/<(?!\/?(div|span)\b)/.test(h));
   T.reset();
 });
@@ -269,8 +278,9 @@ test('biblioteca de Ayuda: grupos, ejemplos correctos, mismos trucos que el jueg
     assert.ok(g.items.length >= 2);
     for (const it of g.items) {
       names.push(it.name);
-      assert.ok(it.name.length >= 8 && it.name.length <= 50 && it.rule.length >= 20 && it.rule.length <= 110, it.name);
-      assert.ok(it.examples.length >= 1, 'sin ejemplo: ' + it.name);
+      assert.ok(it.name.length >= 8 && it.name.length <= 50 && it.rule.length >= 20 && it.rule.length <= 170, it.name);
+      assert.ok(it.examples.length >= 1 && it.examples.length <= 2, 'ejemplos: ' + it.name);
+      if (it.alt) { assert.ok(it.alt.example, 'variante vacía: ' + it.name); verifyCalc(it.alt.example.calc, it.alt.example); }
       assert.equal(T.TRICKS[it.id].rule, it.rule, 'la regla de la biblioteca es la del juego');
       for (const e of it.examples) {
         const m = e.text.match(/^(\d+) ([+−×÷]) (\d+)$/); assert.ok(m, e.text);
@@ -278,17 +288,23 @@ test('biblioteca de Ayuda: grupos, ejemplos correctos, mismos trucos que el jueg
         assert.equal(e.answer, r);
         verifyCalc(e.calc, { text: e.text, answer: r });
         assert.ok(e.line.startsWith(e.text) && e.line.endsWith(String(r)), e.line);
-        // el ejemplo es exactamente lo que el juego mostraría con ese truco
-        assert.ok(T.candidates(op(a, m[2] === '−' ? '-' : m[2], b)).some(k => k.id === it.id && k.calc === e.calc), e.text);
+        // el cálculo lo genera el mismo código que la tarjeta (sin el filtro de utilidad, que es solo de las partidas)
+        assert.ok(T.candidates(op(a, m[2] === '−' ? '-' : m[2], b), true).some(k => k.id === it.id && k.calc === e.calc), e.text);
       }
     }
   }
   assert.equal(new Set(names).size, names.length, 'los nombres de la biblioteca son únicos');
-  assert.equal(names.length, 28, 'número real de trucos');
-  assert.equal(lib.reduce((n, g) => n + g.items.reduce((m, it) => m + it.examples.length, 0), 0), 32, 'ejemplos');
+  assert.equal(names.length, 31, 'número real de trucos');
+  assert.equal(lib.reduce((n, g) => n + g.items.reduce((m, it) => m + it.examples.length, 0), 0), 43, 'ejemplos');
+  const order = Object.fromEntries(lib.map(g => [g.group, g.items.map(i => i.id).join(' ')]));
+  assert.equal(order['Sumas'], 'sum-ceros sum-partes sum-redondeo');
+  assert.match(order['Multiplicaciones'], /mul-2 mul-4 mul-8-dup mul-5 mul-50 mul-25 mul-9 mul-99 mul-101/);
+  assert.match(order['Divisiones'], /div-2 div-4 div-8 div-5 div-25 div-partes/);
+  assert.deepEqual([...lib[2].items.filter(i => i.alt).map(i => i.alt.example.text + ' ' + i.alt.id)], ['125 × 8 mul-8-diez', '137 × 11 mul-11b']);
   const all = JSON.stringify(lib);
-  for (const t of ['Multiplicar por 25', 'Multiplicar por 11', 'Multiplicar por 9', 'Multiplicar por 99', 'Cuadrado de un número de dos cifras acabado en 5', 'Dividir por factores', 'Restar de más y devolver']) assert.ok(all.includes(t), t);
-  assert.ok(all.includes('36 × 25') && all.includes('3600 ÷ 4 = 900'));
+  for (const t of ['Multiplicar por 25', 'Multiplicar por 11', 'Multiplicar por 9', 'Multiplicar por 99', 'Cuadrado de un número de dos cifras acabado en 5', 'Dividir por factores', 'Restar redondeando el segundo número', 'Sumar por partes', 'Multiplicar por partes', 'Dividir en partes cómodas']) assert.ok(all.includes(t), t);
+  assert.ok(!all.includes('Restar de más y devolver'));
+  assert.ok(all.includes('36 × 25') && all.includes('36 ÷ 4 = 9 → 900'));
   assert.ok(!/[\u{1F300}-\u{1FAFF}☀-➿]/u.test(all), 'sin emojis');
 });
 
@@ -326,4 +342,54 @@ test('cuadrados acabados en 5: la regla explica las decenas por la siguiente y e
   const t = T.TRICKS['mul-cuadrado5'];
   assert.match(t.rule, /decenas/); assert.match(t.rule, /siguiente/); assert.match(t.rule, /25/);
   assert.equal(calc(35, '×', 35), '3 × 4 = 12 → 12 y 25 → 1225');
+});
+
+test('trucos aprobados en la revisión de la 1.0: cálculos exactos de la tarjeta y de la biblioteca', () => {
+  const teach = (a, s, b, i) => T.candidates(op(a, s, b), true).find(k => k.id === i)?.calc;
+  assert.equal(teach(1200, '+', 300, 'sum-ceros'), '1200 + 300 → 12 + 3 = 15 → 1500');
+  assert.equal(teach(67, '+', 34, 'sum-partes'), '67 + 30 = 97 → 97 + 4 = 101');
+  assert.equal(teach(246, '+', 137, 'sum-partes'), '246 + 100 = 346 → 346 + 30 = 376 → 376 + 7 = 383');
+  assert.equal(teach(347, '+', 103, 'sum-redondeo'), '347 + 100 = 447 → 447 + 3 = 450');
+  assert.equal(teach(352, '-', 102, 'res-compensar'), '352 − 100 = 252 → 252 − 2 = 250');
+  assert.equal(teach(1008, '-', 410, 'res-redondear'), '1010 − 410 = 600 → 600 − 2 = 598');
+  assert.equal(teach(1002, '-', 410, 'res-redondear'), '1000 − 410 = 590 → 590 + 2 = 592');
+  assert.equal(calc(1001, '-', 998), 'De 998 a 1000: 2; de 1000 a 1001: 1 → 2 + 1 = 3');
+  assert.equal(calc(47, '×', 6), '40 × 6 = 240; 7 × 6 = 42 → 240 + 42 = 282');
+  assert.equal(teach(27, '×', 13, 'mul-partes'), '27 × 10 = 270; 27 × 3 = 81 → 270 + 81 = 351');
+  assert.equal(teach(24, '×', 22, 'mul-redondeo'), '24 × 20 = 480; 24 × 2 = 48 → 480 + 48 = 528');
+  assert.equal(teach(23, '×', 18, 'mul-redondeo'), '23 × 20 = 460; 23 × 2 = 46 → 460 − 46 = 414');
+  assert.equal(calc(156, '÷', 3), '150 ÷ 3 = 50; 6 ÷ 3 = 2 → 50 + 2 = 52');
+  assert.equal(teach(432, '÷', 9, 'div-partes'), '360 ÷ 9 = 40; 72 ÷ 9 = 8 → 40 + 8 = 48');
+  assert.equal(calc(672, '÷', 24), '480 ÷ 24 = 20; 192 ÷ 24 = 8 → 20 + 8 = 28');
+  assert.equal(calc(3500, '÷', 100), '3500 → 35');
+});
+
+test('los métodos «por partes» son el último recurso: nunca desplazan a un atajo específico', () => {
+  const PARTES = ['sum-partes', 'mul-partes', 'div-partes'];
+  let n = 0;
+  for (let g = 0; g < 120; g++) {
+    const s = M.createSession(mulberry(g + 7000));
+    for (let i = 0; i < 52; i++) {
+      const o = M.nextOperation(s, { streak: i }), list = T.candidates(o);
+      if (list.some(k => PARTES.includes(k.id))) { n++; assert.ok(list.every(k => PARTES.includes(k.id)), o.text + ' ' + list.map(k => k.id)); }
+    }
+  }
+  assert.ok(n > 500, 'aparecen de verdad: ' + n);
+  // Redondeo antes que partes; sumar un redondo no se «explica».
+  assert.equal(id(183, '+', 197), 'sum-redondeo');
+  for (const [a, b] of [[809, 800], [347, 103], [500, 77]]) assert.notEqual(id(a, '+', b), 'sum-partes', a + ' + ' + b);
+  // ×2, ×4, ×5, ×8, ×9, ×11 y ×25 tienen método propio; divisores grandes o redondos no se parten.
+  for (const y of [2, 4, 5, 8, 9, 11, 25]) assert.ok(!T.candidates(op(47, '×', y), true).some(k => k.id === 'mul-partes'), '×' + y);
+  assert.equal(id(1716, '÷', 44), '');
+  assert.equal(id(960, '÷', 30) === 'div-partes', false);
+});
+
+test('barrido de los métodos por partes y de contar hacia arriba: todos los pasos intermedios son ciertos', () => {
+  let n = 0;
+  const check = (a, s, b) => { const o = op(a, s, b); for (const k of T.candidates(o, true)) { if (/partes|completar/.test(k.id)) { verifyCalc(k.calc, o); n++; } } };
+  for (let a = 11; a <= 999; a += 3) for (let b = 11; b <= 999; b += 7) { check(a, '+', b); }
+  for (let a = 12; a <= 999; a++) for (const b of [3, 6, 7, 12, 13, 14, 15, 21, 22, 23, 24, 25]) check(a, '×', b);
+  for (let b = 3; b <= 25; b++) for (let q = 11; q <= 99; q++) check(b * q, '÷', b);
+  for (let a = 30; a <= 2100; a++) for (let d = 2; d <= 15; d++) check(a, '-', a - d);
+  assert.ok(n > 8000, 'casos comprobados: ' + n);
 });

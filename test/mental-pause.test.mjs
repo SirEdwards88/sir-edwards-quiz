@@ -151,7 +151,7 @@ test('reanudación: con 0 vidas y «Entendido» pendiente se guarda la partida y
   assert.equal(C.isPendingClose({ ...pending, lives: 1 }), false);
   assert.equal(C.isPendingClose({ ...pending, answered: false }), false);
   assert.equal(C.isPendingClose({ ...pending, variant: 'turbo' }), false);
-  assert.match(html, /isResumable\(currentGame\) \|\| SEQMentalClassic\.isPendingClose\(currentGame\)\) store\.savedGame = SEQMentalClassic\.pack/);
+  assert.match(html, /isResumable\(currentGame\) \|\| SEQMentalClassic\.isPendingClose\(currentGame\)\) \{\s*store\.savedGame = SEQMentalClassic\.pack/);
   // Con vidas: se guarda «contestada» y al volver sale una operación nueva con los 20 s completos.
   const alive = C.pack({ ...pending, lives: 2 }, { text: '48 × 25', answer: 1200, tier: 'easy' }, 0);
   const u = C.unpack(alive);

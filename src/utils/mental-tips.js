@@ -1,4 +1,4 @@
-// SirEdwards Quiz — Cálculo de Fondo: «trucos mentales» tras un fallo y biblioteca de la Ayuda.
+// SirEdwards Quiz — Cálculo de Fondo: «trucos mentales» tras un fallo y biblioteca de trucos.
 // Reglas puras, sin interfaz. Cada operación se estudia con TODOS los trucos de su familia (no depende de la `strategy` del
 // analizador): cada truco decide por sí mismo si es compatible, calcula sus pasos y su coste mental aproximado, y gana el más barato.
 // Si ninguno ahorra esfuerzo real, no hay truco (el juego sigue con su transición breve de siempre).
@@ -8,8 +8,10 @@
 //    del último paso debe ser op.answer; si no, no se muestra nada;
 //  - gana el truco de menor coste; si dos están a menos de TIE_COST, se prefiere el menos mostrado hace poco (variedad sin perder utilidad);
 //  - la tarjeta lleva la regla («rule», genérica) y el cálculo con los números reales («calc»);
-//  - la biblioteca de Ayuda reutiliza estos mismos trucos con ejemplos calculados por el mismo código (no hay fórmulas duplicadas).
-// Script clásico (scope global). Solo Cálculo de Fondo y la Ayuda lo usan: Turbo, Duelo y Reto no.
+//  - los métodos «por partes» (sumar, multiplicar, dividir) son el último recurso: solo si ningún atajo específico ahorra;
+//  - library() reutiliza estos mismos trucos con ejemplos calculados por el mismo código (no hay fórmulas duplicadas). Hoy NO se
+//    muestra en ninguna pantalla (la Ayuda la retiró en la caché 529).
+// Script clásico (scope global). Solo Cálculo de Fondo lo usa: Turbo, Duelo y Reto no.
 const SEQMentalTips = (function () {
   'use strict';
   var MINUS = '−';
@@ -70,35 +72,38 @@ const SEQMentalTips = (function () {
 
   // ---- catálogo: lo que se enseña de cada truco (regla genérica) ------------------------------
   var TRICKS = {
-    'sum-ceros':       { group: 'Sumas', name: 'Sumar quitando ceros', rule: 'Quita los ceros finales de los dos números, suma y devuélvelos.' },
-    'sum-redondeo':    { group: 'Sumas', name: 'Sumar redondeando', rule: 'Redondea un sumando a una decena o centena y corrige la diferencia.' },
-    'res-ceros':       { group: 'Restas', name: 'Restar quitando ceros', rule: 'Quita los ceros finales de los dos números, resta y devuélvelos.' },
-    'res-compensar':   { group: 'Restas', name: 'Restar de más y devolver', rule: 'Resta el número redondo más cercano y devuelve la diferencia.' },
-    'res-redondear':   { group: 'Restas', name: 'Redondear el primer número', rule: 'Redondea el primer número, resta y corrige la diferencia.' },
-    'res-completar':   { group: 'Restas', name: 'Restar contando hacia arriba', rule: 'Cuenta desde el número pequeño hasta la decena y de ahí hasta el grande.' },
-    'mul-ceros':       { group: 'Multiplicaciones', name: 'Multiplicar quitando ceros', rule: 'Quita los ceros finales, multiplica y devuélvelos.' },
+    'sum-ceros':       { group: 'Sumas', name: 'Sumar quitando ceros', rule: 'Quita el mismo número de ceros finales de ambos sumandos. Suma y añade al resultado tantos ceros como quitaste de cada número.' },
+    'sum-partes':      { group: 'Sumas', name: 'Sumar por partes', rule: 'Suma primero las centenas o decenas del segundo número y después las unidades. Así solo mantienes un resultado en la cabeza.' },
+    'sum-redondeo':    { group: 'Sumas', name: 'Sumar redondeando', rule: 'Redondea un sumando. Si has sumado de más, resta la diferencia; si has sumado de menos, súmala.' },
+    'res-ceros':       { group: 'Restas', name: 'Restar quitando ceros', rule: 'Quita el mismo número de ceros finales de ambos números. Resta y vuelve a añadir esos ceros al resultado.' },
+    'res-compensar':   { group: 'Restas', name: 'Restar redondeando el segundo número', rule: 'Redondea el número que vas a restar. Si has restado de más, devuelve la diferencia; si has restado de menos, resta lo que falta.' },
+    'res-redondear':   { group: 'Restas', name: 'Redondear el primer número', rule: 'Redondea el primer número y haz la resta. Si lo has aumentado, resta la diferencia; si lo has reducido, súmala.' },
+    'res-completar':   { group: 'Restas', name: 'Restar contando hacia arriba', rule: 'Desde el número pequeño, da saltos cómodos hasta llegar al grande. Suma los saltos: esa es la diferencia.' },
+    'mul-ceros':       { group: 'Multiplicaciones', name: 'Multiplicar quitando ceros', rule: 'Quita los ceros finales de ambos factores, multiplica y añade al resultado todos los ceros que has quitado en total.' },
+    'mul-partes':      { group: 'Multiplicaciones', name: 'Multiplicar por partes', rule: 'Separa uno de los factores en partes fáciles, multiplica cada una y suma los resultados.' },
     'mul-2':           { group: 'Multiplicaciones', name: 'Multiplicar por 2 por partes', rule: 'Duplica por partes: las centenas por un lado y el resto por otro.' },
     'mul-4':           { group: 'Multiplicaciones', name: 'Multiplicar por 4', rule: 'Multiplicar por 4 es duplicar dos veces.' },
     'mul-8-dup':       { group: 'Multiplicaciones', name: 'Multiplicar por 8', rule: 'Multiplicar por 8 es duplicar tres veces.' },
     'mul-8-diez':      { group: 'Multiplicaciones', name: 'Multiplicar por 8 (por 10 menos el doble)', rule: 'Multiplicar por 8 es multiplicar por 10 y restar el doble del número.' },
-    'mul-5':           { group: 'Multiplicaciones', name: 'Multiplicar por 5', rule: 'Multiplicar por 5 es multiplicar por 10 y dividir entre 2.' },
+    'mul-5':           { group: 'Multiplicaciones', name: 'Multiplicar por 5', rule: 'Multiplica por 10 y divide entre 2. Si el número es par, puedes sacar primero la mitad y añadir un cero.' },
     'mul-50':          { group: 'Multiplicaciones', name: 'Multiplicar por 50', rule: 'Multiplicar por 50 es multiplicar por 100 y dividir entre 2.' },
-    'mul-25':          { group: 'Multiplicaciones', name: 'Multiplicar por 25', rule: 'Multiplicar por 25 es multiplicar por 100 y dividir entre 4.' },
-    'mul-11':          { group: 'Multiplicaciones', name: 'Multiplicar por 11', rule: 'Por 11: separa las cifras y escribe su suma en medio. Si pasa de 9, suma 1 a la primera.' },
+    'mul-25':          { group: 'Multiplicaciones', name: 'Multiplicar por 25', rule: 'Multiplica por 100 y divide entre 4. Si el número es múltiplo de 4, divide primero y añade dos ceros.' },
+    'mul-11':          { group: 'Multiplicaciones', name: 'Multiplicar por 11', rule: 'Con dos cifras: súmalas y coloca la suma en medio. Si la suma tiene dos cifras, deja solo su unidad en medio y añade 1 a las decenas (si da 10, escribe 10 delante).' },
     'mul-11b':         { group: 'Multiplicaciones', name: 'Multiplicar por 11 (más de dos cifras)', rule: 'Multiplicar por 11 es multiplicar por 10 y sumar el número.' },
     'mul-9':           { group: 'Multiplicaciones', name: 'Multiplicar por 9', rule: 'Multiplicar por 9 es multiplicar por 10 y restar el número.' },
     'mul-99':          { group: 'Multiplicaciones', name: 'Multiplicar por 99', rule: 'Multiplicar por 99 es multiplicar por 100 y restar el número.' },
     'mul-101':         { group: 'Multiplicaciones', name: 'Multiplicar por 101', rule: 'Multiplicar por 101 es multiplicar por 100 y sumar el número.' },
-    'mul-redondeo':    { group: 'Multiplicaciones', name: 'Multiplicar por 19, 21, 18, 22…', rule: 'Multiplica por el número redondo más cercano y corrige la diferencia.' },
+    'mul-redondeo':    { group: 'Multiplicaciones', name: 'Multiplicar por 19, 21, 18, 22…', rule: 'Redondea uno de los factores y multiplica. Si lo has aumentado, resta el otro factor tantas veces como unidades añadiste; si lo has reducido, súmalo esas veces.' },
     'mul-factores':    { group: 'Multiplicaciones', name: 'Multiplicar por factores', rule: 'Descompón el factor en dos pequeños (16 = 2 × 8) y multiplica de uno en uno.' },
-    'mul-cuadrado5':   { group: 'Multiplicaciones', name: 'Cuadrado de un número de dos cifras acabado en 5', rule: 'Multiplica las decenas por la siguiente (en 35: 3 × 4) y escribe 25 detrás.' },
-    'div-ceros10':     { group: 'Divisiones', name: 'Dividir entre 10 o 100', rule: 'Dividir entre 10 es quitar un cero; entre 100, dos.' },
+    'mul-cuadrado5':   { group: 'Multiplicaciones', name: 'Cuadrado de un número de dos cifras acabado en 5', rule: 'Multiplica la cifra de las decenas por el número siguiente y escribe 25 al final del resultado.' },
+    'div-ceros10':     { group: 'Divisiones', name: 'Dividir entre 10 o 100', rule: 'En las divisiones exactas del juego, quita un cero final al dividir entre 10 y dos al dividir entre 100.' },
     'div-ceros':       { group: 'Divisiones', name: 'Dividir quitando ceros', rule: 'Quita los mismos ceros finales en los dos números y divide.' },
     'div-2':           { group: 'Divisiones', name: 'Dividir entre 2 por partes', rule: 'Saca la mitad de las centenas y del resto por separado, y suma.' },
     'div-4':           { group: 'Divisiones', name: 'Dividir entre 4', rule: 'Dividir entre 4 es sacar la mitad dos veces.' },
     'div-8':           { group: 'Divisiones', name: 'Dividir entre 8', rule: 'Dividir entre 8 es sacar la mitad tres veces.' },
     'div-5':           { group: 'Divisiones', name: 'Dividir entre 5', rule: 'Dividir entre 5 es multiplicar por 2 y dividir entre 10.' },
     'div-25':          { group: 'Divisiones', name: 'Dividir entre 25', rule: 'Dividir entre 25 es multiplicar por 4 y dividir entre 100.' },
+    'div-partes':      { group: 'Divisiones', name: 'Dividir en partes cómodas', rule: 'Separa el dividendo en múltiplos fáciles del divisor. Divide cada parte y suma los cocientes.' },
     'div-factores':    { group: 'Divisiones', name: 'Dividir por factores', rule: 'Divide en dos pasos por los factores del divisor, empezando por el más cómodo.' }
   };
 
@@ -106,46 +111,75 @@ const SEQMentalTips = (function () {
   function ar(s) { return s.join(' → '); }
 
   // ---- sumas ---------------------------------------------------------------------------------
-  function sumCands(a, b) {
+  // `teach` (solo la biblioteca): omite los filtros de utilidad, no cambia ningún cálculo.
+  function sumCands(a, b, teach) {
     var out = [], z = Math.min(tz(a), tz(b));
     if (z >= 1) {
       var f = pow10(z), x = a / f, y = b / f;
       if (!(x <= 10 && y <= 10)) out.push(c('sum-ceros', 1.5, a + ' + ' + b + ' → ' + x + ' + ' + y + ' = ' + (x + y) + ' → ' + (a + b)));
     }
     [[a, b], [b, a]].forEach(function (p) {
-      var n = p[0], other = p[1], nr = nearRound(n);
-      if (!nr || Math.abs(nr.delta) > 3 || nr.r < 20 || carries(a, b) < 1 || carries(nr.r, other) >= carries(a, b)) return;
+      var n = p[0], other = p[1], nr = nearRound(n);   // nearRound ya limita la diferencia: 2 en decenas, 3 en centenas, 5 en millares
+      if (!nr || nr.r < 20 || (!teach && (carries(a, b) < 1 || carries(nr.r, other) >= carries(a, b)))) return;
       var t = other + nr.r, d = nr.delta;
       out.push(c('sum-redondeo', 1.6 + 0.5 * carries(other, nr.r) + 0.1 * Math.abs(d),
         other + ' + ' + nr.r + ' = ' + t + ' → ' + t + ' ' + (d < 0 ? MINUS : '+') + ' ' + Math.abs(d) + ' = ' + (a + b)));
     });
     return out;
   }
+  // Valores por posición de n, de mayor a menor y sin los ceros: 137 → [100, 30, 7].
+  function places(n) {
+    var s = String(n), out = [];
+    for (var i = 0; i < s.length; i++) if (s.charAt(i) !== '0') out.push(Number(s.charAt(i)) * pow10(s.length - 1 - i));
+    return out;
+  }
+  // Se parte el sumando más cómodo (menos cifras distintas de cero; a igualdad, el menor) y se va acumulando.
+  function sumParts(a, b, teach) {
+    var split = (nz(a) < nz(b) || (nz(a) === nz(b) && a < b)) ? a : b, other = split === a ? b : a;
+    var parts = places(split);
+    // Sumar un número redondo ya es trivial, y con un sumando casi redondo (197, 103) lo natural es redondear.
+    if (split < 11 || other < 11 || nz(a) < 2 || nz(b) < 2 || parts.length > 3 || (!teach && (carries(a, b) < 1 || nearRound(a) || nearRound(b)))) return [];
+    var acc = other, steps = [], extra = 0;
+    parts.forEach(function (p) { extra += carries(acc, p); steps.push(acc + ' + ' + p + ' = ' + (acc + p)); acc += p; });
+    return [c('sum-partes', 0.6 * parts.length + 0.5 * extra, ar(steps))];
+  }
 
   // ---- restas (a > b) -------------------------------------------------------------------------
-  function subCands(a, b) {
+  // El número redondo más «grande» estrictamente entre b y a: donde conviene hacer el primer salto (0 si no hay ninguno).
+  function pivot(b, a) {
+    var ks = [1000, 100, 10];
+    for (var i = 0; i < ks.length; i++) { var p = (Math.floor(b / ks[i]) + 1) * ks[i]; if (p < a) return p; }
+    return 0;
+  }
+  function jumps(a, b, p) {   // «De 37 a 40: 3; de 40 a 100: 60 → 3 + 60 = 63»
+    return 'De ' + b + ' a ' + p + ': ' + (p - b) + '; de ' + p + ' a ' + a + ': ' + (a - p) + ' → ' + (p - b) + ' + ' + (a - p) + ' = ' + (a - b);
+  }
+  function subCands(a, b, teach) {
     var out = [], z = Math.min(tz(a), tz(b)), d0 = a - b;
-    if (d0 <= 15) return out;                                  // diferencia pequeña: se resuelve contando, no hay truco
+    // Diferencia pequeña que cruza una decena, centena o millar (1001 − 998): contar hacia arriba es la explicación.
+    // Con un solo salto (1000 − 998) no habría nada que explicar.
+    if (d0 <= 15 && b >= 20 && borrows(a, b) >= 1) {
+      var p = pivot(b, a);
+      if (p) out.push(c('res-completar', 1.2, jumps(a, b, p)));
+    }
+    if (d0 <= 15 && !teach) return out;                        // con diferencia pequeña, ningún otro truco compensa
     if (z >= 1) {
       var f = pow10(z), x = a / f, y = b / f;
       if (!(x <= 10 && y <= 10)) out.push(c('res-ceros', 1.5, a + ' ' + MINUS + ' ' + b + ' → ' + x + ' ' + MINUS + ' ' + y + ' = ' + (x - y) + ' → ' + d0));
     }
     var nb = nearRound(b);
-    if (nb && Math.abs(nb.delta) <= 3 && nb.r >= 20 && nb.r < a && borrows(a, b) >= 1 && borrows(a, nb.r) < borrows(a, b)) {
+    if (nb && nb.r >= 20 && nb.r < a && (teach || (borrows(a, b) >= 1 && borrows(a, nb.r) < borrows(a, b)))) {
       var t = a - nb.r, d = nb.delta; // b = r + d  →  a − b = (a − r) − d
       out.push(c('res-compensar', 1.8 + 0.8 * borrows(a, nb.r) + 0.1 * Math.abs(d),
         a + ' ' + MINUS + ' ' + nb.r + ' = ' + t + ' → ' + t + ' ' + (d < 0 ? '+' : MINUS) + ' ' + Math.abs(d) + ' = ' + d0));
     }
     var na = nearRound(a);
-    if (na && Math.abs(na.delta) <= 3 && na.r >= 20 && na.r > b && borrows(a, b) >= 1 && borrows(na.r, b) < borrows(a, b)) {
+    if (na && na.r >= 20 && na.r > b && (teach || (borrows(a, b) >= 1 && borrows(na.r, b) < borrows(a, b)))) {
       var u = na.r - b, e = na.delta; // a = r + e  →  a − b = (r − b) + e
       out.push(c('res-redondear', 1.9 + 0.8 * borrows(na.r, b) + 0.1 * Math.abs(e),
         na.r + ' ' + MINUS + ' ' + b + ' = ' + u + ' → ' + u + ' ' + (e < 0 ? MINUS : '+') + ' ' + Math.abs(e) + ' = ' + d0));
     }
-    if (a % 100 === 0 && a >= 100 && b >= 10 && b % 10 !== 0) {
-      var up = 10 - (b % 10), tenth = b + up, rest = a - tenth;
-      out.push(c('res-completar', 2.2, b + ' + ' + up + ' = ' + tenth + ' → ' + a + ' ' + MINUS + ' ' + tenth + ' = ' + rest + ' → ' + up + ' + ' + rest + ' = ' + d0));
-    }
+    if (d0 > 15 && a % 100 === 0 && a >= 100 && b >= 10 && b % 10 !== 0) out.push(c('res-completar', 2.2, jumps(a, b, b + 10 - (b % 10))));
     return out;
   }
 
@@ -173,9 +207,13 @@ const SEQMentalTips = (function () {
       if (y === 8 && x >= 20 && x % 25 !== 0) {
         out.push(c('mul-8-dup', cDbl(x) + cDbl(2 * x) + cDbl(4 * x), x + ' × 2 = ' + (2 * x) + ' → ' + (2 * x) + ' × 2 = ' + (4 * x) + ' → ' + (4 * x) + ' × 2 = ' + p));
       }
-      if (y === 5 && x % 10 !== 0) out.push(c('mul-5', 1.4 + (x % 2 ? 0.2 : 0), x + ' × 10 = ' + (10 * x) + ' → ' + (10 * x) + ' ÷ 2 = ' + p));
+      if (y === 5 && x % 10 !== 0) out.push(c('mul-5', 1.4 + (x % 2 ? 0.2 : 0), x % 2   // par: antes la mitad y después el cero
+        ? x + ' × 10 = ' + (10 * x) + ' → ' + (10 * x) + ' ÷ 2 = ' + p
+        : x + ' ÷ 2 = ' + (x / 2) + ' → ' + p));
       if (y === 50 && x % 10 !== 0) out.push(c('mul-50', 1.3, x + ' × 100 = ' + (100 * x) + ' → ' + (100 * x) + ' ÷ 2 = ' + p));
-      if (y === 25 && x % 100 !== 0) out.push(c('mul-25', 1.7 + (x % 4 ? 0.4 : 0), x + ' × 100 = ' + (100 * x) + ' → ' + (100 * x) + ' ÷ 4 = ' + p));
+      if (y === 25 && x % 100 !== 0) out.push(c('mul-25', 1.7 + (x % 4 ? 0.4 : 0), x % 4   // múltiplo de 4: antes dividir y después los dos ceros
+        ? x + ' × 100 = ' + (100 * x) + ' → ' + (100 * x) + ' ÷ 4 = ' + p
+        : x + ' ÷ 4 = ' + (x / 4) + ' → ' + p));
       if (y === 11 && x >= 12 && x < 100 && x % 10 !== 0) {
         var t = Math.floor(x / 10), u = x % 10, s = t + u;
         out.push(c('mul-11', s > 9 ? 1.6 : 1.2, s > 9
@@ -215,6 +253,29 @@ const SEQMentalTips = (function () {
     return out;
   }
 
+  // Por partes (genérico): 40 × 6 y 7 × 6, o 27 × 10 y 27 × 3. Solo dos productos parciales.
+  // ×2, ×4, ×5, ×8, ×9, ×11 y ×25 tienen método propio.
+  function mulParts(a, b) {
+    var out = [], p = a * b;
+    function add(l1, r1, l2, r2, cost) {
+      var p1 = l1 * r1, p2 = l2 * r2;
+      out.push(c('mul-partes', cost(p1, p2), l1 + ' × ' + r1 + ' = ' + p1 + '; ' + l2 + ' × ' + r2 + ' = ' + p2 + ' → ' + p1 + ' + ' + p2 + ' = ' + p));
+    }
+    [[a, b], [b, a]].forEach(function (pr, idx) {
+      var x = pr[0], y = pr[1];
+      if ((idx === 1 && a === b) || x < 12 || x % 10 === 0) return;
+      if ((y === 3 || y === 6 || y === 7) && (x < 100 || (x < 1000 && nz(x) === 2))) {
+        var lead = places(x)[0], rest = x - lead;
+        add(lead, y, rest, y, function (p1, p2) { return 1.4 + 0.5 * carries(p1, p2); });
+      }
+      var u = y % 10, tens = y - u;
+      if (x < 100 && y >= 12 && y < 25 && u >= 1 && u <= 5) {
+        add(x, tens, x, u, function (p1, p2) { return 0.4 + (tens === 10 ? 0 : cDbl(x)) + 1.2 + cAdd(p1, p2); });
+      }
+    });
+    return out;
+  }
+
   // ---- divisiones (exactas: a = b·q) ----------------------------------------------------------
   function divCands(a, b) {
     var out = [], q = a / b;
@@ -247,21 +308,35 @@ const SEQMentalTips = (function () {
     return out;
   }
 
+  // En partes cómodas (genérico): primero el mayor múltiplo «de decenas» del divisor que cabe (se halla probando
+  // divisor × 10, × 20…, sin conocer la respuesta) y después lo que sobra, que ya es de tabla.
+  function divParts(a, b) {
+    if (!(b >= 3 && b <= 25 && b % 10 !== 0 && a >= 100 && a % b === 0)) return [];
+    var top = Math.floor(a / (b * 10)) * 10, first = b * top, rest = a - first, q = a / b;
+    if (!(q >= 11 && q <= 99 && rest > 0) || (b > 12 && q >= 50)) return [];
+    return [c('div-partes', 1.6 + (b > 9 ? 0.9 : 0) + (b > 12 ? 0.6 : 0),
+      first + ' ÷ ' + b + ' = ' + top + '; ' + rest + ' ÷ ' + b + ' = ' + (rest / b) + ' → ' + top + ' + ' + (rest / b) + ' = ' + q)];
+  }
+
   // ---- selección ------------------------------------------------------------------------------
   function isOp(op) { return !!op && Number.isInteger(op.a) && Number.isInteger(op.b) && Number.isFinite(op.answer) && op.a > 0 && op.b > 0; }
   function signOf(op) { var s = op.sign || op.type; return s === '-' ? MINUS : s; }
-  function candidates(op) {
-    var s = signOf(op), a = op.a, b = op.b, list, direct = directCost(op);
-    if (s === '+') list = sumCands(a, b);
-    else if (s === MINUS) list = a > b ? subCands(a, b) : [];
-    else if (s === '×') list = mulCands(a, b);
-    else if (s === '÷') list = divCands(a, b);
-    else list = [];
+  // Dos niveles: primero los atajos específicos; los métodos «por partes» solo cuando ninguno de ellos ahorra de verdad.
+  // `teach` (biblioteca): todos los métodos aplicables, sin filtros de utilidad; la autocomprobación se mantiene.
+  function candidates(op, teach) {
+    var s = signOf(op), a = op.a, b = op.b, list = [], parts = [], direct = directCost(op);
+    if (s === '+') { list = sumCands(a, b, teach); parts = sumParts(a, b, teach); }
+    else if (s === MINUS) list = a > b ? subCands(a, b, teach) : [];
+    else if (s === '×') { list = mulCands(a, b); parts = mulParts(a, b); }
+    else if (s === '÷') { list = divCands(a, b); parts = divParts(a, b); }
     // Autocomprobación: ningún truco sale si su último número no es la respuesta o si trae algo raro.
-    return list.filter(function (k) {
+    function usable(k) {
       var nums = k.calc.match(/\d+/g);
-      return nums && Number(nums[nums.length - 1]) === op.answer && !/NaN|undefined|Infinity|-\d/.test(k.calc) && k.cost <= direct - MIN_SAVING;
-    }).sort(function (x, y) { return x.cost - y.cost; });
+      return !!nums && Number(nums[nums.length - 1]) === op.answer && !/NaN|undefined|Infinity|-\d/.test(k.calc) && (!!teach || k.cost <= direct - MIN_SAVING);
+    }
+    var out = list.filter(usable);
+    if (teach || !out.length) out = out.concat(parts.filter(usable));
+    return out.sort(function (x, y) { return x.cost - y.cost; });
   }
   function recency(id, rec) { var i = rec.lastIndexOf(id); return i === -1 ? -1 : i; }   // -1: no mostrado; mayor = más reciente
   // Devuelve {id, group, name, rule, calc, cost} o null. `opts.recent`: ids mostrados hace poco (por defecto, la memoria del módulo).
@@ -283,33 +358,40 @@ const SEQMentalTips = (function () {
     var g = get(op);
     if (!g) return '';
     recent.push(g.id); if (recent.length > RECENT_MAX) recent.shift();
-    return '<div class="mental-tip"><span class="mt-label">TRUCO MENTAL</span><span class="mt-rule">' + esc(g.rule) + '</span><span class="mt-calc">' + esc(g.calc) + '</span></div>';
+    var calc = g.calc.replace(/ ([+×÷−=]) /g, ' $1 ');   // en pantallas estrechas se parte entre pasos, no dentro de una cuenta
+    return '<div class="mental-tip"><span class="mt-label">TRUCO MENTAL</span><span class="mt-rule">' + esc(g.rule) + '</span><span class="mt-calc">' + esc(calc) + '</span></div>';
   }
   function reset() { recent = []; }
 
-  // ---- biblioteca de la Ayuda -----------------------------------------------------------------
-  // [id del truco, ejemplos [a, signo, b]]. El texto de cada ejemplo lo calcula el mismo código que la tarjeta.
+  // ---- biblioteca de trucos ---------------------------------------------------------------------
+  // De lo básico a lo avanzado dentro de cada grupo, con las técnicas emparentadas juntas.
+  // [id del truco, ejemplos [a, signo, b], variante {id, a, signo, b}]. El texto lo calcula el mismo código que la tarjeta.
   var LIBRARY_IDS = [
-    ['sum-ceros', [[730, '+', 470]]], ['sum-redondeo', [[183, '+', 197]]],
-    ['res-ceros', [[910, '-', 570]]], ['res-compensar', [[352, '-', 98]]], ['res-redondear', [[1008, '-', 410]]], ['res-completar', [[100, '-', 37]]],
-    ['mul-ceros', [[67, '×', 800]]], ['mul-2', [[789, '×', 2]]], ['mul-4', [[37, '×', 4]]], ['mul-8-dup', [[245, '×', 8]]], ['mul-5', [[99, '×', 5]]],
-    ['mul-50', [[36, '×', 50]]], ['mul-25', [[36, '×', 25]]], ['mul-11', [[34, '×', 11], [78, '×', 11]]], ['mul-9', [[47, '×', 9]]],
-    ['mul-99', [[32, '×', 99]]], ['mul-101', [[34, '×', 101]]], ['mul-redondeo', [[32, '×', 19], [24, '×', 21]]], ['mul-factores', [[35, '×', 16]]], ['mul-cuadrado5', [[35, '×', 35], [75, '×', 75]]],
-    ['div-ceros10', [[340, '÷', 10]]], ['div-ceros', [[1960, '÷', 40]]], ['div-2', [[818, '÷', 2]]], ['div-4', [[728, '÷', 4]]], ['div-8', [[536, '÷', 8]]],
-    ['div-5', [[880, '÷', 5]]], ['div-25', [[1100, '÷', 25]]], ['div-factores', [[336, '÷', 12], [342, '÷', 6]]]
+    ['sum-ceros', [[1200, '+', 300]]], ['sum-partes', [[246, '+', 137]]], ['sum-redondeo', [[183, '+', 197], [347, '+', 103]]],
+    ['res-ceros', [[1500, '-', 200]]], ['res-completar', [[100, '-', 37], [1001, '-', 998]]], ['res-compensar', [[352, '-', 98], [352, '-', 102]]], ['res-redondear', [[1008, '-', 410], [1002, '-', 410]]],
+    ['mul-ceros', [[120, '×', 300]]], ['mul-partes', [[47, '×', 6], [27, '×', 13]]],
+    ['mul-2', [[789, '×', 2]]], ['mul-4', [[37, '×', 4]]], ['mul-8-dup', [[37, '×', 8]], ['mul-8-diez', 125, '×', 8]],
+    ['mul-5', [[48, '×', 5], [99, '×', 5]]], ['mul-50', [[36, '×', 50]]], ['mul-25', [[36, '×', 25], [23, '×', 25]]],
+    ['mul-9', [[47, '×', 9]]], ['mul-99', [[32, '×', 99]]], ['mul-101', [[34, '×', 101]]],
+    ['mul-11', [[34, '×', 11], [78, '×', 11]], ['mul-11b', 137, '×', 11]], ['mul-redondeo', [[32, '×', 19], [24, '×', 22]]], ['mul-factores', [[35, '×', 16]]], ['mul-cuadrado5', [[35, '×', 35]]],
+    ['div-ceros10', [[340, '÷', 10], [3500, '÷', 100]]], ['div-ceros', [[1960, '÷', 40]]], ['div-2', [[818, '÷', 2]]], ['div-4', [[728, '÷', 4]]], ['div-8', [[536, '÷', 8]]],
+    ['div-5', [[880, '÷', 5]]], ['div-25', [[1100, '÷', 25]]], ['div-partes', [[156, '÷', 3], [672, '÷', 24]]], ['div-factores', [[336, '÷', 12], [342, '÷', 6]]]
   ];
   function mk(a, s, b) { var sg = s === '-' ? MINUS : s; return { a: a, b: b, sign: s, type: s, answer: s === '+' ? a + b : s === '-' ? a - b : s === '×' ? a * b : a / b, text: a + ' ' + sg + ' ' + b }; }
-  // Devuelve [{group, items: [{id, name, rule, examples: [{text, answer, calc}]}]}], en el orden Sumas, Restas, Multiplicaciones, Divisiones.
+  function example(id, a, s, b) {
+    var op = mk(a, s, b), all = candidates(op, true).filter(function (z) { return z.id === id; });
+    var k = all.filter(function (z) { return z.calc.indexOf(a + ' ') === 0; })[0] || all[0];   // si hay dos órdenes, el que empieza como se lee
+    return k ? { text: op.text, answer: op.answer, calc: k.calc, line: k.calc.indexOf(op.text) === 0 ? k.calc : op.text + ' → ' + k.calc } : null;
+  }
+  // Devuelve [{group, items: [{id, name, rule, examples: [{text, answer, calc, line}], alt?: {id, rule, example}}]}], en el orden Sumas, Restas, Multiplicaciones, Divisiones.
   function library() {
     var groups = [], by = {};
     LIBRARY_IDS.forEach(function (e) {
       var t = TRICKS[e[0]];
       if (!by[t.group]) { by[t.group] = { group: t.group, items: [] }; groups.push(by[t.group]); }
-      var examples = e[1].map(function (x) {
-        var op = mk(x[0], x[1], x[2]), k = candidates(op).filter(function (z) { return z.id === e[0]; })[0];
-        return k ? { text: op.text, answer: op.answer, calc: k.calc, line: k.calc.indexOf(op.text) === 0 ? k.calc : op.text + ' → ' + k.calc } : null;
-      }).filter(Boolean);
-      by[t.group].items.push({ id: e[0], name: t.name, rule: t.rule, examples: examples });
+      var item = { id: e[0], name: t.name, rule: t.rule, examples: e[1].map(function (x) { return example(e[0], x[0], x[1], x[2]); }).filter(Boolean) };
+      if (e[2]) item.alt = { id: e[2][0], rule: TRICKS[e[2][0]].rule, example: example(e[2][0], e[2][1], e[2][2], e[2][3]) };
+      by[t.group].items.push(item);
     });
     return groups;
   }

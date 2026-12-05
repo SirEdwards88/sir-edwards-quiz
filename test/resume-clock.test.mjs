@@ -112,3 +112,20 @@ test('Lucidez Fase II: salir durante «Memoriza» repinta la pregunta como reanu
   t.leaveAndReturn();
   assert.deepEqual(t.calls(), [['lucidez', false, true]]);
 });
+
+test('salir justo al agotarse el tiempo: al volver se resuelve (Fondo cuenta el fallo; Turbo cierra), nunca queda sin reloj', () => {
+  for (const classic of [true, false]) {
+    const { ctx, calls } = setup();
+    let finished = 0;
+    ctx.finishGame = () => { finished++; };
+    ctx.isMentalClassicGame = () => classic;
+    ctx.mentalCalcEndTime = ctx.Date.now() - 5;
+    ctx.currentGame = { mode: 'mental_calc', answered: false };
+    ctx.pauseActiveGameTimers();
+    ctx.mentalCalcTimer = null; ctx.mentalCalcEndTime = 0;
+    ctx.switchTab('game');
+    if (classic) assert.deepEqual(calls, [['mc', true, 0]]); else assert.equal(finished, 1);
+    ctx.switchTab('game');
+    assert.equal(calls.length + finished, 1, 'una sola vez');
+  }
+});

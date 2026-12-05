@@ -49,25 +49,25 @@
 <!-- Tipografía: Playfair Display para el "display" institucional (nombre de la
      app / títulos), Inter para toda la interfaz funcional. Alojadas en la propia app
      (styles/fonts.css, assets/fonts/): funcionan sin conexión y no dependen de Google. -->
-<link rel="stylesheet" href="styles/fonts.css?v=554">
+<link rel="stylesheet" href="styles/fonts.css?v=555">
 <link rel="preload" href="assets/fonts/inter-latin.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="styles/main.css?v=554">
+<link rel="stylesheet" href="styles/main.css?v=555">
 <!-- v1.4: estilos de la capa online (cuenta, migración, ranking). Solo clases .seq-* -->
-<link rel="stylesheet" href="styles/online.css?v=554">
-<link rel="stylesheet" href="styles/results-frame.css?v=554">
-<link rel="stylesheet" href="styles/visual-2-3.css?v=554">
-<link rel="stylesheet" href="styles/light-refresh.css?v=554">
-<link rel="stylesheet" href="styles/encargos.css?v=554">
-<link rel="stylesheet" href="styles/encargos-intro.css?v=554">
-<link rel="stylesheet" href="styles/duel-intro.css?v=554">
-<link rel="stylesheet" href="styles/duel-invites.css?v=554">
-<link rel="stylesheet" href="styles/duel-tour.css?v=554">
-<link rel="stylesheet" href="styles/help.css?v=554">
-<link rel="stylesheet" href="styles/sir-events.css?v=554">
-<link rel="stylesheet" href="styles/sir-interrupt.css?v=554">
-<link rel="stylesheet" href="styles/reward-toast.css?v=554">
-<link rel="stylesheet" href="styles/theme.css?v=554">
-<link rel="stylesheet" href="styles/privacy.css?v=554">
+<link rel="stylesheet" href="styles/online.css?v=555">
+<link rel="stylesheet" href="styles/results-frame.css?v=555">
+<link rel="stylesheet" href="styles/visual-2-3.css?v=555">
+<link rel="stylesheet" href="styles/light-refresh.css?v=555">
+<link rel="stylesheet" href="styles/encargos.css?v=555">
+<link rel="stylesheet" href="styles/encargos-intro.css?v=555">
+<link rel="stylesheet" href="styles/duel-intro.css?v=555">
+<link rel="stylesheet" href="styles/duel-invites.css?v=555">
+<link rel="stylesheet" href="styles/duel-tour.css?v=555">
+<link rel="stylesheet" href="styles/help.css?v=555">
+<link rel="stylesheet" href="styles/sir-events.css?v=555">
+<link rel="stylesheet" href="styles/sir-interrupt.css?v=555">
+<link rel="stylesheet" href="styles/reward-toast.css?v=555">
+<link rel="stylesheet" href="styles/theme.css?v=555">
+<link rel="stylesheet" href="styles/privacy.css?v=555">
 
 </head>
 <body class="on-home">
@@ -1144,74 +1144,75 @@ try {
 <!-- Fase 2: datos y constantes extraidos a modulos, cargados como scripts
      clasicos (no ES Modules) para conservar el scope global compartido con
      el script principal, sin convertir todavia la app a ES Modules. -->
-<script src="src/data/ui-maps.js?v=554"></script>
-<script src="src/data/questions.js?v=554"></script>
-<script src="src/data/questions-retired.js?v=554"></script>
-<script src="src/data/phrases.js?v=554"></script>
-<script src="src/data/duel-phrases.js?v=554"></script>
-<script src="src/data/rivalry-phrases.js?v=554"></script>
-<script src="src/utils/rivalry.js?v=554"></script>
-<script src="src/data/lucidez.js?v=554"></script>
-<script src="src/data/medals.js?v=554"></script>
+<script src="src/data/ui-maps.js?v=555"></script>
+<script src="src/data/questions.js?v=555"></script>
+<script src="src/data/questions-retired.js?v=555"></script>
+<script src="src/data/phrases.js?v=555"></script>
+<script src="src/data/duel-phrases.js?v=555"></script>
+<script src="src/data/rivalry-phrases.js?v=555"></script>
+<script src="src/utils/rivalry.js?v=555"></script>
+<script src="src/data/lucidez.js?v=555"></script>
+<script src="src/data/medals.js?v=555"></script>
 <!-- Prompt 3 — Fase C: sistema de avatares compartido (window.SEQAvatars). Debe
      cargarse antes de src/online/online.js y src/online/duels.js: ambos lo
      consumen en vez de mantener cada uno su propia copia de la lista. -->
-<script src="src/data/avatars.js?v=554"></script>
-<script src="src/share/share-card.js?v=554"></script>
+<script src="src/data/avatars.js?v=555"></script>
+<script src="src/share/share-card.js?v=555"></script>
 
 <!-- Fase 3 (Lote 3A): motor de coincidencia de respuestas extraido a
      src/utils/matching.js, mismo criterio que la Fase 2 (script clasico,
      sin ES Modules todavia). -->
-<script src="src/utils/matching.js?v=554"></script>
-<script src="src/utils/review-batch.js?v=554"></script>
-<script src="src/utils/records-reset.js?v=554"></script>
-<script src="src/utils/answer-alias.js?v=554"></script>
-<script src="src/utils/lucidez-select.js?v=554"></script>
-<script src="src/state/lucidez-bag.js?v=554"></script>
-<script src="src/state/timetrial-bag.js?v=554"></script>
-<script src="src/utils/encargos-core.js?v=554"></script>
-<script src="src/utils/encargos-progress.js?v=554"></script>
-<script src="src/state/encargos.js?v=554"></script>
-<script src="src/data/encargos-phrases.js?v=554"></script>
-<script src="src/ui/encargos-ui.js?v=554"></script>
-<script src="src/utils/phrase-tics.js?v=554"></script>
-<script src="src/data/named-phrases.js?v=554"></script>
-<script src="src/utils/named-phrases.js?v=554"></script>
-<script src="src/utils/encargos-intro-core.js?v=554"></script>
-<script src="src/data/encargos-intro-phrases.js?v=554"></script>
-<script src="src/ui/encargos-intro.js?v=554"></script>
-<script src="src/ui/lucidez-unlock.js?v=554"></script>
-<script src="src/ui/advance.js?v=554"></script>
-<script src="src/utils/duel-forfeit.js?v=554"></script>
-<script src="src/data/duel-tour-steps.js?v=554"></script>
-<script src="src/ui/duel-tour.js?v=554"></script>
-<script src="src/ui/duel-intro.js?v=554"></script>
-<script src="src/data/help.js?v=554"></script>
-<script src="src/ui/help.js?v=554"></script>
-<script src="src/data/home-quotes.js?v=554"></script>
-<script src="src/ui/home-quote.js?v=554"></script>
-<script src="src/utils/sir-events.js?v=554"></script>
-<script src="src/data/sir-questions.js?v=554"></script>
-<script src="src/utils/sir-interrupt.js?v=554"></script>
-<script src="src/ui/sir-interrupt.js?v=554"></script>
-<script src="src/ui/sir-events-ui.js?v=554"></script>
-<script src="src/state/sir-events.js?v=554"></script>
-<script src="src/utils/sudden-progression.js?v=554"></script>
-<script src="src/utils/fail-rescue.js?v=554"></script>
-<script src="src/state/bag-return.js?v=554"></script>
-<script src="src/utils/mental-calc.js?v=554"></script>
-<script src="src/utils/mental-classic.js?v=554"></script>
-<script src="src/utils/mental-tips.js?v=554"></script>
-<script src="src/ui/mental-classic-ui.js?v=554"></script>
-<script src="src/ui/mental-menu.js?v=554"></script>
-<script src="src/ui/level-up.js?v=554"></script>
+<script src="src/utils/matching.js?v=555"></script>
+<script src="src/utils/review-batch.js?v=555"></script>
+<script src="src/utils/records-reset.js?v=555"></script>
+<script src="src/utils/answer-alias.js?v=555"></script>
+<script src="src/utils/lucidez-select.js?v=555"></script>
+<script src="src/state/lucidez-bag.js?v=555"></script>
+<script src="src/state/timetrial-bag.js?v=555"></script>
+<script src="src/utils/encargos-core.js?v=555"></script>
+<script src="src/utils/encargos-progress.js?v=555"></script>
+<script src="src/state/encargos.js?v=555"></script>
+<script src="src/data/encargos-phrases.js?v=555"></script>
+<script src="src/ui/encargos-ui.js?v=555"></script>
+<script src="src/utils/phrase-tics.js?v=555"></script>
+<script src="src/data/named-phrases.js?v=555"></script>
+<script src="src/utils/named-phrases.js?v=555"></script>
+<script src="src/utils/encargos-intro-core.js?v=555"></script>
+<script src="src/data/encargos-intro-phrases.js?v=555"></script>
+<script src="src/ui/encargos-intro.js?v=555"></script>
+<script src="src/ui/lucidez-unlock.js?v=555"></script>
+<script src="src/ui/advance.js?v=555"></script>
+<script src="src/utils/duel-forfeit.js?v=555"></script>
+<script src="src/data/duel-tour-steps.js?v=555"></script>
+<script src="src/ui/duel-tour.js?v=555"></script>
+<script src="src/ui/duel-intro.js?v=555"></script>
+<script src="src/data/help.js?v=555"></script>
+<script src="src/ui/help.js?v=555"></script>
+<script src="src/data/home-quotes.js?v=555"></script>
+<script src="src/ui/home-quote.js?v=555"></script>
+<script src="src/utils/sir-events.js?v=555"></script>
+<script src="src/data/sir-questions.js?v=555"></script>
+<script src="src/utils/sir-interrupt.js?v=555"></script>
+<script src="src/ui/sir-interrupt.js?v=555"></script>
+<script src="src/ui/sir-events-ui.js?v=555"></script>
+<script src="src/state/sir-events.js?v=555"></script>
+<script src="src/utils/sudden-progression.js?v=555"></script>
+<script src="src/utils/fail-rescue.js?v=555"></script>
+<script src="src/state/bag-return.js?v=555"></script>
+<script src="src/utils/mental-calc.js?v=555"></script>
+<script src="src/utils/mental-resume.js?v=555"></script>
+<script src="src/utils/mental-classic.js?v=555"></script>
+<script src="src/utils/mental-tips.js?v=555"></script>
+<script src="src/ui/mental-classic-ui.js?v=555"></script>
+<script src="src/ui/mental-menu.js?v=555"></script>
+<script src="src/ui/level-up.js?v=555"></script>
 
 <!-- Fase 3 (Lote 3B): nucleo algoritmico de Duelo extraido a
      src/utils/duel.js, mismo criterio que el resto (script clasico, sin
      ES Modules todavia). Las dependencias compartidas con otros modos
      (arrangeStandardBlock, generateLucidezMentalOp)
      permanecen en este script principal, sin moverse en este lote. -->
-<script src="src/utils/duel.js?v=554"></script>
+<script src="src/utils/duel.js?v=555"></script>
 
 <!-- Fase 3 (Lote 3C): defaults, migracion y saneamiento del Store
      extraidos a src/utils/store.js, mismo criterio que el resto (script
@@ -1223,75 +1224,75 @@ try {
      getLevelData) y las 8 funciones de persistencia real (loadStore,
      saveStore...) permanecen en este script principal,
      sin moverse en este lote. -->
-<script src="src/utils/store.js?v=554"></script>
+<script src="src/utils/store.js?v=555"></script>
 
 <!-- Fase 4B: fachada de estado de solo lectura (getStore/getCurrentGame),
      mismo criterio que el resto (script clasico, sin ES Modules todavia).
      No copia, no transforma, no cachea. Ver src/state/read-facade.js. -->
-<script src="src/state/read-facade.js?v=554"></script>
+<script src="src/state/read-facade.js?v=555"></script>
 
-<script src="src/utils/streak-xp.js?v=554"></script>
+<script src="src/utils/streak-xp.js?v=555"></script>
 <!-- Fase 4C: helpers minimos de escritura (pushCapped, resetStreak) para
      eliminar 2 duplicaciones reales concretas -- no un sistema de
      mutaciones. Ver src/state/write-helpers.js y CHANGELOG_FASE4C.md. -->
-<script src="src/state/write-helpers.js?v=554"></script>
+<script src="src/state/write-helpers.js?v=555"></script>
 
 <!-- v1.4: capa online (cuenta Google, sincronización, migración, ranking).
      config.js es PÚBLICO (URL del Worker + Client ID de Google); si está
      vacío, la capa online queda desactivada y la app es idéntica a la v1.3.
      online.js solo usa el store/funciones del juego en tiempo de ejecución. -->
-<script src="src/ui/install-app.js?v=554"></script>
-<script src="src/share/invite.js?v=554"></script>
-<script src="src/ui/reward-toast.js?v=554"></script>
-<script src="src/ui/privacy.js?v=554"></script>
-<script src="src/ui/terms.js?v=554"></script>
-<script src="src/ui/a11y.js?v=554"></script>
-<script src="src/ui/feedback-scroll.js?v=554"></script>
-<script src="src/utils/version-scheme.js?v=554"></script>
-<script src="src/ui/changelog-fold.js?v=554"></script>
-<script src="src/ui/replay.js?v=554"></script>
-<script src="src/ui/back-nav.js?v=554"></script>
-<script src="src/ui/game-fx.js?v=554"></script>
-<script src="src/ui/last-life.js?v=554"></script>
-<script src="src/ui/hitos.js?v=554"></script>
-<script src="src/ui/achievements.js?v=554"></script>
-<script src="src/ui/stats-extra.js?v=554"></script>
-<script src="src/ui/name-prompt.js?v=554"></script>
-<script src="src/ui/intro.js?v=554"></script>
-<script src="src/ui/update-notes.js?v=554"></script>
-<script src="src/ui/mode-badges.js?v=554"></script>
-<script src="src/ui/lucidez-ui.js?v=554"></script>
-<script src="src/ui/sabias.js?v=554"></script>
-<script src="src/ui/icons.js?v=554"></script>
-<script src="src/online/config.js?v=554"></script>
-<script src="src/share/share-link.js?v=554"></script>
-<script src="src/online/account-cleanup.js?v=554"></script>
+<script src="src/ui/install-app.js?v=555"></script>
+<script src="src/share/invite.js?v=555"></script>
+<script src="src/ui/reward-toast.js?v=555"></script>
+<script src="src/ui/privacy.js?v=555"></script>
+<script src="src/ui/terms.js?v=555"></script>
+<script src="src/ui/a11y.js?v=555"></script>
+<script src="src/ui/feedback-scroll.js?v=555"></script>
+<script src="src/utils/version-scheme.js?v=555"></script>
+<script src="src/ui/changelog-fold.js?v=555"></script>
+<script src="src/ui/replay.js?v=555"></script>
+<script src="src/ui/back-nav.js?v=555"></script>
+<script src="src/ui/game-fx.js?v=555"></script>
+<script src="src/ui/last-life.js?v=555"></script>
+<script src="src/ui/hitos.js?v=555"></script>
+<script src="src/ui/achievements.js?v=555"></script>
+<script src="src/ui/stats-extra.js?v=555"></script>
+<script src="src/ui/name-prompt.js?v=555"></script>
+<script src="src/ui/intro.js?v=555"></script>
+<script src="src/ui/update-notes.js?v=555"></script>
+<script src="src/ui/mode-badges.js?v=555"></script>
+<script src="src/ui/lucidez-ui.js?v=555"></script>
+<script src="src/ui/sabias.js?v=555"></script>
+<script src="src/ui/icons.js?v=555"></script>
+<script src="src/online/config.js?v=555"></script>
+<script src="src/share/share-link.js?v=555"></script>
+<script src="src/online/account-cleanup.js?v=555"></script>
 <!-- v2.0: combinación de datos de jugador (mismo código que el servidor) y su sincronización -->
-<script src="src/utils/sync-merge.js?v=554"></script>
-<script src="src/online/data-sync.js?v=554"></script>
-<script src="src/online/online.js?v=554"></script>
+<script src="src/utils/sync-merge.js?v=555"></script>
+<script src="src/online/data-sync.js?v=555"></script>
+<script src="src/online/online.js?v=555"></script>
 <!-- A3.2c: términos, cuenta sancionada, bloqueados y nombres que abren ficha -->
-<script src="src/online/moderation.js?v=554"></script>
+<script src="src/online/moderation.js?v=555"></script>
 <!-- v1.5: Amigos, Duelo online y Retos. El servidor decide preguntas, tiempo, aciertos y ganador. -->
-<script src="src/state/result-heard.js?v=554"></script>
-<script src="src/state/multi-result.js?v=554"></script>
-<script src="src/online/reto-fx.js?v=554"></script>
-<script src="src/online/duel-invite-link.js?v=554"></script>
-<script src="src/online/duels.js?v=554"></script>
+<script src="src/state/result-heard.js?v=555"></script>
+<script src="src/state/multi-result.js?v=555"></script>
+<script src="src/online/reto-fx.js?v=555"></script>
+<script src="src/online/duel-invite-link.js?v=555"></script>
+<script src="src/online/duels.js?v=555"></script>
 <!-- 2.1: Duelo por apuestas, ELO PvP, Rankings y estadísticas de Duelos (solo presentación; decide el servidor) -->
-<script src="src/online/duels-v21.js?v=554"></script>
-<script src="src/online/multi-duels.js?v=554"></script>
-<script src="src/online/multi-invite-link.js?v=554"></script>
+<script src="src/online/duels-v21.js?v=555"></script>
+<script src="src/online/multi-duels.js?v=555"></script>
+<script src="src/online/multi-invite-link.js?v=555"></script>
 <!-- 1.0: invitaciones unificadas de Duelos (pantalla «Invitar jugadores», sala de espera) -->
-<script src="src/online/duel-invites.js?v=554"></script>
-<script src="src/online/multi-stakes.js?v=554"></script>
+<script src="src/online/duel-invites.js?v=555"></script>
+<script src="src/online/multi-stakes.js?v=555"></script>
 <!-- 2.3: ficha pública de un jugador (resumen, récords, PvP y solicitud de amistad) -->
-<script src="src/online/player-profile.js?v=554"></script>
-<script src="src/online/player-menu.js?v=554"></script>
-<script src="src/online/inbox.js?v=554"></script>
-<script src="src/online/push.js?v=554"></script>
+<script src="src/online/player-profile.js?v=555"></script>
+<script src="src/online/player-menu.js?v=555"></script>
+<script src="src/online/inbox.js?v=555"></script>
+<script src="src/online/push.js?v=555"></script>
 <!-- Audio: sonidos del juego (src/audio/audio.js) -->
-<script src="src/audio/audio.js?v=554"></script>
+<script src="src/audio/audio.js?v=555"></script>
 
 <script>
 function closeWelcomeModal() {
@@ -2411,14 +2412,18 @@ function saveCurrentGame() {
     if (!mentalCalcEndTime) return;
     if (currentGame.variant === 'classic') { // Fondo: se guarda con el reloj de la operación en pausa (ver SEQMentalClassic.pack)
       // También se guarda con 0 vidas mientras se lee el truco («Entendido» pendiente): al reabrir, la partida se cierra y se cuenta, no se reanuda.
-      if (SEQMentalClassic.isResumable(currentGame) || SEQMentalClassic.isPendingClose(currentGame)) store.savedGame = SEQMentalClassic.pack(currentGame, currentMentalOp, mentalCalcEndTime - Date.now());
+      if (SEQMentalClassic.isResumable(currentGame) || SEQMentalClassic.isPendingClose(currentGame)) {
+        store.savedGame = SEQMentalClassic.pack(currentGame, currentMentalOp, mentalCalcEndTime - Date.now());
+        store.savedGame.mentalSession = SEQMentalResume.pack(mentalCalcSession);
+      }
       return;
     }
     store.savedGame = {
       ...currentGame,
       mentalCalcEndTime,
       mentalCalcSecondsLeft,
-      currentMentalOp
+      currentMentalOp,
+      mentalSession: SEQMentalResume.pack(mentalCalcSession)
     };
     return;
   }
@@ -2720,7 +2725,11 @@ function restoreSavedGame() {
     const savedOp = saved.currentMentalOp;
     const hasValidOp = savedOp && typeof savedOp.text === 'string' && Number.isFinite(savedOp.answer) &&
       typeof savedOp.tier === 'string' && Number.isFinite(savedOp.startedAt);
-    currentMentalOp = hasValidOp ? savedOp : null;
+    // Una operación guardada ya contestada está contabilizada: no se repite, sale la siguiente.
+    const answered = !!saved.answered;
+    currentMentalOp = hasValidOp && !answered ? savedOp : null;
+    if (answered) currentGame.currentIdx++;
+    mentalCalcSession = SEQMentalResume.unpack(saved.mentalSession, { total: saved.total, op: savedOp, answered });
 
     clearCardThemeClasses();
     document.getElementById('main-card-container').classList.add('theme-mentalcalc');
@@ -2735,7 +2744,8 @@ function restoreSavedGame() {
     }
 
     switchTab('game');
-    renderQuestion(hasValidOp);
+    renderQuestion(!!currentMentalOp);
+    saveStore();
 
     if (mentalCalcTimer) clearInterval(mentalCalcTimer);
     const updateTimer = () => {
@@ -5189,6 +5199,7 @@ function runMentalCalcTimer(classic) {
   };
 
   updateTimer();
+  if (!classic && !mentalCalcEndTime) return; // Turbo ya cerrado en la primera comprobación: sin intervalo que lo cierre otra vez
   mentalCalcTimer = setInterval(updateTimer, 100);
 }
 
@@ -5292,11 +5303,11 @@ function checkMentalCalcAnswer(timedOut = false) {
     finishGame(false, false);
     return;
   }
-  const raw = document.getElementById('ans-input').value.trim().replace(',', '.');
-  const userVal = Number(raw);
-  // Validación estricta: parseFloat() aceptaría "25abc" como 25, así que
-  // exigimos que la cadena completa sea un número válido (sin restos de texto).
-  const correct = !timedOut && raw !== '' && /^-?\d+(\.\d+)?$/.test(raw) && Number.isFinite(userVal) && userVal === currentMentalOp.answer;
+  // Validación estricta (la misma que usa la autocomprobación): la cadena entera debe ser un número.
+  const userVal = SEQMentalResume.parseAnswer(document.getElementById('ans-input').value);
+  if (!timedOut && !Number.isFinite(userVal)) return; // Intro con el campo vacío o con texto no válido: no cuenta como fallo
+  const correct = !timedOut && userVal === currentMentalOp.answer;
+  const game = currentGame, op = currentMentalOp; // las transiciones diferidas solo valen para esta partida y operación
   currentGame.answered = true;
   currentGame.total++;
 
@@ -5367,7 +5378,7 @@ function checkMentalCalcAnswer(timedOut = false) {
         scheduleModeFinish(() => finishGame(false, false), SEQMentalClassic.FAIL_AUTO_MS);
         fb.onclick = () => { fb.onclick = null; flushPendingModeFinish(); }; // un toque en el aviso pasa ya al resultado
       } else {
-        const seguir = (ev) => { if (tapTooSoon(ev)) return; clearTimeout(seguirTimer); fb.onclick = null; if (isMentalClassicGame() && currentGame.answered && mentalCalcTimer !== null) nextQuestion(); };
+        const seguir = (ev) => { if (tapTooSoon(ev)) return; clearTimeout(seguirTimer); if (currentGame !== game || currentMentalOp !== op) return; fb.onclick = null; if (isMentalClassicGame() && currentGame.answered && mentalCalcTimer !== null) nextQuestion(); };
         const seguirTimer = setTimeout(seguir, SEQMentalClassic.FAIL_AUTO_MS);
         fb.onclick = seguir;
       }
@@ -5383,7 +5394,10 @@ function checkMentalCalcAnswer(timedOut = false) {
       mentalCalcEndTime = 0;
       mentalCalcSecondsLeft = 0;
       updateMentalCalcHeader();
+      // Se guarda como partida ya agotada: si la app se cierra en esta espera, al volver se cierra y se cuenta (no se repite la operación).
+      mentalCalcEndTime = Date.now();
       saveStore();
+      mentalCalcEndTime = 0;
       document.getElementById('btn-check').style.display = 'none';
       document.getElementById('btn-next').style.display = 'none';
       scheduleModeFinish(() => finishGame(false, false), 900);
@@ -5400,7 +5414,7 @@ function checkMentalCalcAnswer(timedOut = false) {
   saveStore();
 
   setTimeout(() => {
-    if (currentGame.mode === 'mental_calc' && currentGame.answered && mentalCalcTimer !== null) {
+    if (currentGame === game && currentMentalOp === op && currentGame.mode === 'mental_calc' && currentGame.answered && mentalCalcTimer !== null) {
       nextQuestion();
     }
   }, avanceMs);
@@ -6953,21 +6967,23 @@ document.getElementById('ans-input').addEventListener('keydown', function(event)
 document.getElementById('ans-input').addEventListener('input', function() {
   if (currentGame.mode !== 'mental_calc' || currentGame.answered || !currentMentalOp) return;
   clearTimeout(mentalCalcAutoCheckTimer);
-  const raw = this.value.trim().replace(',', '.');
-  if (raw === '' || raw === '-') return;
-  const digitsTyped = raw.replace(/^-/, '').replace('.', '').length;
-  const digitsExpected = String(Math.abs(currentMentalOp.answer)).length;
+  const value = SEQMentalResume.parseAnswer(this.value);
+  if (!Number.isFinite(value)) return; // vacío o a medio escribir: todavía no hay nada que comprobar
   // Solo se dispara la comprobación rápida (250ms) cuando lo escrito ya
   // coincide exactamente con la respuesta correcta: así, si el jugador
-  // completa el nº de dígitos esperado pero con un error (p.ej. escribe
-  // "126" en vez de "125"), no se le penaliza por una pulsación accidental
-  // sin darle tiempo real a corregirla; en ese caso se usa la misma
-  // ventana amplia (1200ms) que cuando aún no ha terminado de escribir.
-  const numValue = parseFloat(raw);
-  const isExactMatch = !isNaN(numValue) && numValue === currentMentalOp.answer;
-  const delay = isExactMatch ? 250 : 1200;
+  // escribe algo con un error (p.ej. "126" en vez de "125"), no se le
+  // penaliza por una pulsación accidental sin darle tiempo real a
+  // corregirla (1200ms). El nº de cifras de la solución no interviene.
+  const isExactMatch = value === currentMentalOp.answer;
+  // Una respuesta correcta escrita justo antes de agotarse el reloj se comprueba antes de que venza.
+  const delay = isExactMatch ? Math.max(0, Math.min(250, (mentalCalcEndTime || Infinity) - Date.now() - 50)) : 1200;
+  const game = currentGame, op = currentMentalOp;
   mentalCalcAutoCheckTimer = setTimeout(() => {
-    if (currentGame.mode === 'mental_calc' && !currentGame.answered) checkAnswer();
+    if (currentGame !== game || currentMentalOp !== op || game.answered || game.mode !== 'mental_calc') return;
+    if (!document.getElementById('view-game').classList.contains('active')) return;
+    // Sin pasar por el antirrebote de checkAnswer() (podría anularla), pero marcando la acción para el «toque para seguir».
+    lastGameActionTs = Date.now();
+    checkMentalCalcAnswer();
   }, delay);
 });
 
@@ -7472,6 +7488,6 @@ window.addEventListener('appinstalled', () => {
   hidePwaHint();
 });
 </script>
-<script src="src/ui/resume-clock.js?v=554"></script>
+<script src="src/ui/resume-clock.js?v=555"></script>
 </body>
 </html>

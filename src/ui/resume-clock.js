@@ -90,6 +90,13 @@
         // La velocidad de la operación en curso se mide desde que se mostró, sin contar el rato en el menú.
         if (currentMentalOp && Number.isFinite(currentMentalOp.startedAt)) currentMentalOp.startedAt += away;
         runMentalCalcTimer(isMentalClassicGame());
+        // Una respuesta que quedó escrita sin comprobar vuelve a programarse.
+        var inp = $('ans-input');
+        if (!currentGame.answered && inp && inp.value) inp.dispatchEvent(new Event('input'));
+      } else if (p.mc === 0 && !mentalCalcTimer && currentGame.mode === 'mental_calc' && !currentGame.answered) {
+        // Se salió justo al agotarse el tiempo: se resuelve ahora (si no, quedaría sin reloj y sin límite).
+        if (isMentalClassicGame()) { mentalCalcEndTime = now; runMentalCalcTimer(true); }
+        else finishGame(false, false);
       }
       if (p.l3 !== undefined && !lucidezPhase3Timer && currentGame.mode === 'lucidez_mental' && p.l3 > 0) {
         lucidezPhase3EndTime = now + p.l3;

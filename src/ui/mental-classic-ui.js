@@ -205,7 +205,7 @@
     if (!SEQMentalClassic.isResumable(saved)) {
       // Sin vidas: la partida ya estaba perdida y su cierre no llegó a ejecutarse. Se cierra (y se cuenta) ahora.
       currentGame.lives = 0;
-      mentalCalcSession = SEQMentalCalc.createSession();
+      mentalCalcSession = SEQMentalCalc.createSession();   // solo se cierra: no hay más operaciones
       currentMentalOp = null;
       clearCardThemeClasses();
       document.getElementById('main-card-container').classList.add('theme-mentalcalc');
@@ -213,7 +213,8 @@
       finish();
       return true;
     }
-    mentalCalcSession = SEQMentalCalc.createSession();
+    // La progresión y la memoria del generador siguen donde estaban (también en partidas guardadas antes: src/utils/mental-resume.js).
+    mentalCalcSession = SEQMentalResume.unpack(saved.mentalSession, { total: saved.total, op: saved.currentMentalOp, answered: saved.answered });
     var hasOp = !!u.op;
     currentMentalOp = hasOp ? u.op : null;
     mentalCalcEndTime = Date.now() + u.remainingMs;
@@ -227,6 +228,7 @@
 
     switchTab('game');
     renderQuestion(hasOp);
+    saveStore();
     runMentalCalcTimer(true);
     updateResumeButton();
     return true;
