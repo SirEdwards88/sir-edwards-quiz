@@ -104,6 +104,7 @@ function getDefaultStore() {
     // 2.2 Encargos semanales: progreso de la semana en curso y claves de recompensa ya cobradas (ver src/state/encargos.js).
     encargos: null,
     encargosClaimed: [],
+    encargosOwn: [], // claves cuya XP sumó este dispositivo (local; ver src/state/encargos.js)
     // Duelo: códigos de reto ya jugados como retador (joiner), para que
     // repetir un mismo reto no vuelva a contar en duelStats/logros — solo
     // la primera vez que se juega un código da estadísticas. Independiente
@@ -201,6 +202,7 @@ function sanitizeStore(s) {
   s.lastQuestionInBag = asPlainObject(s.lastQuestionInBag);
   // 2.2 Encargos: formato mínimo aquí (el contenido se valida al usarlo, en src/state/encargos.js).
   s.encargosClaimed = asArray(s.encargosClaimed).filter(k => typeof k === 'string' && k.length <= 40).slice(-120);
+  s.encargosOwn = asArray(s.encargosOwn).filter(k => typeof k === 'string' && k.length <= 40).slice(-40);
   s.encargos = (s.encargos && typeof s.encargos === 'object' && !Array.isArray(s.encargos) && typeof s.encargos.w === 'string')
     ? Object.assign({ w: s.encargos.w.slice(0, 10), p: asPlainObject(s.encargos.p) }, s.encargos.s ? { s: asPlainObject(s.encargos.s) } : null) : null;
 

@@ -57,6 +57,13 @@ El Worker (fuera de este repo) tiene su propia copia del banco de preguntas (cor
 Los Retos por modo (2.0) los corrige el servidor (`src/reto-modes.js` del backend); `src/utils/matching.js` y `src/utils/answer-alias.js` (la guarda contra respuestas que son otro distractor del banco) tienen copia literal allí.
 Igual con `src/utils/sync-merge.js`: debe ser el mismo texto que `src/sync-merge.js` del backend.
 
+## Sincronización y red (cierre de la 1.0)
+- `api()` de `src/online/online.js` **no** usa `cache: 'no-store'`: repetía la consulta previa de CORS antes de cada llamada. Lo
+  compensa el Worker, que responde siempre `no-store`.
+- `store.encargosOwn` (local, no se sincroniza): claves de Encargos cuya XP sumó este dispositivo. Viaja como `weekly_own` y evita
+  pagar dos veces la misma recompensa. Cualquier vía nueva que dé XP de Encargos debe anotarla ahí.
+- **Backend y funcionalidades de la 1.0 cerrados el 05/12/2026:** solo incidencias reales de los testers.
+
 ## Producto (decisiones cerradas de la 2.0)
 - «Lucidez Mental» es un modo secreto: no se nombra antes de desbloquearlo (10 Fragmentos de Mente). Textos misteriosos hasta entonces.
 - No existe el «Duelo por código» (retirado): solo Duelo online (en directo, con amigos, 20 preguntas) y Retos (asíncronos, con plazo,

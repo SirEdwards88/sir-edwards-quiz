@@ -139,7 +139,7 @@
   function wipeLocalEncargos() {
     try {
       // Preguntas de Sir Edwards: su estado también es de la cuenta anterior y no se hereda.
-      if (typeof store === 'object' && store) { delete store.encargos; store.encargosClaimed = []; store.sirq = null; store.sirGames = 0; store.sirAnswered = 0; store.sirCorrect = 0; if (typeof saveStore === 'function') saveStore(false); }
+      if (typeof store === 'object' && store) { delete store.encargos; store.encargosClaimed = []; store.encargosOwn = []; store.sirq = null; store.sirGames = 0; store.sirAnswered = 0; store.sirCorrect = 0; if (typeof saveStore === 'function') saveStore(false); }
       localStorage.removeItem('siredwards_quiz_encargos_intro_seen');
       localStorage.removeItem('siredwards_quiz_encargos_monday_week');
       try { SEQEncargosUI.renderHome(); } catch (e) {}
@@ -179,6 +179,7 @@
       sync.seen.best = n(sync.seen.best);
       sync.wk = Array.isArray(sync.wk) ? sync.wk.filter(isWeeklyKey).slice(-200) : [];
       if (sync.pending && sync.pending.weekly !== undefined) sync.pending.weekly = Array.isArray(sync.pending.weekly) ? sync.pending.weekly.filter(isWeeklyKey).slice(0, 40) : [];
+      if (sync.pending && sync.pending.own !== undefined) sync.pending.own = Array.isArray(sync.pending.own) ? sync.pending.own.filter(isWeeklyKey).slice(0, 40) : [];
       sync.seen.medals = Array.isArray(sync.seen.medals) ? sync.seen.medals.filter(function (id) { return typeof id === 'string'; }) : [];
     }
   }
@@ -246,7 +247,9 @@
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (opts.auth !== false && account) headers.Authorization = 'Bearer ' + account.token;
     var asPlayer = headers.Authorization ? account.player.id : null; // de quién es la sesión que viaja en ESTA petición
-    return fetch(API + path, { method: method, headers: headers, body: body !== undefined ? JSON.stringify(body) : undefined, signal: ctrl ? ctrl.signal : undefined, cache: 'no-store' })
+    // Sin `cache: 'no-store'`: haría que el navegador repitiera la consulta previa de CORS (OPTIONS) antes de CADA llamada.
+    // Las respuestas no se guardan igualmente: el Worker las envía todas con «Cache-Control: no-store».
+    return fetch(API + path, { method: method, headers: headers, body: body !== undefined ? JSON.stringify(body) : undefined, signal: ctrl ? ctrl.signal : undefined })
       .catch(function () { if (t) clearTimeout(t); var e = new Error('network'); e.network = true; throw e; })
       .then(function (res) {
         if (t) clearTimeout(t);
@@ -300,14 +303,18 @@
     return added;
   }
 
-  // Respuesta de /progress/sync: suma solo lo que OTROS dispositivos aportaron.
-  function applySyncResult(pending, prog) {
+  // Respuesta de /progress/sync: suma solo lo que OTROS dispositivos aportaron. `deducted` = XP de este lote que era una
+  // recompensa de Encargos que otro dispositivo ya había cobrado: el servidor no la sumó y aquí se descuenta.
+  function applySyncResult(pending, prog, deducted) {
     var gamesAdded = 0, remoteTotal = 0;
+    var repeated = pending.own && pending.own.length ? Math.min(n(deducted), pending.delta.xp) : 0;
+    if (repeated) store.xp = Math.max(0, n(store.xp) - repeated);
     COUNTERS.forEach(function (c) {
       var k = c[0], sv = n(prog[k]);
-      var remoteOnly = Math.max(0, sv - sync.seen[k] - pending.delta[k]);
+      var sent = pending.delta[k] - (k === 'xp' ? repeated : 0);
+      var remoteOnly = Math.max(0, sv - sync.seen[k] - sent);
       if (remoteOnly > 0) { store[c[1]] = n(store[c[1]]) + remoteOnly; remoteTotal += remoteOnly; if (k === 'games') gamesAdded += remoteOnly; }
-      sync.base[k] = sync.base[k] + pending.delta[k] + remoteOnly;
+      sync.base[k] = sync.base[k] + sent + remoteOnly;
       sync.seen[k] = sv;
     });
     var best = n(prog.best_streak), bestRaised = false;
@@ -316,7 +323,7 @@
     var newRemote = (prog.medals || []).filter(function (id) { return sync.seen.medals.indexOf(id) === -1 && pending.medals.indexOf(id) === -1; });
     var medalsAdded = unionMedalsIntoStore(newRemote);
     sync.seen.medals = (prog.medals || []).slice();
-    return { gamesAdded: gamesAdded, changed: medalsAdded > 0 || remoteTotal > 0 || bestRaised };
+    return { gamesAdded: gamesAdded, changed: medalsAdded > 0 || remoteTotal > 0 || bestRaised || repeated > 0 };
   }
 
   // ---- Sincronización -----------------------------------------------------------
@@ -339,8 +346,11 @@
     var medalsNew = t.medals.some(function (id) { return sync.seen.medals.indexOf(id) === -1 && ignored.medals.indexOf(id) === -1; });
     var bestNew = t.best_streak > Math.max(sync.seen.best, ignored.best);
     var weekly = unconfirmedWeekly();
+    // De esas, las cobradas en ESTE dispositivo (su XP va en este delta); el resto llegaron de otro sin sumar nada aquí.
+    var mine = Array.isArray(store.encargosOwn) ? store.encargosOwn : [];
+    var own = weekly.filter(function (k) { return mine.indexOf(k) !== -1; });
     var any = delta.xp > 0 || delta.games > 0 || delta.correct > 0 || delta.wrong > 0 || medalsNew || bestNew || weekly.length > 0;
-    return { totals: t, delta: delta, any: any, weekly: weekly };
+    return { totals: t, delta: delta, any: any, weekly: weekly, own: own };
   }
   function hasUnsynced() {
     if (!account || !sync || sync.migration === 'pending') return false;
@@ -453,14 +463,15 @@
           // aportado (arranque, volver a la app, recuperar conexión, botón manual).
           return reason !== 'auto' ? pull() : Promise.resolve('idle');
         }
-        pending = sync.pending = { matchId: newMatchId(), delta: d.delta, best_streak: d.totals.best_streak, medals: d.totals.medals, weekly: d.weekly };
+        pending = sync.pending = { matchId: newMatchId(), delta: d.delta, best_streak: d.totals.best_streak, medals: d.totals.medals, weekly: d.weekly, own: d.own };
         saveSync();
       }
       var body = { match_id: pending.matchId, delta: pending.delta, best_streak: pending.best_streak, medals: pending.medals };
       if (pending.weekly && pending.weekly.length) body.weekly = pending.weekly;
+      if (pending.own && pending.own.length) body.weekly_own = pending.own;
       return api('POST', '/progress/sync', body).then(function (res) {
         var prog = cleanProgress(res && res.progress);
-        var r = applySyncResult(pending, prog);
+        var r = applySyncResult(pending, prog, res && res.weekly_deducted);
         noteIgnored(pending, prog);
         confirmWeekly(pending.weekly);
         sync.pending = null;

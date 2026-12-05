@@ -3,6 +3,7 @@
 // Datos en el store (la clave local `siredwards_quiz_v1_0_data` no cambia; solo se añaden dos campos):
 //   store.encargos        = { w: 'YYYY-Www', p: <progreso de esa semana>, s: { <hueco>: <sustituto> } }   (se reinicia al cambiar de semana)
 //   store.encargosClaimed = ['<semana>:m:<id>', '<semana>:b', '<semana>:g:<id>', …]  claves ya cobradas (sincronizadas)
+//   store.encargosOwn = claves cuya XP sumó ESTE dispositivo (no se sincroniza): el Worker resta las que otro ya pagó.
 //
 // Garantías:
 //   · Cada clave se cobra UNA sola vez: antes de cualquier cambio se relee lo guardado por otras pestañas y se une
@@ -97,7 +98,12 @@ function encargosAbsorbStorage() {
     store.encargosClaimed = encargosCleanClaimed(mine.concat(theirs));
     // Otra pestaña cobró XP que esta no ha visto: se adopta el mayor para no pisarlo al guardar.
     const sx = Number(stored.xp);
-    if (isFinite(sx) && sx > store.xp) store.xp = Math.min(Math.floor(sx), SEQStreakXp.XP_CAP);
+    if (isFinite(sx) && sx > store.xp) {
+      store.xp = Math.min(Math.floor(sx), SEQStreakXp.XP_CAP);
+      // Con su XP vienen sus marcas de «cobrada aquí».
+      const own = (store.encargosOwn || []).concat(Array.isArray(stored.encargosOwn) ? stored.encargosOwn : []);
+      store.encargosOwn = own.filter(function (k, i) { return typeof k === 'string' && own.indexOf(k) === i; }).slice(-40);
+    }
   }
   const se = stored.encargos;
   if (se && typeof se === 'object' && typeof se.w === 'string') {
@@ -146,6 +152,8 @@ function encargosClaim(key, xp) {
     store.xp = Math.min(before + xp, SEQStreakXp.XP_CAP);
     gained = store.xp - before;
   }
+  // Solo si entró la recompensa entera: así nunca se puede restar después más de lo que aquí se sumó.
+  if (gained === xp) store.encargosOwn = (store.encargosOwn || []).concat([key]).slice(-40);
   return gained;
 }
 

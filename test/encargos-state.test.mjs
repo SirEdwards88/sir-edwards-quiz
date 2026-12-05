@@ -265,6 +265,39 @@ test('dos pestañas: la que va desfasada no paga otra vez y no pisa el XP', () =
   assert.equal(JSON.parse(ls.getItem(KEY)).encargosClaimed.length, 2);
 });
 
+test('doble cobro: solo se marca como propia la recompensa que este dispositivo cobró y sumó entera', () => {
+  const own = (ctx) => Array.from(ctx.store.encargosOwn || []);
+  const A = makeEnv();
+  const ms = missions(A);
+  fill(A, ms[0]);
+  assert.deepEqual(own(A), [weekId(A) + ':m:' + ms[0]]);
+  // Clave recibida de otro dispositivo (sin XP detrás): ni se cobra ni se marca.
+  const B = makeEnv(makeLS(), { xp: 0, encargos: null, encargosClaimed: [weekId(A) + ':m:' + ms[0]] });
+  fill(B, ms[0]);
+  assert.equal(B.store.xp, 0);
+  assert.deepEqual(own(B), []);
+  // Nivel 30 o recompensa recortada por el tope: no se marca (después no se puede restar más de lo sumado).
+  const C = makeEnv(makeLS(), { xp: 23209, encargos: null, encargosClaimed: [] });
+  fill(C, ms[0]);
+  assert.deepEqual(own(C), []);
+  const D = makeEnv(makeLS(), { xp: 23150, encargos: null, encargosClaimed: [] });
+  D.getLevelData = () => 29;
+  fill(D, ms[0]);
+  assert.deepEqual(own(D), []);
+});
+
+test('doble cobro: otra pestaña que adopta el XP adopta también sus marcas', () => {
+  const ls = makeLS();
+  const A = makeEnv(ls, { xp: 0, encargos: null, encargosClaimed: [] });
+  const B = makeEnv(ls, { xp: 0, encargos: null, encargosClaimed: [] });
+  const ms = missions(A);
+  fill(A, ms[0]);
+  fill(B, ms[1]);
+  assert.equal(B.store.xp, 200);
+  assert.deepEqual(Array.from(B.store.encargosOwn).sort(), [ms[0], ms[1]].map((m) => weekId(A) + ':m:' + m).sort());
+  assert.deepEqual(Array.from(JSON.parse(ls.getItem(KEY)).encargosOwn).length, 2);
+});
+
 test('almacenamiento existente sin campos de Encargos: se completa sin romper nada', () => {
   const ctx = makeEnv(makeLS(), { xp: 500, gamesPlayed: 3 });
   const v = run(ctx, 'JSON.parse(JSON.stringify(encargosView()))');
