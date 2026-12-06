@@ -261,6 +261,7 @@
     h += hubCard('amigos', '<img class="mode-img" src="assets/modes/amigos.webp" alt="" draggable="false">', 'Amigos', 'Añade amigos, consulta sus perfiles y rétalos desde tu lista.', "SEQDuels.open('friends')", pending(fr, 'SOLICITUD', 'SOLICITUDES'));
     // 2.1: Rankings (PvP, Cálculo Mental y Contrarreloj; entre amigos o global). Pantalla propia, en src/online/duels-v21.js.
     h += hubCard('rank', '<img class="mode-img" src="assets/modes/ranking.webp" alt="" draggable="false">', 'Rankings', 'PvP, Contrarreloj y Cálculo. Entre amigos o global.', "SEQDuels.open('rankings')", '');
+    try { if (window.SEQPushOffer) h += window.SEQPushOffer.hintHtml(); } catch (e) {}   // 1.0: línea discreta para activar los avisos
     if (window.SEQModeration) h = window.SEQModeration.noticeHtml() + h; // A3.2c: cuenta restringida o suspendida
     slot.innerHTML = h;
   }

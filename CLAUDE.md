@@ -64,6 +64,14 @@ Igual con `src/utils/sync-merge.js`: debe ser el mismo texto que `src/sync-merge
   pagar dos veces la misma recompensa. Cualquier vía nueva que dé XP de Encargos debe anotarla ahí.
 - **Backend y funcionalidades de la 1.0 cerrados el 05/12/2026:** solo incidencias reales de los testers.
 
+## Avisos (push) — pulido del 06/12/2026, pendiente de publicar
+- Tres estados en `SEQPush.state()`: `on` / `off` / `blocked` (permiso denegado en el dispositivo; en Ajustes no hay ninguno marcado y se explica cómo recuperarlo). El permiso del dispositivo y la preferencia de Quiz (`push_on`) son cosas distintas.
+- La ventana «¡No te pierdas ningún reto!» vive en `src/online/push-offer.js` (`decide()` es pura y está probada). Sale **una vez por jugador** (clave `siredwards_quiz_push_offer`), solo en Duelos, tras el tutorial, nunca encima de otra cosa. El permiso del sistema se pide **solo** al pulsar «Activar avisos». Con el permiso denegado no hay ventana: queda la línea del hub de Duelos y Ajustes.
+- Cada suscripción tiene dueño (`push_owner`): otra cuenta en el mismo móvil la da de baja. Cerrar sesión también.
+- El Worker avisa de: amistad (solicitud/aceptada), invitación a duelo y a sala (TTL = lo que queda de los 180 s, urgencia alta, solo si quedan ≥ 5 s), Retos y Retos multijugador (invitación y resultado). Un `tag` por asunto sustituye avisos anteriores; la bandeja se limpia al abrir la app (`SEQPush.tidy`).
+- Sin pestaña visible el SW muestra la notificación; con la app abierta avisa a la página (`seq-push`) y la bandeja interna (`inbox.js`) lo muestra, descartando lo caducado.
+- Cualquier aviso nuevo: `notifyPlayer` con `from`/`friends` si procede, `tag` único y `exp` en el payload si caduca. No hace falta AAB: la TWA carga la web.
+
 ## Producto (decisiones cerradas de la 2.0)
 - «Lucidez Mental» es un modo secreto: no se nombra antes de desbloquearlo (10 Fragmentos de Mente). Textos misteriosos hasta entonces.
 - No existe el «Duelo por código» (retirado): solo Duelo online (en directo, con amigos, 20 preguntas) y Retos (asíncronos, con plazo,

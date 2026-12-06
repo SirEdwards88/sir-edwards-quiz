@@ -294,7 +294,7 @@ window.SEQDuelTour = (function () {
     if (st.farewell) { st.farewell = false; render(); return; }
     if (st.i > 0) { st.i--; render(); }
   }
-  function finish() { if (!st.replay) set(); close(); }
+  function finish() { var first = !st.replay; if (first) set(); close(); if (first) { try { if (window.SEQPushOffer) window.SEQPushOffer.onDuelos(); } catch (e) {} } }   // 1.0: tras el tutorial, la ventana de avisos (si procede)
   function close() {
     unbind();
     if (root && root.parentNode) root.parentNode.removeChild(root);

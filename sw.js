@@ -39,7 +39,7 @@
 // 2.0 (Prompt 5, tarjeta de compartir): subido de 10 a 11; nuevo src/share/share-card.js
 // (añadido al shell) y cambiaron index.html y src/online/duels.js.
 // Desde la 2.0 el historial de cambios de cada versión vive en git; aquí solo se sube CACHE_VERSION (scripts/bump-version.mjs).
-const CACHE_VERSION = 558;
+const CACHE_VERSION = 559;
 // Dos cachés (ver install/fetch más abajo):
 //  · CACHE_NAME  (versionada): index.html, CSS, JS, manifest e iconos. Es poco y es imprescindible: si no se puede guardar, la
 //    versión nueva no se instala y se queda la anterior.
@@ -387,6 +387,7 @@ const APP_SHELL = [
   './src/online/player-menu.js',
   './src/online/inbox.js',
   './src/online/push.js',
+  './src/online/push-offer.js',
   './src/utils/duel.js',
   './src/utils/matching.js',
   './src/utils/review-batch.js',
@@ -993,24 +994,36 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// 2.3 — Avisos push de Retos. El servidor manda {t, b, url, tag}; aquí solo se enseña la notificación y, al tocarla,
-// se abre o enfoca la app llevando al reto (#reto=ID). Si la app ya está a la vista, no se duplica: la avisa el aviso interno.
+// Avisos push (2.3, ampliados en la 1.0). El servidor manda {tipo, t, b, url, tag, exp?}; aquí solo se enseña la notificación y, al tocarla,
+// se abre o enfoca la app llevando al destino: ?duel=ID, ?multi=ID, ?reto=ID, ?mreto=ID o ?amigos=1 (en la página, #duel=ID…).
+// · Con la app a la vista no se enseña nada: la página lo recoge con su aviso interno (y lo guarda si estás en plena partida).
+// · `exp` = instante en que caduca una invitación a un duelo en directo: si el aviso llega después, no se enseña.
+// · `tag` único por asunto y `renotify`: un aviso posterior del mismo duelo o reto sustituye al anterior, no se apilan.
+const SEQ_TARGET = /(reto|duel|multi|mreto)=([0-9A-Z]{10})/;
+function seqPushTarget(url) {
+  const m = SEQ_TARGET.exec(String(url || ''));
+  return { kind: m ? m[1] : null, id: m ? m[2] : null, amigos: /amigos=1/.test(String(url || '')) };
+}
+function seqHash(t) { return t.kind && t.id ? '#' + t.kind + '=' + t.id : (t.amigos ? '#amigos' : ''); }
+
 self.addEventListener('push', (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch (e) { d = {}; }
   const title = String(d.t || 'Sir Edwards').slice(0, 80);
-  const m = /reto=([0-9A-Z]{10})/.exec(String(d.url || ''));
-  const amigos = /amigos=1/.test(String(d.url || ''));   // auditoría 4 (29): las pushes de amistad llevan a Amigos
+  const t = seqPushTarget(d.url);
+  const exp = Number(d.exp) > 0 ? Number(d.exp) : 0;
   event.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     if (wins.some((c) => c.visibilityState === 'visible')) {
-      wins.forEach((c) => c.postMessage({ type: 'seq-push', id: m ? m[1] : null, amigos }));
+      wins.forEach((c) => c.postMessage({ type: 'seq-push', kind: t.kind, id: t.id, amigos: t.amigos }));
       return;
     }
+    if (exp && Date.now() > exp) return;   // la invitación ya caducó por el camino
     await self.registration.showNotification(title, {
       body: String(d.b || '').slice(0, 160),
+      icon: './icons/icon-192.png',
       badge: './icons/badge-96.png',
-      tag: String(d.tag || 'seq'), renotify: true, data: { id: m ? m[1] : null, amigos },
+      tag: String(d.tag || 'seq'), renotify: true, data: { tipo: String(d.tipo || '').slice(0, 16), kind: t.kind, id: t.id, amigos: t.amigos, exp },
     });
   })());
 });
@@ -1028,17 +1041,17 @@ self.addEventListener('pushsubscriptionchange', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const id = event.notification.data && event.notification.data.id;
-  const amigos = !!(event.notification.data && event.notification.data.amigos);
+  const data = event.notification.data || {};
+  const t = { kind: data.kind || (data.id ? 'reto' : null), id: data.id || null, amigos: !!data.amigos };   // `id` solo: avisos de la versión anterior (retos)
   event.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const win = wins[0];
+    const win = wins.find((c) => c.visibilityState === 'visible') || wins[0];
     if (win) {
       try { await win.focus(); } catch (e) {}
-      win.postMessage({ type: 'seq-push', id: id || null, open: true, amigos });
+      win.postMessage({ type: 'seq-push', kind: t.kind, id: t.id, open: true, amigos: t.amigos });
       return;
     }
-    await self.clients.openWindow('./' + (id ? '#reto=' + id : (amigos ? '#amigos' : '')));
+    await self.clients.openWindow('./' + seqHash(t));
   })());
 });
 

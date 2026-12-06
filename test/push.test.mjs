@@ -29,15 +29,17 @@ test('service worker: manejadores push y notificationclick, sin duplicar con la 
   assert.match(sw, /addEventListener\('push'/);
   assert.match(sw, /addEventListener\('notificationclick'/);
   assert.match(sw, /visibilityState === 'visible'/);
-  assert.match(sw, /openWindow\('\.\/' \+ \(id \? '#reto=' \+ id : \(amigos \? '#amigos' : ''\)\)\)/);
+  assert.match(sw, /openWindow\('\.\/' \+ seqHash\(t\)\)/);
+  assert.match(sw, /\(reto\|duel\|multi\|mreto\)=/);
   assert.match(sw, /'\.\/src\/online\/push\.js'/);
 });
 
-test('cableado: script en index.html con la versión vigente, grupo en Ajustes oculto por defecto, sin ofertas emergentes', () => {
+test('cableado: script en index.html con la versión vigente, grupo en Ajustes oculto por defecto; la oferta vive en su módulo y push.js no la abre', () => {
   const html = read('index.html'), ver = /CACHE_VERSION = (\d+)/.exec(read('sw.js'))[1];
   assert.ok(html.includes('src/online/push.js?v=' + ver));
   assert.match(html, /id="push-group" style="display:none;"/);
-  assert.ok(!/SEQPush\.offer/.test(read('src/online/duels.js')) && !/push-offer/.test(read('src/online/push.js')));
+  assert.ok(!/SEQPush\.offer/.test(read('src/online/duels.js')) && !/SEQPushOffer\.onDuelos|push-offer-modal/.test(read('src/online/push.js')));
+  assert.ok(html.includes('src/online/push-offer.js?v=' + ver));
   assert.ok(!/siredwards_quiz_v1_0_data/.test(read('src/online/push.js')), 'no toca la clave de datos');
 });
 

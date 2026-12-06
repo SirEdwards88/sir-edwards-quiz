@@ -1,11 +1,13 @@
-// SirEdwards Quiz 2.2 — Avisos de Duelos y Retos dentro del juego (aviso flotante + punto en Duelo).
+// SirEdwards Quiz 2.2 — Avisos de Duelos y Retos dentro del juego (aviso flotante + punto en Duelo). 1.0: coordinado con el push.
 //
 // Con la app abierta y con sesión, mira cada ~40 s si alguien te ha retado (usa las mismas peticiones que ya hace Duelo:
 // GET /duels y GET /challenges; el servidor no cambia). Si hay algo nuevo, sale un aviso arriba, tocable, que lleva al duelo o reto.
 //  · Nunca interrumpe: no sale dentro de una partida de Duelo/Reto en marcha ni durante Contrarreloj o Cálculo Mental
 //    (espera a que acabes); en el resto de partidas sale compacto y sin pausar nada.
 //  · Cada desafío avisa UNA sola vez (los ya avisados se recuerdan en este dispositivo).
-//  · Con la app cerrada no puede avisar: eso es notificación push (otra fase, con cambios en el servidor).
+//  · Con la app cerrada o en segundo plano avisa la notificación push (src/online/push.js, si la persona la activó). Con la app a la vista
+//    el push no se enseña: llega aquí (check(true)) y, si estás en plena partida, el aviso se guarda en la cola hasta que acabes. Las
+//    invitaciones de duelo que caducan mientras esperan se descartan. Lo que abres desde una notificación no se vuelve a avisar (markOpened).
 // La parte pura (pendingFrom / unseen) se prueba en test/inbox.test.mjs.
 
 (function () {
@@ -23,6 +25,8 @@
   var timer = null, busy = false, lastCheck = 0, fails = 0, hideT = null, deferT = null;
   var reminded = false, cycle = 0, lastRequests = [];
   var queue = [];               // avisos pendientes de enseñar (si no era buen momento)
+  var again = false;            // llegó un push mientras se consultaba: se vuelve a consultar al terminar
+  var opened = {};              // «tipo:id» abiertos desde una notificación del sistema: ya los has visto, no se repiten
 
   // ---- Lógica pura ------------------------------------------------------------------------
   // Desafíos que te esperan: invitaciones recibidas (duelo y reto). → [{ kind, id, name, avatar }]
@@ -33,13 +37,13 @@
       var p = q && q.player || {};
       if (q && ID_RE.test(String(q.friendship_id)) && ID_RE.test(String(p.id))) out.push({ kind: 'friend', id: String(q.friendship_id), name: String(p.display_name || 'Alguien').slice(0, 24), avatar: p.avatar });
     });
-    (Array.isArray(duels) ? duels : []).forEach(function (d) { if (d && d.estado === 'pendiente' && d.soy === 'rival' && ID_RE.test(String(d.id))) out.push(item('duel', d)); });
+    (Array.isArray(duels) ? duels : []).forEach(function (d) { if (d && d.estado === 'pendiente' && d.soy === 'rival' && ID_RE.test(String(d.id))) { var it = item('duel', d); it.exp = Number(d.invitacion_expira_at) || 0; out.push(it); } });
     (Array.isArray(retos) ? retos : []).forEach(function (r) { if (r && r.estado === 'pendiente' && r.soy === 'rival' && ID_RE.test(String(r.id))) out.push(item('reto', r)); });
     // 2.4: invitaciones a un duelo todos contra todos (el anfitrión es el primero de la lista que no soy yo).
     (Array.isArray(multis) ? multis : []).forEach(function (m) {
       if (!m || m.estado !== 'pendiente' || m.mi_estado !== 'invitado' || !ID_RE.test(String(m.id))) return;
       var host = (Array.isArray(m.jugadores) ? m.jugadores : []).filter(function (j) { return j && !j.es_yo; })[0] || {};
-      out.push({ kind: 'multi', id: String(m.id), name: String(host.display_name || 'Un amigo').slice(0, 24), avatar: host.avatar });
+      out.push({ kind: 'multi', id: String(m.id), name: String(host.display_name || 'Un amigo').slice(0, 24), avatar: host.avatar, exp: Number(m.invitacion_expira_at) || 0 });
     });
     // 2.5: invitaciones a un reto todos contra todos (mientras el reto siga abierto).
     (Array.isArray(mretos) ? mretos : []).forEach(function (m) {
@@ -69,12 +73,14 @@
     return out;
   }
   function unseen(items, seen) { var s = Array.isArray(seen) ? seen : []; return items.filter(function (i) { return s.indexOf(i.kind + ':' + i.id) < 0; }); }
+  // Una invitación de duelo en directo con su caducidad ya pasada no se enseña (esperaba a que acabara una partida). Con holgura de 2 s por el reloj.
+  function expired(i, now) { return !!(i && i.exp && (now || Date.now()) > i.exp + 2000); }
 
   // Texto del aviso (tono de Sir Edwards, neutro en género). El título es fijo y claro; el subtítulo rota sin repetir el último.
-  // Reto: calma (hay 3 días de plazo). Duelo: prisa (la invitación caduca en 60 s). Varios: más seco.
+  // Reto: calma (hay 3 días de plazo). Duelo: prisa (la invitación caduca en 3 min). Varios: más seco.
   var SUBS = {
     reto: ['Tres días para responder. No dirás que te falta tiempo.', 'Toca para verlo. Tres días deberían bastar.', 'Un reto así merece, al menos, una mirada.', 'Alguien confía en ganarte. Admirable optimismo.', 'El reto espera. Tu orgullo, también.', 'Tres días parecen mucho. Es una impresión pasajera.'],
-    duel: ['Toca para responder. El reloj corre.', 'Toca para responder. El tiempo tiene otros planes.', 'Tres minutos para decidir. La cortesía tiene un límite.', 'El duelo no piensa esperar demasiado.'],
+    duel: ['Toca para responder. El reloj corre.', 'Toca para responder. El tiempo tiene otros planes.', 'Tres minutos para decidir. La cortesía tiene un límite.', 'El duelo no piensa esperar demasiado.'],   // la invitación dura 3 min (invitacionTtlMs del Worker)
     mreto: ['Toca para verlo. Tres o cuatro, cada uno a su hora.', 'Toca para responder. El plazo corre, la vergüenza también.', 'Más de un rival, un solo ganador. Sir Edwards aprueba.'],
     multi: ['Toca para verlo. Tres o cuatro, y un solo ganador.', 'Toca para responder. La sala no espera eternamente.', 'Hay sala, hay rivales. Falta quien ose entrar.'],
     friend: ['Aceptar es gratis. Rechazar, también.', 'Una amistad nueva. Sir Edwards no promete que dure.', 'La decisión es tuya. Por una vez, no hay respuesta incorrecta.', 'Alguien te cree digno de su compañía. Sorprendente.', 'Una propuesta sencilla. La diplomacia es toda tuya.'],
@@ -184,6 +190,8 @@
   function flush() {
     clearTimeout(deferT); deferT = null;
     if (!queue.length) return;
+    queue = queue.filter(function (i) { return !expired(i) && !opened[i.kind + ':' + i.id]; });   // lo caducado o ya abierto no se enseña
+    if (!queue.length) return;
     if (!goodMoment()) { deferT = setTimeout(flush, 5000); return; }          // no es buen momento: se reintenta en 5 s
     var games = queue.filter(function (i) { return i.kind !== 'friend'; }), friends = queue.filter(function (i) { return i.kind === 'friend'; });
     if (games.length) { queue = friends; show(games); }
@@ -220,6 +228,7 @@
   function session() { try { return window.SEQOnline && SEQOnline.session ? SEQOnline.session() : null; } catch (e) { return null; } }
   function check(force) {
     var s = session(), f = s && s.features || {};
+    if (busy && force === true) again = true;     // un push llegó en plena consulta: se repite al terminar, no se pierde
     if (busy || !s || !(f.classic_duel || f.async_challenges || f.multi_duel || f.multi_reto) || document.visibilityState === 'hidden' || navigator.onLine === false) return Promise.resolve();
     if (force !== true && Date.now() - lastCheck < MIN_GAP_MS) return Promise.resolve();
     if (force !== true && inMatch()) return Promise.resolve();   // auditoría 4 (19): en plena partida no se gastan peticiones de la bandeja
@@ -235,20 +244,22 @@
       f.async_challenges ? SEQOnline.api('GET', '/challenges').then(function (d) { got.retos = d && d.challenges; }).catch(function () { failed = true; }) : null
     ]).then(function () {
       busy = false; fails = failed ? Math.min(fails + 1, 6) : 0;
+      if (again) { again = false; setTimeout(function () { check(true); }, 300); }
       if (failed && !got.duels && !got.retos) return;
       if (got.requests) lastRequests = got.requests;
       paintDot(dotCount(got.duels, got.retos, got.multis, got.mretos, lastRequests));
-      var fresh = unseen(pendingFrom(got.duels, got.retos, got.multis, got.mretos, got.requests), readSeen());
+      var fresh = unseen(pendingFrom(got.duels, got.retos, got.multis, got.mretos, got.requests), readSeen()).filter(function (i) { return !expired(i) && !opened[i.kind + ':' + i.id]; });
       if (!reminded && !failed) {      // al abrir el juego: recuerda los retos que aceptaste y no has jugado
         reminded = true;
         var already = fresh.map(function (i) { return i.kind + ':' + i.id; });
-        fresh = fresh.concat(waitingFrom(got.retos, got.mretos).filter(function (i) { return already.indexOf(i.kind + ':' + i.id) < 0; }));
+        fresh = fresh.concat(waitingFrom(got.retos, got.mretos).filter(function (i) { return already.indexOf(i.kind + ':' + i.id) < 0 && !opened[i.kind + ':' + i.id]; }));
       }
       // Los avisos en cola que ya no están pendientes (invitación caducada, reto vencido o respondido) se descartan.
       var live = {};
       pendingFrom(got.duels, got.retos, got.multis, got.mretos, got.requests).concat(waitingFrom(got.retos, got.mretos)).forEach(function (i) { live[i.kind + ':' + i.id] = 1; });
       var loaded = { duel: got.duels, reto: got.retos, multi: got.multis, mreto: got.mretos, friend: got.requests };
       queue = queue.filter(function (i) { return !loaded[i.kind] || live[i.kind + ':' + i.id]; });
+      try { if (window.SEQPush && SEQPush.tidy) SEQPush.tidy(live, { duel: !!got.duels, reto: !!got.retos, multi: !!got.multis, mreto: !!got.mretos }); } catch (e) {}   // avisos del sistema que ya no valen
       queue = unseen(queue.concat(fresh), []).filter(function (i, k, a) { return a.findIndex(function (j) { return j.kind === i.kind && j.id === i.id; }) === k; });
       flush();
     }).catch(function () { busy = false; });
@@ -266,5 +277,13 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   }
 
-  window.SEQInbox = { core: { pendingFrom: pendingFrom, waitingFrom: waitingFrom, dotCount: dotCount, unseen: unseen, textFor: textFor, SUBS: SUBS }, check: check };
+  // Lo que se abre desde una notificación del sistema ya está visto: ni banner ni recordatorio encima.
+  function markOpened(kind, id) {
+    if (!kind || !ID_RE.test(String(id))) return;
+    opened[kind + ':' + id] = 1;
+    markSeen([{ kind: kind, id: String(id) }]);
+    queue = queue.filter(function (i) { return !(i.kind === kind && i.id === String(id)); });
+  }
+
+  window.SEQInbox = { core: { pendingFrom: pendingFrom, waitingFrom: waitingFrom, dotCount: dotCount, unseen: unseen, textFor: textFor, expired: expired, SUBS: SUBS }, check: check, markOpened: markOpened };
 })();
